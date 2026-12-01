@@ -1,9 +1,15 @@
 'use client';
 
-import React, { useRef } from 'react';
+import { mediaForVideo } from '@/lib/streamMedia'
+
+import PreviewVideo from '@/components/stream/PreviewVideo'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { EyeIcon, PlayCircleIcon } from '@hugeicons/core-free-icons';
+import { PlayCircleIcon } from '@hugeicons/core-free-icons';
 
 type StreamCardProps = {
   id?: string;
@@ -14,6 +20,8 @@ type StreamCardProps = {
   game: string;
   tags: string[];
   videoSrc?: string;
+  mobileSrc?: string;
+  posterSrc?: string;
   gradientFrom?: string;
   gradientTo?: string;
 };
@@ -23,25 +31,24 @@ export default function StreamCard({
   title,
   streamer,
   city,
-  viewers,
   tags,
   videoSrc,
+  mobileSrc,
+  posterSrc,
   gradientFrom,
   gradientTo,
 }: StreamCardProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const media = posterSrc ? { posterSrc, mobileSrc } : mediaForVideo(videoSrc);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(240,180,41,0.40)';
-    videoRef.current?.play();
+    setHovered(true);
   };
 
   const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
     (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)';
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-    }
+    setHovered(false);
   };
 
   const card = (
@@ -57,15 +64,8 @@ export default function StreamCard({
     >
       {/* Thumbnail */}
       <div className="relative aspect-video lg:aspect-auto lg:h-[110px] overflow-hidden flex-shrink-0">
-        {videoSrc ? (
-          <video
-            ref={videoRef}
-            src={videoSrc}
-            loop
-            muted
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+        {videoSrc && media ? (
+          <PreviewVideo videoSrc={videoSrc} {...media} title={title} mode="card" hovered={hovered} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
         ) : (
           <div
             className="absolute inset-0"
@@ -80,18 +80,8 @@ export default function StreamCard({
 
         {/* Bottom-left: LIVE + viewers */}
         <div className="absolute bottom-2 left-2 flex items-center gap-1.5 z-10">
-          <span
-            className="font-bold text-white rounded px-1.5 py-0.5"
-            style={{ fontSize: 9, background: '#FF4D6D', letterSpacing: '0.06em' }}
-          >
-            LIVE
-          </span>
-          <div className="flex items-center gap-0.5 bg-black/60 rounded px-1.5 py-0.5" style={{ color: 'rgba(255,255,255,0.80)' }}>
-            <HugeiconsIcon icon={EyeIcon} size={10} color="currentColor" strokeWidth={1.5} />
-            <span style={{ fontSize: 10 }}>
-              {viewers >= 1000 ? `${(viewers / 1000).toFixed(1)}K` : viewers}
-            </span>
-          </div>
+          <PreviewBadge uppercase />
+
         </div>
 
         {/* Hover play overlay */}
@@ -121,7 +111,7 @@ export default function StreamCard({
                 letterSpacing: '0.04em',
               }}
             >
-              {tag}
+              {tag === 'LIVE' ? 'PREVIEW' : tag}
             </span>
           ))}
         </div>

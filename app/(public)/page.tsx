@@ -1,10 +1,11 @@
+import { brand } from '@/lib/brand'
 import type { Metadata } from 'next'
 import React from 'react';
 import { Award01Icon } from '@hugeicons/core-free-icons';
 
 export const metadata: Metadata = {
-  title: 'KultVibe — Compete. Stream. Earn.',
-  description: "Africa's gaming and esports platform. Watch live streams, enter tournaments, climb the leaderboard, and earn across gaming, music, tech, and lifestyle.",
+  title: brand.siteTitle,
+  description: brand.siteDescription,
 }
 import SectionHeader from '@/components/ui/SectionHeader';
 import FeaturedStream from '@/components/stream/FeaturedStream';
@@ -24,7 +25,7 @@ export default function Homepage() {
       <FeaturedStream />
 
       <section className="flex flex-col gap-3">
-        <SectionHeader badge="LIVE" title="More streams" cta="View all" ctaHref="/streams" />
+        <SectionHeader badge="PREVIEW" title="More streams" cta="View all" ctaHref="/streams" />
         <StreamGrid />
       </section>
 

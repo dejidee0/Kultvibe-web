@@ -1,5 +1,9 @@
 'use client';
 
+import Image from 'next/image'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
 import React, { useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 
@@ -16,7 +20,6 @@ type ChannelRowProps = {
 function TooltipCard({
   name,
   game,
-  viewers,
   isLive,
   streamTitle,
   top,
@@ -60,13 +63,12 @@ function TooltipCard({
       >
         {/* Avatar + name row */}
         <div className="flex items-center gap-2 mb-2.5">
-          <img
+          <Image
             src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}&backgroundColor=0D0D14`}
             loading="lazy"
             alt={name}
             className="rounded-full flex-shrink-0"
-            style={{ width: 32, height: 32, opacity: isLive ? 1 : 0.5 }}
-          />
+            style={{ width: 32, height: 32, opacity: isLive ? 1 : 0.5 }} unoptimized width={32} height={32} sizes="32px" />
           <div className="flex flex-col min-w-0">
             <span
               className="font-semibold truncate"
@@ -78,7 +80,7 @@ function TooltipCard({
               <span
                 style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}
               >
-                Live now
+                Preview
               </span>
             )}
           </div>
@@ -106,11 +108,9 @@ function TooltipCard({
           <div className="flex items-center gap-1.5 mb-2.5">
             <span
               className="rounded-full animate-pulse"
-              style={{ width: 7, height: 7, background: '#FF4D6D', display: 'inline-block' }}
+              style={{ width: 7, height: 7, background: '#71717A', display: 'inline-block' }}
             />
-            <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.55)' }}>
-              {viewers >= 1000 ? `${(viewers / 1000).toFixed(1)}K` : viewers} viewers
-            </span>
+            <PreviewBadge />
           </div>
         )}
 
@@ -167,19 +167,18 @@ export default function ChannelRow({
         {/* Live pulse dot */}
         {isLive && (
           <span
-            className="animate-pulse rounded-full flex-shrink-0"
-            style={{ width: 6, height: 6, background: '#FF4D6D' }}
+            className="rounded-full flex-shrink-0"
+            style={{ width: 6, height: 6, background: '#71717A' }}
           />
         )}
 
         {/* Avatar */}
-        <img
+        <Image
           src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}&backgroundColor=0D0D14`}
           loading="lazy"
           alt={name}
           className="rounded-full flex-shrink-0"
-          style={{ width: 28, height: 28, opacity: isLive ? 1 : 0.5 }}
-        />
+          style={{ width: 28, height: 28, opacity: isLive ? 1 : 0.5 }} unoptimized width={28} height={28} sizes="28px" />
 
         {/* Text */}
         <div className="flex flex-col min-w-0 flex-1">
@@ -202,12 +201,7 @@ export default function ChannelRow({
 
         {/* Viewer count */}
         {isLive && (
-          <span
-            className="flex-shrink-0"
-            style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}
-          >
-            {viewers >= 1000 ? `${(viewers / 1000).toFixed(1)}K` : viewers}
-          </span>
+          <PreviewBadge />
         )}
       </div>
 

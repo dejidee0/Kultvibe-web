@@ -2,17 +2,16 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
-import IconBar from './IconBar';
 import ChannelPanel from './ChannelPanel';
 
+// Desktop live-channels column. Main navigation lives in PublicHeader.
 export default function Sidebar() {
   const pathname = usePathname();
-  const iconOnly = pathname === '/community';
+  if (pathname === '/community') return null;
 
   return (
-    <aside className="hidden lg:flex h-full flex-shrink-0">
-      <IconBar />
-      {!iconOnly && <ChannelPanel />}
+    <aside className="hidden h-full flex-shrink-0 lg:flex">
+      <ChannelPanel />
     </aside>
   );
 }

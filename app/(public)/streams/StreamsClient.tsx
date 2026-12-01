@@ -1,14 +1,20 @@
 'use client';
 
+import Image from 'next/image'
+
+import { mediaForVideo } from '@/lib/streamMedia'
+
+import PreviewVideo from '@/components/stream/PreviewVideo'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { EyeIcon, LiveStreaming01Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { LiveStreaming01Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import StreamCard from '@/components/ui/StreamCard';
 import StreamCardSkeleton from '@/components/ui/StreamCardSkeleton';
 
-function fmtViewers(n: number) {
-  return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
-}
+
 
 type HeroStream = {
   title: string;
@@ -66,27 +72,16 @@ const ALL_STREAMS: GridStream[] = [
 ];
 
 function HeroStreamCard({ stream }: { stream: HeroStream }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const media = mediaForVideo(stream.videoSrc);
 
   return (
     <div
       className="relative aspect-video w-[min(320px,calc(100vw-2rem))] flex-shrink-0 rounded-2xl overflow-hidden cursor-pointer group"
-      onMouseEnter={() => videoRef.current?.play()}
-      onMouseLeave={() => {
-        if (videoRef.current) {
-          videoRef.current.pause();
-          videoRef.current.currentTime = 0;
-        }
-      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <video
-        ref={videoRef}
-        src={stream.videoSrc}
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
-      />
+      {media && <PreviewVideo videoSrc={stream.videoSrc} {...media} title={stream.title} mode="card" hovered={hovered} sizes="320px" />}
       <div
         className="absolute inset-0"
         style={{
@@ -95,20 +90,8 @@ function HeroStreamCard({ stream }: { stream: HeroStream }) {
       />
 
       <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-        <span
-          className="flex items-center gap-1 text-white font-bold rounded-md"
-          style={{ fontSize: 9, background: '#FF4D6D', padding: '3px 7px', letterSpacing: '0.05em' }}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          LIVE
-        </span>
-        <div
-          className="flex items-center gap-1 rounded-md"
-          style={{ background: 'rgba(0,0,0,0.62)', backdropFilter: 'blur(8px)', padding: '3px 8px' }}
-        >
-          <HugeiconsIcon icon={EyeIcon} size={10} color="rgba(255,255,255,0.65)" strokeWidth={1.5} />
-          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.92)' }}>{fmtViewers(stream.viewers)}</span>
-        </div>
+        <PreviewBadge uppercase />
+
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-3">
@@ -125,13 +108,12 @@ function HeroStreamCard({ stream }: { stream: HeroStream }) {
           {stream.title}
         </p>
         <div className="flex items-center gap-2">
-          <img
+          <Image
             src={`https://api.dicebear.com/7.x/bottts/svg?seed=${stream.streamer}&backgroundColor=0D0D14`}
             loading="lazy"
             alt={stream.streamer}
             className="rounded-full flex-shrink-0"
-            style={{ width: 20, height: 20 }}
-          />
+            style={{ width: 20, height: 20 }} unoptimized width={20} height={20} sizes="20px" />
           <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.58)' }}>{stream.streamer}</span>
         </div>
       </div>
@@ -157,6 +139,7 @@ function listThumb(stream: GridStream): string {
 }
 
 function StreamListRow({ stream }: { stream: GridStream }) {
+  const media = mediaForVideo(stream.videoSrc);
   return (
     <div
       className="grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-3 rounded-xl cursor-pointer transition-colors sm:flex sm:gap-4"
@@ -165,13 +148,8 @@ function StreamListRow({ stream }: { stream: GridStream }) {
       onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.background = 'transparent')}
     >
       <div className="relative row-span-2 h-[54px] w-24 flex-shrink-0 overflow-hidden rounded-xl sm:h-[72px] sm:w-32">
-        <div className="absolute inset-0" style={{ background: listThumb(stream) }} />
-        <span
-          className="absolute bottom-1.5 left-1.5 text-white font-bold rounded"
-          style={{ fontSize: 8, background: '#FF4D6D', padding: '2px 5px', letterSpacing: '0.05em' }}
-        >
-          LIVE
-        </span>
+        {media ? <Image src={media.posterSrc} alt={`Preview frame from ${stream.title}`} fill sizes="(min-width: 640px) 128px, 96px" unoptimized className="object-contain" /> : <div className="absolute inset-0" style={{ background: listThumb(stream) }} />}
+        <PreviewBadge uppercase />
       </div>
 
       <div className="flex-1 min-w-0">
@@ -190,16 +168,13 @@ function StreamListRow({ stream }: { stream: GridStream }) {
               className="rounded-md"
               style={{ fontSize: 9, color: 'rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.06)', padding: '2px 6px', letterSpacing: '0.04em' }}
             >
-              {tag}
+              {tag === 'LIVE' ? 'PREVIEW' : tag}
             </span>
           ))}
         </div>
       </div>
 
-      <div className="col-start-2 flex items-center gap-1.5 flex-shrink-0">
-        <HugeiconsIcon icon={EyeIcon} size={12} color="rgba(255,255,255,0.28)" strokeWidth={1.5} />
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.38)' }}>{fmtViewers(stream.viewers)}</span>
-      </div>
+
     </div>
   );
 }
@@ -270,12 +245,7 @@ export default function StreamsClient({ initialCategory }: { initialCategory?: s
       {/* ---- Section 1: Trending hero strip with right-edge fade ---- */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <span
-            className="text-white font-bold rounded"
-            style={{ fontSize: 10, background: '#FF4D6D', padding: '4px 8px', letterSpacing: '0.05em' }}
-          >
-            LIVE
-          </span>
+          <PreviewBadge uppercase />
           <span className="text-sm font-semibold text-white">Trending right now</span>
         </div>
         <div className="relative">

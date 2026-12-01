@@ -1,27 +1,28 @@
 # KultVibe frontend status
 
-Updated: 2026-11-06
+Updated: 2026-12-01
 
-Current phase: Phase 1, waitlist.
+Current phase: Phase 1, waitlist (live). Phase 0 design is approved; specs are in `docs/specs/` (SRS and TDD v3.0) and the approved boards in `docs/design/`.
 
 Backend is live at https://api.kultvibe.com; see the live deployment details below.
 
 ## Done
 
-- Next.js frontend with the existing KultVibe dark, gold, emerald, and pink visual palette.
-- Waitlist form sends fullName, email, optional gamerTag, and one of the six supported primaryVertical values to the .NET API.
+- Next.js frontend. Current pages keep the legacy `kv-*` palette; the approved Ink design system (tokens, Inter + Barlow Condensed, `components/ui`) is in place, with a dev-only showcase at `/design-system`.
+- Public header/footer and the dashboard shell follow the Ink boards (branch `feat/foundation`, not yet on `main`).
+- Waitlist form sends `fullName`, `email`, `userType` (Gamer, Creator or Brand), optional `gamerTag`, `primaryGame` (gamers), `companyName` (required for brands) and up to three `interests` (Music, Tech, Lifestyle). It no longer sends `primaryVertical`; the API still accepts it from older clients.
 - Browser calls the API directly, preserving the backend's per-client-IP limiter behavior; the old Resend handler is removed.
 - Signup succeeds only after HTTP 201 with valid ApiResponse signup data. Validation, duplicate, rate-limit, network, and server errors remain errors.
 - The waitlist form does not request an account password or claim to create an account.
-- Local production build and TypeScript checking passed; existing image and React Hook lint warnings remain.
+- Automated tests: Vitest unit tests (`npm test`) and Playwright end-to-end tests against a production build with a mocked API (`npm run test:e2e`).
 - Local mocked client checks passed for success, validation, duplicates, rate limiting, server/network failures, malformed success, and production API URL configuration.
 - Private .env files and .next are ignored; .env.example is a sanitized public-configuration template.
 
 ## Pending
 
 - Check the HTTPS certificate renewal in late January 2027.
-- Track the low-priority HEAD health-check response (405).
-- Resolve the open six-verticals versus two-pillars decision with David; preserve existing enum values.
+- `HEAD /api/health` returns 405 on the live API; fixed on the backend `feat/foundation` branch, not yet deployed.
+- Merge `feat/foundation` to `dev`, verify, then release `dev` to `main` (owner's call).
 - Phase 1 implements waitlist signup; account and login behavior belong to later work.
 
 ## Live deployment
@@ -32,8 +33,8 @@ Backend is live at https://api.kultvibe.com; see the live deployment details bel
 - Hosting-level Basic authentication on the SmarterASP site is disabled; it had blocked all requests with HTTP 401. The API's admin endpoints retain their own authentication.
 - Production CORS allows https://kultvibe.com, https://www.kultvibe.com, and https://kultvibe.vercel.app. The apex domain redirects to https://www.kultvibe.com.
 - SmarterASP server IP 208.98.35.144 is authorised in Brevo. Live confirmation-email delivery was verified in a real inbox.
-- Known low-priority issue: `HEAD /api/health` returns 405; `GET /api/health` returns 200.
-- Open decision: six verticals versus two pillars (gaming and creators, with streaming as a bridge), pending discussion with David. Preserve the existing enum values while that decision is pending.
+- Known low-priority issue on the live API: `HEAD /api/health` returns 405 (fixed in the backend branch above); `GET /api/health` returns 200.
+- Product direction (settled): three pillars, Compete, Stream and Earn, and three user types, Gamer, Creator and Brand. Music, Tech and Lifestyle are interest votes, not product pillars. The legacy `Vertical` enum and `PrimaryVertical` column stay for stored data.
 
 ## Run locally
 

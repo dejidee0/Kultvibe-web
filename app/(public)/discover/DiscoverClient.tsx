@@ -1,5 +1,11 @@
 'use client'
 
+import Image from 'next/image'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
+import { brand } from '@/lib/brand'
+
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -68,7 +74,7 @@ export default function DiscoverClient() {
 
         {/* Header */}
         <div className="flex min-w-0 flex-col gap-3 mb-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-white/40">Everything happening on KultVibe right now</p>
+          <p className="text-sm text-white/40">{brand.oneLiner}</p>
           <div
             className="flex max-w-full items-center overflow-x-auto rounded-lg p-1"
             style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
@@ -101,14 +107,13 @@ export default function DiscoverClient() {
           >
             {/* Avatar + type badge */}
             <div className="flex-shrink-0 relative self-start mt-0.5">
-              <img
+              <Image
                 src={`https://api.dicebear.com/7.x/bottts/svg?seed=${item.actorSeed}&backgroundColor=0D0D14`}
                 loading="lazy"
                 width={40}
                 height={40}
                 className="rounded-full"
-                alt={item.actor}
-              />
+                alt={item.actor} unoptimized sizes="40px" />
               <div
                 className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
                 style={{ background: TYPE_BG[item.type], border: '2px solid #111118' }}
@@ -119,6 +124,7 @@ export default function DiscoverClient() {
 
             {/* Content */}
             <div className="flex-1 min-w-0">
+              <div className="mb-2"><PreviewBadge /></div>
               <p className="text-xs font-medium text-white leading-snug mb-0.5">{item.title}</p>
               <p className="text-xs text-white/50 mb-2 leading-relaxed break-words">{item.description}</p>
               <div className="flex flex-wrap items-center gap-2">
@@ -145,7 +151,7 @@ export default function DiscoverClient() {
             {/* Far-right: timestamp + value + action */}
             <div className="col-start-2 flex flex-wrap items-center justify-between gap-2 sm:flex-shrink-0 sm:flex-col sm:items-end sm:self-stretch">
               <span className="text-[10px] text-white/30 whitespace-nowrap">{item.timestamp}</span>
-              {item.value && (
+              {item.value && item.type !== 'stream_live' && (
                 <span className="text-[10px] font-semibold text-[#F0B429]">{item.value}</span>
               )}
               <Link href={(item.type === 'winner' || item.type === 'rank_up') ? `/players/${item.actorSeed}` : item.actionHref}>
@@ -159,7 +165,7 @@ export default function DiscoverClient() {
                       : { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', color: 'rgba(255,255,255,0.60)' }
                   }
                 >
-                  {item.actionLabel}
+                  {item.type === 'stream_live' ? 'Watch preview' : item.actionLabel}
                 </button>
               </Link>
             </div>
@@ -176,14 +182,13 @@ export default function DiscoverClient() {
           style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
         >
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-2 h-2 rounded-full bg-[#FF4D6D] animate-pulse" />
-            <span className="text-xs font-medium text-white">Live right now</span>
+            <PreviewBadge />
+            <span className="text-xs font-medium text-white">Sample activity</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: 'Streams live',  value: '47',    color: '#FF4D6D' },
+              { label: 'Sample streams', value: '47', color: '#A1A1AA' },
               { label: 'In tournaments', value: '1,240', color: '#F0B429' },
-              { label: 'Watching',       value: '8.4K',  color: '#F0B429' },
               { label: 'Chatting',       value: '3.2K',  color: '#A78BFA' },
             ].map(stat => (
               <div key={stat.label} className="flex flex-col gap-1">
@@ -195,7 +200,7 @@ export default function DiscoverClient() {
           </div>
         </div>
 
-        {/* Filling fast */}
+        {/* Tournament preview */}
         <div
           className="rounded-xl p-4"
           style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
@@ -241,14 +246,13 @@ export default function DiscoverClient() {
             {trendingCreators.map(c => (
               <Link href={c.href} key={c.name}>
                 <div className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer">
-                  <img
+                  <Image
                     src={`https://api.dicebear.com/7.x/bottts/svg?seed=${c.seed}&backgroundColor=0D0D14`}
                     loading="lazy"
                     width={32}
                     height={32}
                     className="rounded-full flex-shrink-0"
-                    alt={c.name}
-                  />
+                    alt={c.name} unoptimized sizes="32px" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-white truncate">{c.name}</p>
                     <p className="text-[10px] text-white/40">{c.game}</p>
@@ -266,7 +270,7 @@ export default function DiscoverClient() {
           style={{ background: 'rgba(240,180,41,0.06)', border: '1px solid rgba(240,180,41,0.18)' }}
         >
           <p className="text-sm font-medium text-white mb-1">Join the arena</p>
-          <p className="text-xs text-white/40 mb-3">Compete, stream and earn across Africa</p>
+          <p className="text-xs text-white/40 mb-3">{brand.tagline}</p>
           <button
             onClick={() => openModal('register')}
             className="w-full text-xs font-medium py-2.5 rounded-lg transition-colors"

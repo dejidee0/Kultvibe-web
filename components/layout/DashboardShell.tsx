@@ -1,0 +1,62 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import DashboardSidebar from './DashboardSidebar'
+import MobileTabBar from './MobileTabBar'
+import BrandMark from './shell/BrandMark'
+import { JoinButton, NotificationsButton, SearchField, SearchToggle } from './shell/HeaderActions'
+
+// Reference: DashDesktop / DashMobile. Desktop: sidebar + top bar with a search
+// slot. Mobile: compact header + the existing bottom tab bar
+// (Home · Compete · Streams · Wallet · More).
+
+type Props = {
+  children: ReactNode
+  /** Replaces the default search field once search is real (Phase 2). */
+  search?: ReactNode
+  /** Rendered above the page content, e.g. the Preview notice. */
+  notice?: ReactNode
+}
+
+export default function DashboardShell({ children, search, notice }: Props) {
+  const pathname = usePathname()
+  const [searchOpen, setSearchOpen] = useState(false)
+  useEffect(() => { setSearchOpen(false) }, [pathname])
+
+  return (
+    <div className="flex h-dvh w-full overflow-hidden bg-ink text-kv-text">
+      <div className="hidden lg:flex"><DashboardSidebar /></div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="ink shrink-0 border-b border-line bg-ink">
+          <div className="hidden h-[72px] items-center gap-3 px-6 lg:flex">
+            <div className="max-w-md flex-1">{search ?? <SearchField id="dashboard-search" />}</div>
+            <div className="flex-1" />
+            <NotificationsButton />
+            <JoinButton />
+          </div>
+          <div className="lg:hidden">
+            <div className="flex h-16 items-center gap-2 px-4 xs:px-5">
+              <BrandMark size="sm" wordmark="xs-up" href="/dashboard" />
+              <div className="min-w-0 flex-1" />
+              <SearchToggle open={searchOpen} onToggle={() => setSearchOpen(v => !v)} controls="dashboard-mobile-search" />
+              <NotificationsButton hideOnMobile />
+              <JoinButton compact />
+            </div>
+            {searchOpen && (
+              <div id="dashboard-mobile-search" className="px-4 pb-3 xs:px-5">
+                {search ?? <SearchField id="dashboard-mobile-search-input" autoFocus />}
+              </div>
+            )}
+          </div>
+        </header>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-kv-surface p-4 pb-[calc(65px+env(safe-area-inset-bottom)+1rem)] lg:p-6">
+          {notice}
+          {children}
+        </main>
+        <MobileTabBar dashboard />
+      </div>
+    </div>
+  )
+}

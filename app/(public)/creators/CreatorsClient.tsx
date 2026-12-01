@@ -1,5 +1,11 @@
 'use client'
 
+import Image from 'next/image'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
+import { brand } from '@/lib/brand'
+
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -51,6 +57,7 @@ function FeaturedCreatorCard({ creator }: { creator: CreatorData }) {
         onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)')}
       >
         <div className="relative">
+          <div className="absolute right-2 top-2 z-10"><PreviewBadge /></div>
           <div
             className="h-[80px] rounded-t-xl overflow-hidden"
             style={{ background: `linear-gradient(135deg, ${creator.bannerFrom}, ${creator.bannerTo})` }}
@@ -58,15 +65,14 @@ function FeaturedCreatorCard({ creator }: { creator: CreatorData }) {
             <div className="absolute inset-0 h-[80px]" style={{ background: 'rgba(0,0,0,0.20)' }} />
           </div>
           <div className="absolute left-4 flex items-center justify-between w-[calc(100%-32px)]" style={{ bottom: -24 }}>
-            <img
+            <Image
               src={`https://api.dicebear.com/7.x/bottts/svg?seed=${creator.name}&backgroundColor=0D0D14`}
               loading="lazy"
               width={48}
               height={48}
               className="rounded-full flex-shrink-0"
               style={{ border: '2px solid #111118' }}
-              alt={creator.name}
-            />
+              alt={creator.name} unoptimized sizes="48px" />
             {creator.verified && (
               <HugeiconsIcon icon={CheckmarkCircle01Icon} size={16} color="#F0B429" strokeWidth={1.5} />
             )}
@@ -125,6 +131,7 @@ function CreatorCard({ creator }: { creator: CreatorData }) {
         onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)')}
       >
         <div className="relative">
+          <div className="absolute right-2 top-2 z-10"><PreviewBadge /></div>
           <div
             className="h-[56px] rounded-t-xl overflow-hidden"
             style={{ background: `linear-gradient(135deg, ${creator.bannerFrom}, ${creator.bannerTo})` }}
@@ -132,15 +139,14 @@ function CreatorCard({ creator }: { creator: CreatorData }) {
             <div className="absolute inset-0 h-[56px]" style={{ background: 'rgba(0,0,0,0.25)' }} />
           </div>
           <div className="absolute left-3 flex items-center justify-between w-[calc(100%-24px)]" style={{ bottom: -20 }}>
-            <img
+            <Image
               src={`https://api.dicebear.com/7.x/bottts/svg?seed=${creator.name}&backgroundColor=0D0D14`}
               loading="lazy"
               width={40}
               height={40}
               className="rounded-full flex-shrink-0"
               style={{ border: '2px solid #111118' }}
-              alt={creator.name}
-            />
+              alt={creator.name} unoptimized sizes="40px" />
             {creator.verified && (
               <HugeiconsIcon icon={CheckmarkCircle01Icon} size={13} color="#F0B429" strokeWidth={1.5} />
             )}
@@ -321,7 +327,7 @@ export default function CreatorsClient() {
             </div>
             <h3 className="text-xl font-medium text-white mb-2">Find your next creator partner</h3>
             <p className="text-sm max-w-md" style={{ color: 'rgba(255,255,255,0.50)' }}>
-              Connect with Africa&apos;s top gaming, music, and lifestyle creators. Run sponsored tournaments, brand activations, and content campaigns on KultVibe.
+              {brand.userTypes.Brand.description}
             </p>
           </div>
 

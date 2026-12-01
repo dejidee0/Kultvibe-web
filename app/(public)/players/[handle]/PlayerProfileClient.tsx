@@ -1,5 +1,11 @@
 'use client'
 
+import Image from 'next/image'
+
+import PreviewBadge from '@/components/ui/PreviewBadge'
+
+import { brand } from '@/lib/brand'
+
 import React, { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -59,7 +65,7 @@ export default function PlayerProfileClient({ player }: { player: PlayerData }) 
             >
               <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color="#F0B429" strokeWidth={1.5} />
               <span className="text-xs" style={{ color: 'rgba(255,255,255,0.70)' }}>
-                Ranked <span className="text-white font-medium">#{player.leaderboardRank}</span> on KultVibe
+                Ranked <span className="text-white font-medium">#{player.leaderboardRank}</span> on {brand.name}
               </span>
             </div>
           </div>
@@ -67,15 +73,14 @@ export default function PlayerProfileClient({ player }: { player: PlayerData }) 
           {/* Avatar overlapping banner */}
           <div className="absolute -bottom-12 left-6">
             <div className="relative">
-              <img
+              <Image
                 src={`https://api.dicebear.com/7.x/bottts/svg?seed=${player.handle}&backgroundColor=0D0D14`}
                 loading="lazy"
                 width={88}
                 height={88}
                 className="rounded-full"
                 style={{ border: `3px solid ${tc.text}` }}
-                alt={player.displayName}
-              />
+                alt={player.displayName} unoptimized sizes="88px" />
               <div
                 className="absolute bottom-1 right-1 w-4 h-4 rounded-full"
                 style={{ background: '#FF4D6D', border: '2px solid #08080D' }}
@@ -91,7 +96,7 @@ export default function PlayerProfileClient({ player }: { player: PlayerData }) 
         >
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-medium text-white break-words">{player.displayName}</h1>
+              <h1 className="text-xl font-medium text-white break-words">{player.displayName} <PreviewBadge /></h1>
               <HugeiconsIcon icon={CheckmarkCircle01Icon} size={18} color="#F0B429" strokeWidth={1.5} />
               <span
                 className="text-xs px-2 py-0.5 rounded-md font-medium"
