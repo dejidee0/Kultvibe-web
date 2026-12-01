@@ -40,3 +40,6 @@ next-env.d.ts
 /.artifacts/
 
 /media-src/
+
+# Design handoff mock video loops (kept locally, not in git)
+docs/design/assets/*.mp4

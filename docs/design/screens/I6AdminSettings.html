@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta name="kultvibe-board" content="I6 Settings and feature flags"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>I6 Settings and feature flags</title>
+
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.d{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;font-weight:800}
+.t{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.sl{background-size:cover!important;background-position:center!important}
+.s0{background-image:url(../assets/art-shooter.jpg)}
+.s1{background-image:url(../assets/art-football2.jpg)}
+.s2{background-image:url(../assets/squad.jpg)}
+.s3{background-image:url(../assets/campus.jpg)}
+.s4{background-image:url(../assets/trophy.jpg)}
+.s5{background-image:url(../assets/arena.jpg)}
+.s6{background-image:url(../assets/couch.jpg)}
+.s7{background-image:url(../assets/gamer.jpg)}
+.s8{background-image:url(../assets/streamer.jpg)}
+.s9{background-image:url(../assets/brandcreator.jpg)}
+.s10{background-image:url(../assets/squad.jpg)}
+.s11{background-image:url(../assets/art-shooter.jpg)}
+.v0{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/streamer.jpg)}
+.v1{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/gamer.jpg)}
+.v2{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/couch.jpg)}
+.v3{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/squad.jpg)}
+.v4{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/campus.jpg)}
+.v5{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/arena.jpg)}
+.v6{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/streamer.jpg)}
+.v7{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/gamer.jpg)}
+.v8{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/couch.jpg)}
+.v9{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/squad.jpg)}
+.v10{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/campus.jpg)}
+.v11{background-image:linear-gradient(rgba(5,5,6,.15),rgba(5,5,6,.35)),url(../assets/arena.jpg)}
+.a0{background:#2A2A2E url(../assets/av1.jpg) center/cover!important}
+.a1{background:#2A2A2E url(../assets/av2.jpg) center/cover!important}
+.a2{background:#2A2A2E url(../assets/av3.jpg) center/cover!important}
+.a3{background:#2A2A2E url(../assets/av4.jpg) center/cover!important}
+.a4{background:#2A2A2E url(../assets/av5.jpg) center/cover!important}
+.a5{background:#2A2A2E url(../assets/av6.jpg) center/cover!important}
+.a6{background:#2A2A2E url(../assets/av1.jpg) center/cover!important}
+.a7{background:#2A2A2E url(../assets/av2.jpg) center/cover!important}
+.a8{background:#2A2A2E url(../assets/av3.jpg) center/cover!important}
+.a9{background:#2A2A2E url(../assets/av4.jpg) center/cover!important}
+.a10{background:#2A2A2E url(../assets/av5.jpg) center/cover!important}
+.a11{background:#2A2A2E url(../assets/av6.jpg) center/cover!important}
+.herobg{background-image:linear-gradient(90deg,#0C0C0D 30%,rgba(12,12,13,.55) 70%,rgba(12,12,13,.85)),url(../assets/arena.jpg);background-size:cover;background-position:center}
+.herom{background-image:linear-gradient(180deg,rgba(12,12,13,.35),#0C0C0D 80%),url(../assets/arena.jpg);background-size:cover;background-position:center top}
+@keyframes kvp{0%,100%{opacity:1}50%{opacity:.45}}.lv{animation:kvp 1.6s ease-in-out infinite}
+@keyframes kvin{0%{transform:translateX(-24px);opacity:0}12%,88%{transform:none;opacity:1}100%{opacity:0}}.gin{animation:kvin 4s ease-out infinite}
+@keyframes kvz{from{transform:scale(1)}to{transform:scale(1.06)}}.kb{animation:kvz 14s ease-in-out infinite alternate}
+a .sl{transition:filter .3s}a:hover .sl{filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){.lv,.gin,.kb{animation:none}}
+.u-shadow_ng{background:#2A2A2E url(../assets/f-shadow.jpg) center/cover!important}
+.u-queenpixel{background:#2A2A2E url(../assets/f-queen.jpg) center/cover!important}
+.u-trapmaster{background:#2A2A2E url(../assets/f-r2c3.jpg) center/cover!important}
+.u-lagoswolf{background:#2A2A2E url(../assets/f-r0c0.jpg) center/cover!important}
+.u-abuja_ace{background:#2A2A2E url(../assets/f-r0c2.jpg) center/cover!important}
+.u-dayo{background:#2A2A2E url(../assets/f-r0c1.jpg) center/cover!important}
+.u-tunde_gg{background:#2A2A2E url(../assets/f-r1c3.jpg) center/cover!important}
+.u-phc_king{background:#2A2A2E url(../assets/f-r1c0.jpg) center/cover!important}
+.u-unilag_ace{background:#2A2A2E url(../assets/f-r0c3.jpg) center/cover!important}
+.u-unilag_esports{background:#2A2A2E url(../assets/f-r0c3.jpg) center/cover!important}
+.u-femi_x{background:#2A2A2E url(../assets/f-r1c1.jpg) center/cover!important}
+.u-codemonk{background:#2A2A2E url(../assets/f-r1c2.jpg) center/cover!important}
+.u-kemi_plays{background:#2A2A2E url(../assets/f-r2c0.jpg) center/cover!important}
+.u-ngozi{background:#2A2A2E url(../assets/f-r2c2.jpg) center/cover!important}
+.u-zainab{background:#2A2A2E url(../assets/f-r3c0.jpg) center/cover!important}
+.u-amaka{background:#2A2A2E url(../assets/f-r3c1.jpg) center/cover!important}
+.u-tobi{background:#2A2A2E url(../assets/av5.jpg) center/cover!important}
+.u-chidi{background:#2A2A2E url(../assets/av1.jpg) center/cover!important}
+.u-bayo{background:#2A2A2E url(../assets/av3.jpg) center/cover!important}
+.u-kemi_fan01{background:#2A2A2E url(../assets/f-r2c1.jpg) center/cover!important}
+.u-new_user77{background:#2A2A2E url(../assets/f-r3c2.jpg) center/cover!important}
+.u-spam_bot22{background:#2A2A2E!important}
+</style>
+</head>
+<body data-done="1">
+<x-dc>
+
+<div style="width:1440px;height:900px;overflow:hidden;background:#0C0C0D;color:#F5F5F2;font-family:'Inter',system-ui,sans-serif;position:relative">
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);height:900px"><aside style="background:#17171A;border-right:1px solid #2A2A2E;padding:24px 16px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px;padding:0 12px 6px"><img src="../assets/kultvibe-k-mark.png" alt="" style="height:24px"><span class="d" style="font-size:22px;letter-spacing:.06em">KULTVIBE</span></div><div style="font:700 11px Inter;letter-spacing:.14em;color:#A3A39E;padding:0 12px 14px">PLATFORM ADMIN</div><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Dashboard</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Users</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Transactions</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Disputes</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Moderation</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Brand checks</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Withdrawals</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:600 14px Inter;color:#D4D4CF;border-left:3px solid transparent;background:transparent">Analytics</a><a href="#" style="display:flex;align-items:center;min-height:44px;padding:0 12px;font:700 14px Inter;color:#FFD800;border-left:3px solid #FFD800;background:#0C0C0D">Settings</a><div style="flex:1"></div><div style="display:flex;align-items:center;gap:10px;padding:12px;background:#0C0C0D"><span class="a0 u-codemonk" style="width:36px;height:36px;border-radius:50%;background-color:#2A2A2E;flex:none;display:inline-block"></span><div><div style="font-weight:700;font-size:13px">codemonk</div><div style="font-size:11px;color:#FF5A4E">Platform admin</div></div></div></aside><main style="padding:32px 40px;display:flex;flex-direction:column;gap:20px;min-width:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:20px"><h1 class="d" style="font-size:48px;line-height:1;margin:0">Settings and feature flags</h1></div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px"><div style="background:#17171A;border:1px solid #2A2A2E;padding:20px;display:flex;flex-direction:column;gap:12px;"><div class="d" style="font-size:24px">Feature flags</div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid #2A2A2E"><div><div style="font-weight:700">Paid tournaments</div><div style="font-size:13px;color:#A3A39E">Entry fees and prize payouts</div></div><span role="switch" aria-checked="true" style="width:48px;height:28px;border-radius:14px;background:#FFD800;position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#0C0C0D"></span></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid #2A2A2E"><div><div style="font-weight:700">Withdrawals</div><div style="font-size:13px;color:#A3A39E">Bank payouts after identity check</div></div><span role="switch" aria-checked="true" style="width:48px;height:28px;border-radius:14px;background:#FFD800;position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#0C0C0D"></span></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid #2A2A2E"><div><div style="font-weight:700">Gift battles</div><div style="font-size:13px;color:#A3A39E">60-second battles on streams</div></div><span role="switch" aria-checked="true" style="width:48px;height:28px;border-radius:14px;background:#FFD800;position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#0C0C0D"></span></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid #2A2A2E"><div><div style="font-weight:700">Brand deals</div><div style="font-size:13px;color:#A3A39E">Marketplace and escrow</div></div><span role="switch" aria-checked="false" style="width:48px;height:28px;border-radius:14px;background:#2A2A2E;position:relative;flex:none"><span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#0C0C0D"></span></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid #2A2A2E"><div><div style="font-weight:700">Maintenance mode</div><div style="font-size:13px;color:#A3A39E">Shows the maintenance page to everyone</div></div><span role="switch" aria-checked="false" style="width:48px;height:28px;border-radius:14px;background:#2A2A2E;position:relative;flex:none"><span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#0C0C0D"></span></span></div></div><div style="background:#17171A;border:1px solid #2A2A2E;padding:20px;display:flex;flex-direction:column;gap:12px;"><div class="d" style="font-size:24px">Thresholds and rates</div><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Tournament rake<input value="10%" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Gift commission<input value="30%" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Brand deal fee<input value="15%" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Subscription fee<input value="20%" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Creator min followers<input value="500" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label><label style="display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid #2A2A2E;font-size:14px;font-weight:600">Withdrawal review over<input value="₦200,000" style="width:140px;min-height:40px;box-sizing:border-box;background:#0C0C0D;border:1px solid #2A2A2E;color:#F5F5F2;font:700 14px Inter;padding:0 10px;text-align:right"></label></div></div><div style="font-size:12px;color:#A3A39E">Every change is written to the audit log with who made it and the old value.</div></main></div>
+</div>
+</x-dc>
+
+
+
+</body></html>
