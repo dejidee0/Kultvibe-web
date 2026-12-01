@@ -5,6 +5,41 @@
 :root {
   --background: #08080D;
   --foreground: #FFFFFF;
+
+  /* Ink tokens (docs/design/tokens.json, mirrored in lib/design/tokens.ts) */
+  --kv-ink: #0C0C0D;
+  --kv-graphite: #17171A;
+  --kv-line: #2A2A2E;
+  --kv-line-strong: #3A3A3F;
+  --kv-chalk: #F5F5F2;
+  --kv-chalk-muted: #D4D4CF;
+  --kv-muted: #A3A39E;
+  --kv-faint: #6E6E6A;
+  --kv-yellow: #FFD800;
+  --kv-yellow-tint: #1E1C10;
+  --kv-live: #FF4D2E;
+  --kv-error: #FF5A4E;
+  --kv-money: #3DDC84;
+  --kv-money-ink: #062A14;
+  --kv-ice: #7FD6E8;
+  --kv-cream-line: #DCDAD3;
+  --kv-cream-muted: #5F5C55;
+  --kv-video: #050506;
+  --kv-radius: 2px;
+  --kv-radius-pill: 999px;
+  --kv-touch: 44px;
+}
+
+/* Respect reduced motion everywhere (Framer Motion is covered by MotionProvider). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 html, body {
@@ -25,7 +60,56 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@layer components {
+  /* Opt-in Ink scope: new components, shells and /design-system only. */
+  .ink {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+    color: var(--kv-chalk);
+  }
+  .ink-display {
+    font-family: var(--font-display), 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+  }
+  .ink-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ink-focus:focus-visible {
+    outline: 2px solid var(--kv-yellow);
+    outline-offset: 2px;
+  }
+  /* Arena cut on the right edge of primary buttons (Main.html). */
+  .ink-arena-cut {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+  /* clip-path would hide the focus ring, so drop the cut while focused. */
+  .ink-arena-cut:focus-visible {
+    clip-path: none;
+  }
+}
+
 @layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Extends a smaller control's hit area to 44px without changing its look. */
+  .touch-expand {
+    position: relative;
+  }
+  .touch-expand::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
   .text-balance {
     text-wrap: balance;
   }
@@ -36,4 +120,9 @@ body {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+@keyframes kv-hold {
+  from { width: 0; }
+  to { width: 100%; }
 }

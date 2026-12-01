@@ -17,6 +17,20 @@ The signup modal calls the .NET API directly. The former Next.js Resend endpoint
 
 ## Contract
 
-`POST {API_BASE_URL}/api/waitlist` sends `fullName`, `email`, optional `gamerTag`, and `primaryVertical` (Gaming, Tech, Music, Lifestyle, Streaming, or Creator).
+`POST {API_BASE_URL}/api/waitlist` sends:
 
-The form shows success only for HTTP 201 with `success: true` and signup data in the ApiResponse envelope. Validation errors (400), duplicate email (409), rate limiting (429), network failures, and server failures remain visible as errors. This is waitlist signup, not account creation or login.
+| Field | Required | Notes |
+| --- | --- | --- |
+| `fullName` | yes | up to 100 characters |
+| `email` | yes | up to 255 characters |
+| `userType` | no | `Gamer`, `Creator` or `Brand`; the API defaults a missing value to `Gamer` |
+| `gamerTag` | no | up to 50 characters |
+| `primaryGame` | no | sent for gamers only, up to 100 characters |
+| `companyName` | brands | required when `userType` is `Brand`, up to 150 characters |
+| `interests` | no | up to three of `Music`, `Tech`, `Lifestyle` |
+
+`primaryVertical` is deprecated: the form no longer sends it, and the API still accepts it from older clients.
+
+Related endpoints: `GET /api/waitlist/count` (homepage count, fetched on the server and cached for 60 seconds). `GET /api/waitlist/exists/{email}` is not used by the frontend and is rate limited to 5 requests per IP per 15 minutes.
+
+The form shows success only for HTTP 201 with `success: true` and signup data in the ApiResponse envelope. Validation errors (400; messages are mapped to fields by keyword, so the backend keeps them stable), duplicate email (409, including two identical signups that race), rate limiting (429), network failures, and server failures remain visible as errors. This is waitlist signup, not account creation or login.

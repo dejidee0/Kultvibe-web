@@ -21,6 +21,8 @@ export const brand = {
   interests: ['Music', 'Tech', 'Lifestyle'],
   interestsLabel: 'Vote for what we build next',
   interestsHelper: 'Optional. Pick up to 3.',
+  location: 'Lagos, Nigeria',
+  searchPlaceholder: 'Search streams, tournaments, creators...',
 } as const
 
 export type UserType = keyof typeof brand.userTypes
