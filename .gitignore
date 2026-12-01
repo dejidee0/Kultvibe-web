@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Design handoff mock video loops (kept locally, not in git)
 docs/design/assets/*.mp4
+
+# Playwright
+/test-results/
+/playwright-report/

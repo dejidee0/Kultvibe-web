@@ -58,7 +58,7 @@ export default function PublicHeader() {
           <BrandMark size="sm" wordmark="xs-up" />
           <div className="min-w-0 flex-1" />
           <SearchToggle open={searchOpen} onToggle={() => setSearchOpen(v => !v)} controls="mobile-search-panel" />
-          <NotificationsButton />
+          <NotificationsButton hideOnMobile />
           <JoinButton compact />
         </div>
         {searchOpen && (

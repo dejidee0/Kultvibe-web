@@ -41,7 +41,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
               <BrandMark size="sm" wordmark="xs-up" href="/dashboard" />
               <div className="min-w-0 flex-1" />
               <SearchToggle open={searchOpen} onToggle={() => setSearchOpen(v => !v)} controls="dashboard-mobile-search" />
-              <NotificationsButton />
+              <NotificationsButton hideOnMobile />
               <JoinButton compact />
             </div>
             {searchOpen && (

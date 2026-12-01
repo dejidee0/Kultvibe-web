@@ -12,7 +12,7 @@ const links = [
 
 export default function PublicFooter() {
   return (
-    <footer className="ink border-t border-line bg-ink px-5 pb-10 pt-8 text-sm text-muted md:px-10 md:py-12 desk:px-20">
+    <footer role="contentinfo" className="ink relative z-10 border-t border-line bg-ink px-5 pb-10 pt-8 text-sm text-muted md:px-10 md:py-12 desk:px-20">
       <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
         <BrandMark size="sm" />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">

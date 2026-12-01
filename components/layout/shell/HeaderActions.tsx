@@ -28,9 +28,10 @@ export function SearchField({ id, className, autoFocus }: { id: string; classNam
   )
 }
 
-export function NotificationsButton() {
+/** `hideOnMobile` drops it below 640px so the mobile header fits at 390 (HomeMobile has no bell). */
+export function NotificationsButton({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
   return (
-    <button type="button" aria-label="Notifications" className={iconBtn}>
+    <button type="button" aria-label="Notifications" className={cn(iconBtn, hideOnMobile && 'hidden sm:flex')}>
       <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0" /></svg>
     </button>
   )

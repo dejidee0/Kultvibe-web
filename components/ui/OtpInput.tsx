@@ -27,9 +27,11 @@ export default function OtpInput({ value, onChange, length = 6, label = 'Verific
   }
   const focus = (i: number) => refs.current[Math.max(0, Math.min(length - 1, i))]?.focus()
 
-  const fillFrom = (start: number, text: string) => {
+  const fillFrom = (index: number, text: string) => {
     const incoming = text.replace(/\D/g, '').split('')
     if (incoming.length === 0) return
+    // The value is a plain string with no gaps, so input never starts past the first empty box.
+    const start = Math.min(index, value.length)
     const next = [...digits]
     incoming.slice(0, length - start).forEach((d, k) => { next[start + k] = d })
     commit(next)
