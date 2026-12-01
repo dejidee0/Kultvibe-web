@@ -24,10 +24,20 @@ type Props = {
   disabled?: boolean
   /** How long Enter/Space must be held on keyboard focus. */
   holdMs?: number
+  /** Reduced-motion second-tap prompt. Defaults to "Tap again to <label without 'Slide to'>". */
+  confirmPrompt?: string
+  /** How long the reduced-motion confirm stays armed. */
+  armMs?: number
   className?: string
 }
 
-export default function SlideToConfirm({ label, onConfirm, disabled = false, holdMs = 800, className }: Props) {
+/** "Slide to withdraw ₦30,000" -> "Tap again to withdraw ₦30,000". */
+export function tapAgainLabel(label: string) {
+  const action = label.replace(/^\s*slide\s+to\s+/i, '').trim()
+  return `Tap again to ${action || 'confirm'}`
+}
+
+export default function SlideToConfirm({ label, onConfirm, disabled = false, holdMs = 800, confirmPrompt, armMs = 5000, className }: Props) {
   const reduceMotion = useReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ startX: number; pointerId: number } | null>(null)
@@ -36,6 +46,8 @@ export default function SlideToConfirm({ label, onConfirm, disabled = false, hol
   const [holding, setHolding] = useState(false)
   const [done, setDone] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [armed, setArmed] = useState(false)
+  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const confirm = useCallback(() => {
     setDone(true)
@@ -50,23 +62,41 @@ export default function SlideToConfirm({ label, onConfirm, disabled = false, hol
   }, [])
 
   useEffect(() => cancelHold, [cancelHold])
+  useEffect(() => () => { if (armTimer.current) clearTimeout(armTimer.current) }, [])
 
   const locked = disabled || done
 
-  // Reduced motion: a plain confirm button, no drag animation.
+  // Reduced motion: no drag. Two-step confirm so a single tap never moves money:
+  // the first tap arms it for armMs, a second tap inside that window confirms.
   if (reduceMotion) {
+    const onTap = () => {
+      if (locked) return
+      if (armTimer.current) clearTimeout(armTimer.current)
+      if (armed) {
+        armTimer.current = null
+        setArmed(false)
+        confirm()
+        return
+      }
+      setArmed(true)
+      armTimer.current = setTimeout(() => { armTimer.current = null; setArmed(false) }, armMs)
+    }
     return (
       <button
         type="button"
         disabled={locked}
-        onClick={confirm}
+        onClick={onTap}
+        aria-live="polite"
+        data-armed={armed || undefined}
+        data-confirmed={done || undefined}
         className={cn(
-          'ink-focus min-h-[60px] w-full rounded-pill bg-yellow px-6 font-inter text-sm font-extrabold uppercase tracking-[0.06em] text-ink',
+          'ink-focus min-h-[60px] w-full rounded-pill px-6 font-inter text-sm font-extrabold uppercase tracking-[0.06em]',
+          armed ? 'bg-yellow text-ink' : 'bg-graphite text-chalk shadow-[inset_0_0_0_1px_var(--kv-line)]',
           locked && 'cursor-not-allowed bg-line text-faint',
           className,
         )}
       >
-        {done ? 'Confirmed' : label}
+        {done ? 'Confirmed' : armed ? (confirmPrompt ?? tapAgainLabel(label)) : label}
       </button>
     )
   }
