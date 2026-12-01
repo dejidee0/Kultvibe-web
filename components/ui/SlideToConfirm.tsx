@@ -194,10 +194,11 @@ export default function SlideToConfirm({ label, onConfirm, disabled = false, hol
         ›››
       </span>
       <span
-        className="pointer-events-none flex h-full items-center justify-center pl-[76px] pr-5 text-sm font-extrabold uppercase tracking-[0.06em] text-chalk"
+        className="pointer-events-none flex h-full items-center justify-center pl-[76px] text-sm font-extrabold uppercase tracking-[0.06em] text-chalk"
         style={{ opacity: 1 - progress * 0.8 }}
       >
-        {done ? 'Confirmed' : label}
+        {/* Centred in the width right of the chevrons (C12Withdraw), with a 12px gap. */}
+        <span className="px-3 text-center leading-tight">{done ? 'Confirmed' : label}</span>
       </span>
     </div>
   )
