@@ -14,8 +14,8 @@ export default function ChannelPanel() {
       className="flex flex-col h-full"
       style={{
         width: 220,
-        background: '#0D0D14',
-        borderRight: '1px solid rgba(255,255,255,0.06)',
+        background: '#0C0C0D',
+        borderRight: '1px solid #2A2A2E',
       }}
     >
       {/* Live Now - scrolls internally */}
