@@ -155,6 +155,8 @@ export default function DesignSystemClient() {
 
         <Section id="avatars" title="Avatars">
           <div className="flex flex-wrap items-center gap-4">
+            <Avatar name="shadow_ng" src="/samples/avatar-1.jpg" size={96} live />
+            <Avatar name="queenpixel" src="/samples/avatar-2.jpg" size={64} />
             <Avatar name="shadow_ng" size={64} live />
             <Avatar name="Queen Pixel" size={48} />
             <Avatar name="trapmaster" size={40} />
