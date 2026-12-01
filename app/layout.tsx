@@ -1,7 +1,23 @@
 import { brand } from '@/lib/brand'
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Barlow_Condensed, Inter } from "next/font/google";
+import MotionProvider from "@/components/providers/MotionProvider";
 import "./globals.css";
+
+// Ink fonts are exposed as CSS variables only. They apply inside `.ink` scopes
+// (new components, shells, /design-system); current pages keep their font.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -50,9 +66,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-kv-base text-kv-text antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${barlowCondensed.variable} bg-kv-base text-kv-text antialiased`}
       >
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
