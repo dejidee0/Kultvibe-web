@@ -1,12 +1,10 @@
 import { brand } from '@/lib/brand'
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import MotionProvider from "@/components/providers/MotionProvider";
 import "./globals.css";
 
-// Ink fonts are exposed as CSS variables only. They apply inside `.ink` scopes
-// (new components, shells, /design-system); current pages keep their font.
+// Ink fonts: Inter for body text, Barlow Condensed for display headings (site-wide).
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -19,16 +17,6 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
 
 const OG_IMAGE = "https://res.cloudinary.com/dioiyb833/image/upload/f_auto,q_auto,w_1200,h_630,c_limit/v1783692874/kult-vibes-OG_m4yjdw.png";
 
@@ -36,7 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#08080D",
+  themeColor: "#0C0C0D",
 };
 
 export const metadata: Metadata = {
@@ -66,7 +54,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${barlowCondensed.variable} bg-kv-base text-kv-text antialiased`}
+        className={`${inter.variable} ${barlowCondensed.variable} bg-ink text-chalk antialiased`}
       >
         <MotionProvider>{children}</MotionProvider>
       </body>

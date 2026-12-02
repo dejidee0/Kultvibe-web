@@ -29,7 +29,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
     <div className="flex h-dvh w-full overflow-hidden bg-ink text-kv-text">
       <div className="hidden lg:flex"><DashboardSidebar /></div>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="ink shrink-0 border-b border-line bg-ink">
+        <header className="shrink-0 border-b border-line bg-ink">
           <div className="hidden h-[72px] items-center gap-3 px-6 lg:flex">
             <div className="max-w-md flex-1">{search ?? <SearchField id="dashboard-search" />}</div>
             <div className="flex-1" />

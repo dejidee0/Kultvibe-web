@@ -49,7 +49,7 @@ export function Toast({ title, description, variant = 'success', onDismiss, clas
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={cn('ink flex w-full max-w-[380px] items-start gap-3 border border-l-4 border-line bg-graphite px-4 py-3.5 font-inter', rules[variant], className)}
+      className={cn('flex w-full max-w-[380px] items-start gap-3 border border-l-4 border-line bg-graphite px-4 py-3.5 font-inter', rules[variant], className)}
     >
       <svg aria-hidden className={cn('mt-0.5 flex-none', iconColor[variant])} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={iconPath[variant]} /></svg>
       <div className="min-w-0 flex-1">
