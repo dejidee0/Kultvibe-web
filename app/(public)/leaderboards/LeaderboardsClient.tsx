@@ -1,313 +1,145 @@
 'use client'
 
 import Image from 'next/image'
-
-import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ChartUpIcon } from '@hugeicons/core-free-icons'
-import { leaderboardData, tierColors, type LeaderboardPlayer } from '@/lib/leaderboardData'
-import { useAuthStore } from '@/store/useAuthStore'
+import { useMemo, useState } from 'react'
+import { FilterChips } from '@/components/ui/Chip'
+import Tabs from '@/components/ui/Tabs'
+import { handleOf } from '@/components/site/Cards'
+import { Eyebrow, Gutter, RankEmblem } from '@/components/site/Kit'
+import { brand } from '@/lib/brand'
+import { creatorsData } from '@/lib/creatorsData'
+import { leaderboardData, type LeaderboardPlayer } from '@/lib/leaderboardData'
+import { avatar, indexFor, rankTiers, tierLabel } from '@/lib/media'
+import { getPlayerByHandle } from '@/lib/playersData'
+import { cn } from '@/lib/cn'
 
-type TimePeriod = 'This Week' | 'This Month' | 'All Time'
+// Reference: LeaderMobile / LeaderDesktop. All figures are sample data.
 
-function getEarnings(player: LeaderboardPlayer, period: TimePeriod) {
-  if (period === 'This Week')  return player.earnings.week
-  if (period === 'This Month') return player.earnings.month
-  return player.earnings.allTime
-}
-
-const VERTICAL_OPTIONS = [
-  { value: 'all',       label: 'All verticals' },
-  { value: 'gaming',    label: 'Gaming'        },
-  { value: 'music',     label: 'Music'         },
-  { value: 'tech',      label: 'Tech & Dev'    },
-  { value: 'lifestyle', label: 'Lifestyle'     },
-  { value: 'streaming', label: 'Streaming'     },
+const games = [
+  { value: 'all', label: 'All games' }, { value: 'CS2', label: 'CS2' }, { value: 'EA FC', label: 'FC 26' },
+  { value: 'PUBG', label: 'PUBG Mobile' }, { value: 'COD', label: 'CODM' }, { value: 'Free Fire', label: 'Free Fire' },
 ]
 
-const CITY_OPTIONS = [
-  { value: 'all',           label: 'All regions'   },
-  { value: 'Lagos',         label: 'Lagos'         },
-  { value: 'Abuja',         label: 'Abuja'         },
-  { value: 'Port Harcourt', label: 'Port Harcourt' },
-  { value: 'Kano',          label: 'Kano'          },
-]
-
-const SELECT_STYLE = {
-  background: '#111118',
-  border: '1px solid rgba(255,255,255,0.10)',
-  color: 'rgba(255,255,255,0.60)',
-  outline: 'none',
-  appearance: 'none' as const,
+/** Sample ELO: the tier floor plus a stable offset, so the table reads like the board. */
+function sampleElo(p: LeaderboardPlayer) {
+  const floor = rankTiers.find(t => t.key === p.tier)?.min ?? 1000
+  return floor + (indexFor(p.name) % 140)
 }
 
-const PODIUM_COLORS = ['#F0B429', '#C0C0C0', '#CD7F32']
+function profileHref(name: string) {
+  return getPlayerByHandle(handleOf(name)) ? `/players/${handleOf(name)}` : undefined
+}
+
+function Podium({ rows }: { rows: { name: string; tier: string; elo: number }[] }) {
+  const order = [rows[1], rows[0], rows[2]].filter(Boolean)
+  return (
+    <ol className="grid grid-cols-3 items-end gap-2 lg:gap-6">
+      {order.map(r => {
+        const place = rows.indexOf(r) + 1
+        return (
+          <li key={r.name} className={cn('flex flex-col items-center gap-2 border border-line bg-graphite px-2 pb-4 pt-5 text-center', place === 1 && 'border-yellow lg:pb-8 lg:pt-8')}>
+            <Image src={avatar(indexFor(r.name))} alt="" width={64} height={64} className={cn('rounded-full object-cover', place === 1 ? 'h-16 w-16 lg:h-20 lg:w-20' : 'h-12 w-12 lg:h-16 lg:w-16')} />
+            <div className="w-full truncate text-sm font-bold lg:text-base">{handleOf(r.name)}</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted lg:text-xs">{tierLabel(r.tier)}</div>
+            <div className="tabular text-xs text-chalk-muted lg:text-sm">{r.elo.toLocaleString('en-NG')} ELO</div>
+            <div className="ink-display text-[32px] text-yellow lg:text-[44px]">{place}</div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 export default function LeaderboardsClient() {
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>('This Week')
-  const [vertical,   setVertical]   = useState('all')
-  const [city,       setCity]       = useState('all')
-  const { openModal } = useAuthStore()
+  const [board, setBoard] = useState('players')
+  const [game, setGame] = useState('all')
 
-  const filteredPlayers = useMemo(() =>
-    leaderboardData.filter(p =>
-      (vertical === 'all' || p.vertical === vertical) &&
-      (city     === 'all' || p.city     === city)
-    ),
-    [vertical, city]
+  const players = useMemo(() => leaderboardData
+    .filter(p => game === 'all' || p.game.includes(game))
+    .map(p => ({ ...p, elo: sampleElo(p) }))
+    .sort((a, b) => b.elo - a.elo), [game])
+
+  const table = (
+    <div className="flex flex-col gap-6">
+      <FilterChips label="Filter by game" options={games} value={game} onChange={setGame} />
+      {players.length >= 3 && <Podium rows={players.slice(0, 3)} />}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="text-xs uppercase tracking-[0.1em] text-muted">
+              <th scope="col" className="py-3 pr-2 font-bold">#</th><th scope="col" className="py-3 font-bold">Player</th>
+              <th scope="col" className="py-3 font-bold">Rank</th><th scope="col" className="py-3 text-right font-bold">ELO</th>
+              <th scope="col" className="py-3 text-right font-bold">Win rate</th><th scope="col" className="py-3 text-right font-bold">Change</th>
+            </tr>
+          </thead>
+          <tbody className="tabular">
+            {players.slice(3).map((p, i) => {
+              const href = profileHref(p.name)
+              const name = handleOf(p.name)
+              return (
+                <tr key={p.name} className="border-t border-line">
+                  <td className="py-3 pr-2 font-bold text-muted">{i + 4}</td>
+                  <td className="py-3">
+                    <span className="flex items-center gap-3">
+                      <Image src={avatar(indexFor(p.name))} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
+                      {href ? <Link href={href} className="ink-focus font-bold hover:text-yellow">{name}</Link> : <span className="font-bold">{name}</span>}
+                    </span>
+                  </td>
+                  <td className="py-3 text-xs font-bold uppercase tracking-[0.06em] text-muted">{tierLabel(p.tier)}</td>
+                  <td className="py-3 text-right font-bold">{p.elo.toLocaleString('en-NG')}</td>
+                  <td className="py-3 text-right">{p.winRate}</td>
+                  <td className={cn('py-3 text-right font-bold', p.trend === 'up' ? 'text-money' : p.trend === 'down' ? 'text-error' : 'text-muted')}>
+                    {p.trend === 'up' ? '+' : p.trend === 'down' ? '−' : ''}{p.trendAmount}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-faint">{brand.sampleNote}. Your own rank appears here once accounts open.</p>
+    </div>
   )
 
-  const top3       = filteredPlayers.slice(0, 3)
-  const tableRows  = filteredPlayers.slice(3)
-  const risingStars = leaderboardData.filter(p => p.trend === 'up')
+  const creators = (
+    <ol className="flex flex-col gap-2">
+      {[...creatorsData].sort((a, b) => b.followersNum - a.followersNum).slice(0, 10).map((c, i) => (
+        <li key={c.id} className="tabular flex min-h-14 items-center gap-3 bg-graphite px-4">
+          <span className="ink-display w-7 text-2xl text-yellow">{i + 1}</span>
+          <Image src={avatar(indexFor(c.name))} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
+          <span className="min-w-0 flex-1 truncate font-bold">{handleOf(c.name)}</span>
+          <span className="text-sm text-muted">{c.followers} followers</span>
+        </li>
+      ))}
+    </ol>
+  )
+
+  const gifters = (
+    <ol className="flex flex-col gap-2">
+      {['queenpixel', 'lagoswolf', 'kemi_plays', 'dayo', 'ngozi'].map((n, i) => (
+        <li key={n} className="flex min-h-14 items-center gap-3 bg-graphite px-4">
+          <span className="ink-display w-7 text-2xl text-yellow">{i + 1}</span>
+          <span className="flex-1 font-bold">{n}</span><span className="text-xs text-faint">Sample</span>
+        </li>
+      ))}
+    </ol>
+  )
 
   return (
-    <div className="p-4 sm:p-6 min-w-0 flex flex-col gap-8">
-
-      {/* Filters */}
-      <div className="flex min-w-0 flex-col items-stretch gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div
-            className="flex max-w-full items-center rounded-lg p-1"
-            style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-          >
-            {(['This Week', 'This Month', 'All Time'] as TimePeriod[]).map(period => (
-              <button
-                key={period}
-                onClick={() => setTimePeriod(period)}
-                className="min-h-11 min-w-0 flex-1 xl:flex-none xl:whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium transition-colors lg:min-h-0"
-                style={{
-                  background: timePeriod === period ? 'rgba(240,180,41,0.15)' : 'transparent',
-                  color:      timePeriod === period ? '#F0B429' : 'rgba(255,255,255,0.40)',
-                }}
-                onMouseEnter={e => { if (timePeriod !== period) (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.65)' }}
-                onMouseLeave={e => { if (timePeriod !== period) (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.40)' }}
-              >
-                {period}
-              </button>
-            ))}
-          </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <select
-              aria-label="Leaderboard vertical" value={vertical}
-              onChange={e => setVertical(e.target.value)}
-              className="min-h-11 min-w-0 flex-1 rounded-lg px-3 py-2 text-xs cursor-pointer sm:flex-none lg:min-h-0"
-              style={SELECT_STYLE}
-            >
-              {VERTICAL_OPTIONS.map(o => (
-                <option key={o.value} value={o.value} style={{ background: '#0D0D14' }}>{o.label}</option>
-              ))}
-            </select>
-            <select
-              aria-label="Leaderboard region" value={city}
-              onChange={e => setCity(e.target.value)}
-              className="min-h-11 min-w-0 flex-1 rounded-lg px-3 py-2 text-xs cursor-pointer sm:flex-none lg:min-h-0"
-              style={SELECT_STYLE}
-            >
-              {CITY_OPTIONS.map(o => (
-                <option key={o.value} value={o.value} style={{ background: '#0D0D14' }}>{o.label}</option>
-              ))}
-            </select>
-          </div>
+    <Gutter className="pb-16 pt-10 lg:pb-[88px] lg:pt-16">
+      <Eyebrow>Season 1 · ends 31 March</Eyebrow>
+      <div className="mt-2 flex items-end justify-between gap-4">
+        <h1 className="ink-display text-[60px] lg:text-[120px]">Leaderboards</h1>
+        <div className="hidden pb-4 lg:block"><RankEmblem tier="ArenaKing" size={56} /></div>
       </div>
-
-      {/* Podium */}
-      {top3.length >= 3 && (
-        <div className="flex min-w-0 items-end justify-center gap-2 sm:gap-4">
-          {[1, 0, 2].map(index => {
-            const player  = top3[index]
-            const isFirst = index === 0
-            const color   = PODIUM_COLORS[index]
-            return (
-              <div
-                key={player.rank}
-                className="flex min-w-0 max-w-[160px] flex-1 flex-col items-center"
-                style={{ order: isFirst ? 2 : index === 1 ? 1 : 3 }}
-              >
-                <div className={`relative mb-3 ${isFirst ? 'mt-0' : 'mt-8'}`}>
-                  <Image
-                    src={`https://api.dicebear.com/7.x/bottts/svg?seed=${player.name}&backgroundColor=0D0D14`}
-                    loading="lazy"
-                    width={isFirst ? 72 : 56}
-                    height={isFirst ? 72 : 56}
-                    className="rounded-full"
-                    style={{ border: `2px solid ${color}` }}
-                    alt={player.name} unoptimized sizes="72px" />
-                  <div
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium"
-                    style={{ background: color, color: '#08080D' }}
-                  >
-                    {player.rank}
-                  </div>
-                </div>
-
-                <div
-                  className="w-full min-h-[148px] rounded-t-xl flex flex-col items-center pt-3 pb-3 px-1 sm:pt-6 sm:pb-4 sm:px-4 xl:min-h-0"
-                  style={{
-                    height:      isFirst ? 160 : index === 1 ? 120 : 100,
-                    background:  isFirst ? 'rgba(240,180,41,0.08)' : 'rgba(255,255,255,0.04)',
-                    borderTop:   `1px solid ${isFirst ? 'rgba(240,180,41,0.20)' : 'rgba(255,255,255,0.08)'}`,
-                    borderLeft:  `1px solid ${isFirst ? 'rgba(240,180,41,0.20)' : 'rgba(255,255,255,0.08)'}`,
-                    borderRight: `1px solid ${isFirst ? 'rgba(240,180,41,0.20)' : 'rgba(255,255,255,0.08)'}`,
-                  }}
-                >
-                  <Link href={`/players/${player.name.replace('@', '')}`} className="max-w-full">
-                    <p className="text-xs sm:text-sm font-medium text-white mb-0.5 truncate w-full text-center hover:text-[#F0B429] transition-colors">{player.name}</p>
-                  </Link>
-                  <p className="text-[10px] mb-2" style={{ color: 'rgba(255,255,255,0.40)' }}>{player.city}</p>
-                  <span className="text-xs font-medium" style={{ color: tierColors[player.tier].text }}>
-                    {player.tier}
-                  </span>
-                  <p className="text-sm sm:text-base font-medium mt-auto" style={{ color: '#F0B429' }}>
-                    ₦{getEarnings(player, timePeriod).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Rankings table */}
-      {tableRows.length > 0 && (
-        <div
-          className="rounded-xl overflow-hidden"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div
-            className="hidden gap-4 px-5 py-3 xl:grid"
-            style={{
-              gridTemplateColumns: '40px 1fr 120px 100px 80px 100px 80px',
-              borderBottom: '1px solid rgba(255,255,255,0.07)',
-            }}
-          >
-            {['#', 'Player', 'Game', 'Earnings', 'Tournaments', 'Win Rate', 'Tier'].map(h => (
-              <span key={h} className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.30)' }}>
-                {h}
-              </span>
-            ))}
-          </div>
-
-          {tableRows.map((player, i) => (
-            <div
-              key={player.rank}
-              className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 px-4 py-4 items-center transition-colors cursor-default xl:grid-cols-[40px_minmax(0,1fr)_120px_100px_80px_100px_80px] xl:gap-4 xl:px-5 xl:py-3"
-              style={{
-                borderBottom: i < tableRows.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
-              }}
-              onMouseEnter={e => ((e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)')}
-              onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.background = 'transparent')}
-            >
-              <div className="flex items-center gap-1">
-                <span className="text-sm" style={{ color: 'rgba(255,255,255,0.50)' }}>{player.rank}</span>
-                {player.trend === 'up'   && <span className="text-[10px] text-yellow-400">▲{player.trendAmount}</span>}
-                {player.trend === 'down' && <span className="text-[10px] text-red-400">▼{player.trendAmount}</span>}
-              </div>
-
-              <Link href={`/players/${player.name.replace('@', '')}`} className="flex items-center gap-2 min-w-0 group">
-                <Image
-                  src={`https://api.dicebear.com/7.x/bottts/svg?seed=${player.name}&backgroundColor=0D0D14`}
-                  loading="lazy"
-                  width={28}
-                  height={28}
-                  className="rounded-full flex-shrink-0"
-                  alt={player.name} unoptimized sizes="28px" />
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-white truncate group-hover:text-[#F0B429] transition-colors">{player.name}</p>
-                  <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.40)' }}>{player.city}</p>
-                </div>
-              </Link>
-
-              <span className="col-start-2 text-xs xl:col-auto" style={{ color: 'rgba(255,255,255,0.50)' }}><span className="xl:hidden">Game: </span>{player.game}</span>
-
-              <span className="col-start-2 text-sm font-medium xl:col-auto" style={{ color: '#F0B429' }}>
-                <span className="xl:hidden">Earnings: </span>
-                ₦{getEarnings(player, timePeriod).toLocaleString()}
-              </span>
-
-              <span className="col-start-2 text-xs xl:col-auto" style={{ color: 'rgba(255,255,255,0.50)' }}><span className="xl:hidden">Tournaments: </span>{player.tournaments}</span>
-
-              <span className="col-start-2 text-xs xl:col-auto" style={{ color: 'rgba(255,255,255,0.50)' }}><span className="xl:hidden">Win rate: </span>{player.winRate}</span>
-
-              <span
-                className="col-start-2 justify-self-start text-[10px] font-medium px-2 py-1 rounded-md inline-block xl:col-auto xl:justify-self-stretch"
-                style={{
-                  background: tierColors[player.tier].bg,
-                  color:      tierColors[player.tier].text,
-                  border:     `0.5px solid ${tierColors[player.tier].border}`,
-                }}
-              >
-                {player.tier}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {filteredPlayers.length === 0 && (
-        <div className="py-16 text-center">
-          <p className="text-sm text-white mb-1">No players match your filters</p>
-          <p className="text-xs" style={{ color: 'rgba(255,255,255,0.40)' }}>Try adjusting the vertical or region</p>
-        </div>
-      )}
-
-      {/* Rising stars */}
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <HugeiconsIcon icon={ChartUpIcon} size={18} color="#F0B429" strokeWidth={1.5} />
-          <span className="text-sm font-medium text-white">Rising this week</span>
-          <span className="text-xs" style={{ color: 'rgba(255,255,255,0.30)' }}>biggest movers</span>
-        </div>
-        <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
-          {risingStars.map(player => (
-            <div
-              key={player.rank}
-              className="rounded-xl p-4 flex-shrink-0 flex items-center gap-3 transition-colors cursor-pointer"
-              style={{
-                background: '#111118',
-                border: '1px solid rgba(255,255,255,0.07)',
-                width: 200,
-              }}
-              onMouseEnter={e => ((e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(240,180,41,0.30)')}
-              onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)')}
-            >
-              <Image
-                src={`https://api.dicebear.com/7.x/bottts/svg?seed=${player.name}&backgroundColor=0D0D14`}
-                loading="lazy"
-                width={36}
-                height={36}
-                className="rounded-full flex-shrink-0"
-                alt={player.name} unoptimized sizes="36px" />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-white truncate">{player.name}</p>
-                <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.40)' }}>{player.city}</p>
-                <p className="text-xs font-medium text-yellow-400 mt-1">▲ {player.trendAmount} spot{player.trendAmount !== 1 ? 's' : ''}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="mt-6">
+        <Tabs label="Leaderboard" value={board} onChange={setBoard} tabs={[
+          { value: 'players', label: 'Players', content: table },
+          { value: 'creators', label: 'Creators', content: creators },
+          { value: 'gifters', label: 'Gifters', content: gifters },
+        ]} />
       </div>
-
-      {/* Sticky CTA */}
-      <div
-        className="-mx-4 -mb-4 px-4 py-4 flex min-w-0 flex-col items-stretch gap-4 sm:-mx-6 sm:-mb-6 sm:px-6 lg:sticky lg:bottom-0 xl:flex-row xl:items-center xl:justify-between"
-        style={{ background: '#08080D', borderTop: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        <div>
-          <p className="text-sm font-medium text-white">You&apos;re not ranked yet</p>
-          <p className="text-xs" style={{ color: 'rgba(255,255,255,0.40)' }}>Enter a tournament to start climbing the leaderboard</p>
-        </div>
-        <button
-          onClick={() => openModal('register')}
-          className="min-h-11 lg:min-h-0 shrink-0 text-[#08080D] text-sm font-medium px-6 py-2.5 rounded-lg transition-colors"
-          style={{ background: '#F0B429' }}
-          onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.background = '#D4A017')}
-          onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.background = '#F0B429')}
-        >
-          Start competing
-        </button>
-      </div>
-
-    </div>
+    </Gutter>
   )
 }

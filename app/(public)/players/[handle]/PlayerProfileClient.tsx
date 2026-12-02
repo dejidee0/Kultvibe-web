@@ -1,487 +1,128 @@
 'use client'
 
 import Image from 'next/image'
-
-import PreviewBadge from '@/components/ui/PreviewBadge'
-
-import { brand } from '@/lib/brand'
-
-import React, { useState } from 'react'
+import Link from 'next/link'
+import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  CheckmarkCircle01Icon,
-  Compass01Icon,
-  GameController02Icon,
-  UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import { PlayerData, tierColors } from '@/lib/playersData'
-import { useAuthStore } from '@/store/useAuthStore'
+import Tabs from '@/components/ui/Tabs'
+import { toast } from '@/components/ui/Toast'
+import { handleOf } from '@/components/site/Cards'
+import { Gutter, RankEmblem, SceneTile, TileChip } from '@/components/site/Kit'
+import { avatar, indexFor, rankTiers, scene, tierLabel } from '@/lib/media'
+import type { PlayerData } from '@/lib/playersData'
+import { streamsData } from '@/lib/streamsData'
+import { cn } from '@/lib/cn'
 
-const TABS = ['Overview', 'Match History', 'Achievements', 'Teams'] as const
-type Tab = (typeof TABS)[number]
+// Reference: ProfileMobile / ProfileDesktop. A sample player (labelled Preview).
 
-const RARITY_COLORS = {
-  legendary: { bg: 'rgba(240,180,41,0.15)',  text: '#F0B429', border: 'rgba(240,180,41,0.30)'  },
-  epic:      { bg: 'rgba(167,139,250,0.15)', text: '#A78BFA', border: 'rgba(167,139,250,0.30)' },
-  rare:      { bg: 'rgba(96,165,250,0.15)',  text: '#60A5FA', border: 'rgba(96,165,250,0.30)'  },
-  common:    { bg: 'rgba(255,255,255,0.08)', text: 'rgba(255,255,255,0.40)', border: 'rgba(255,255,255,0.10)' },
-}
+export default function PlayerProfileClient({ player: p }: { player: PlayerData }) {
+  const [tab, setTab] = useState('overview')
+  const name = handleOf(p.displayName ?? p.handle)
+  const elo = (rankTiers.find(t => t.key === p.tier)?.min ?? 1000) + Math.round((p.tierProgress ?? 0) * 1.4)
+  const stream = streamsData.find(s => handleOf(s.streamer).toLowerCase() === name.toLowerCase())
+  const matches = p.matchHistory ?? []
+  const achievements = p.achievements ?? []
 
-export default function PlayerProfileClient({ player }: { player: PlayerData }) {
-  const [activeTab, setActiveTab] = useState<Tab>('Overview')
-  const { openModal } = useAuthStore()
-  const tc = tierColors[player.tier]
+  const stats = [
+    ['Win rate', p.winRate ?? '—'],
+    ['Tournaments', String(p.tournamentsPlayed ?? '—')],
+    ['Record', p.wins !== undefined ? `${p.wins}–${p.losses}` : '—'],
+    ['Prize money', p.totalEarnings ?? '—'],
+  ]
 
-  return (
-    <div className="flex flex-col">
-      <div className="w-full min-w-0 p-4 sm:p-6 flex flex-col gap-0">
-
-        {/* Banner */}
-        <div className="relative">
-          <div
-            className="h-[180px] rounded-xl overflow-hidden relative"
-            style={{
-              background: `linear-gradient(135deg, ${tc.glow}, rgba(13,13,20,0.8))`,
-              border: `0.5px solid ${tc.border}`,
-            }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px)',
-                backgroundSize: '30px 30px',
-                opacity: 0.05,
-              }}
-            />
-            <div
-              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 text-[44px] sm:text-[80px] font-medium select-none"
-              style={{ color: tc.text, opacity: 0.10 }}
-            >
-              {player.tier}
-            </div>
-            <div
-              className="absolute top-4 right-4 flex items-center gap-1.5 rounded-lg px-3 py-1.5"
-              style={{ background: 'rgba(0,0,0,0.40)', border: '1px solid rgba(255,255,255,0.10)' }}
-            >
-              <HugeiconsIcon icon={CheckmarkCircle01Icon} size={12} color="#F0B429" strokeWidth={1.5} />
-              <span className="text-xs" style={{ color: 'rgba(255,255,255,0.70)' }}>
-                Ranked <span className="text-white font-medium">#{player.leaderboardRank}</span> on {brand.name}
-              </span>
-            </div>
+  const matchList = matches.length ? (
+    <ol className="flex flex-col gap-2">
+      {matches.map(m => (
+        <li key={m.id} className="flex min-h-14 items-center gap-3 bg-graphite px-4 py-3">
+          <TileChip tone={m.result === 'win' ? 'money' : 'dark'}>{m.result === 'win' ? 'Win' : 'Loss'}</TileChip>
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-bold">vs {handleOf(m.opponent)}</div>
+            <div className="truncate text-xs text-muted">{m.tournament} · {m.round}</div>
           </div>
+          <div className="tabular text-right text-xs text-muted"><div className={cn('font-bold', m.prize !== '—' && 'text-money')}>{m.prize}</div><div>{m.date}</div></div>
+        </li>
+      ))}
+    </ol>
+  ) : <p className="text-chalk-muted">No matches yet.</p>
 
-          {/* Avatar overlapping banner */}
-          <div className="absolute -bottom-12 left-6">
-            <div className="relative">
-              <Image
-                src={`https://api.dicebear.com/7.x/bottts/svg?seed=${player.handle}&backgroundColor=0D0D14`}
-                loading="lazy"
-                width={88}
-                height={88}
-                className="rounded-full"
-                style={{ border: `3px solid ${tc.text}` }}
-                alt={player.displayName} unoptimized sizes="88px" />
-              <div
-                className="absolute bottom-1 right-1 w-4 h-4 rounded-full"
-                style={{ background: '#FF4D6D', border: '2px solid #08080D' }}
-              />
-            </div>
+  const overview = (
+    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <section aria-labelledby="recent-h">
+        <h2 id="recent-h" className="ink-display text-[28px]">Recent matches</h2>
+        <div className="mt-3">{matchList}</div>
+      </section>
+      <div className="flex flex-col gap-6">
+        <section aria-labelledby="rank-h" className="border border-line bg-graphite p-5">
+          <h2 id="rank-h" className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Rank</h2>
+          <div className="mt-3 flex items-center gap-4">
+            <RankEmblem tier={p.tier} size={56} />
+            <div><div className="ink-display text-[32px]">{tierLabel(p.tier)}</div><div className="tabular text-sm text-muted">{elo.toLocaleString('en-NG')} ELO · sample</div></div>
           </div>
-        </div>
-
-        {/* Player info row */}
-        <div
-          className="pt-16 pb-5 flex min-w-0 flex-col items-start gap-4 xl:flex-row xl:items-end xl:justify-between"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-medium text-white break-words">{player.displayName} <PreviewBadge /></h1>
-              <HugeiconsIcon icon={CheckmarkCircle01Icon} size={18} color="#F0B429" strokeWidth={1.5} />
-              <span
-                className="text-xs px-2 py-0.5 rounded-md font-medium"
-                style={{ background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}
-              >
-                {player.rank}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 text-xs flex-wrap" style={{ color: 'rgba(255,255,255,0.40)' }}>
-              <span className="flex items-center gap-1">
-                <HugeiconsIcon icon={Compass01Icon} size={12} color="currentColor" strokeWidth={1.5} />
-                {player.city}, {player.region}
-              </span>
-              <span>·</span>
-              <span>{player.primaryGame}</span>
-              <span>·</span>
-              <span>Joined {player.joinedDate}</span>
-              {player.team && (
-                <>
-                  <span>·</span>
-                  <span style={{ color: '#F0B429' }}>{player.team}</span>
-                </>
-              )}
-            </div>
-            <p className="text-sm mt-2" style={{ color: 'rgba(255,255,255,0.50)' }}>{player.bio}</p>
-          </div>
-          <div className="flex w-full items-center gap-2 xl:w-auto xl:flex-shrink-0 xl:ml-6">
-            <button
-              className="min-h-11 flex-1 text-xs px-4 py-2 rounded-lg transition-colors xl:flex-none lg:min-h-0"
-              style={{ border: '1px solid rgba(255,255,255,0.20)', color: 'rgba(255,255,255,0.70)', background: 'transparent' }}
-              onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.05)')}
-              onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.background = 'transparent')}
-            >
-              Follow
-            </button>
-            <button
-              className="min-h-11 flex-1 text-xs font-medium px-4 py-2 rounded-lg xl:flex-none lg:min-h-0"
-              style={{ background: '#F0B429', color: '#08080D' }}
-              onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.background = '#D4A017')}
-              onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.background = '#F0B429')}
-              onClick={() => openModal('register')}
-            >
-              Challenge
-            </button>
-          </div>
-        </div>
-
-        {/* Stats strip */}
-        <div
-          className="grid min-w-0 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          {[
-            { label: 'Total earnings',  value: player.totalEarnings,             gold: true  },
-            { label: 'Tournaments',     value: String(player.tournamentsPlayed),  gold: false },
-            { label: 'Win rate',        value: player.winRate,                   gold: false },
-            { label: 'Wins',            value: String(player.wins),              gold: false },
-            { label: 'Losses',          value: String(player.losses),            gold: false },
-            { label: 'Current streak',  value: `${player.currentStreak}W`,       gold: player.streakType === 'win' },
-          ].map((stat, i) => (
-            <div
-              key={stat.label}
-              className="flex flex-col items-center justify-center py-4 px-3"
-              style={{ borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.07)' : 'none' }}
-            >
-              <p className="text-lg font-medium" style={{ color: stat.gold ? '#F0B429' : '#fff' }}>{stat.value}</p>
-              <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>{stat.label}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Tab bar */}
-        <div
-          className="flex max-w-full items-center gap-1 overflow-x-auto pt-1"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          {TABS.map(tab => (
-            <button
-              key={tab}
-              aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}
-              className="min-h-11 lg:min-h-0 shrink-0 px-3 sm:px-4 py-2.5 text-xs font-medium transition-colors relative"
-              style={{ color: activeTab === tab ? '#F0B429' : 'rgba(255,255,255,0.40)' }}
-            >
-              {tab}
-              {activeTab === tab && (
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-0.5 rounded-t-full"
-                  style={{ background: '#F0B429' }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab content */}
-        {activeTab === 'Overview'      && <OverviewTab      player={player} setActiveTab={setActiveTab} />}
-        {activeTab === 'Match History' && <MatchHistoryTab  player={player} />}
-        {activeTab === 'Achievements'  && <AchievementsTab  player={player} />}
-        {activeTab === 'Teams'         && <TeamsTab         player={player} openModal={openModal} />}
-
+          <div className="mt-4 h-1.5 bg-line"><div className="h-full bg-yellow" style={{ width: `${p.tierProgress ?? 0}%` }} /></div>
+        </section>
+        {p.team && (
+          <section aria-labelledby="team-h" className="border border-line bg-graphite p-5">
+            <h2 id="team-h" className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Team</h2>
+            <div className="mt-2 font-bold">{p.team}</div>
+          </section>
+        )}
       </div>
     </div>
   )
-}
 
-/* ---------- Overview ---------- */
-function OverviewTab({ player, setActiveTab }: { player: PlayerData; setActiveTab: (tab: Tab) => void }) {
-  const tc = tierColors[player.tier]
+  const trophyList = achievements.length ? (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {achievements.map(a => (
+        <li key={a.id} className={cn('flex flex-col gap-2 border bg-graphite p-4', a.earned ? 'border-yellow' : 'border-line opacity-60')}>
+          <HugeiconsIcon icon={a.icon} size={24} color={a.earned ? '#FFD800' : '#6E6E6A'} strokeWidth={1.5} />
+          <div className="font-bold">{a.name}</div>
+          <div className="text-xs text-muted">{a.description}</div>
+          <div className="mt-auto text-[11px] font-bold uppercase tracking-[0.08em] text-faint">{a.earned ? `Earned ${a.earnedDate}` : 'Locked'}</div>
+        </li>
+      ))}
+    </ul>
+  ) : <p className="text-chalk-muted">No achievements yet.</p>
+
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 pt-6 xl:grid-cols-3">
-      {/* Left col */}
-      <div className="min-w-0 xl:col-span-2 flex flex-col gap-4">
-
-        {/* Rank progress */}
-        <div
-          className="rounded-xl p-5"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-white">Rank progress</h3>
-            <span className="text-xs" style={{ color: tc.text }}>{player.rank}</span>
-          </div>
-          <div className="h-2 rounded-full overflow-hidden mb-2" style={{ background: 'rgba(255,255,255,0.08)' }}>
-            <div
-              className="h-full rounded-full"
-              style={{ width: `${player.tierProgress}%`, background: tc.text }}
-            />
-          </div>
-          <div className="flex justify-between text-[10px]" style={{ color: 'rgba(255,255,255,0.35)' }}>
-            <span>{player.tier}</span>
-            <span>{player.tierProgress}% to next tier</span>
-          </div>
-        </div>
-
-        {/* Recent matches */}
-        <div
-          className="rounded-xl p-5"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-white">Recent matches</h3>
-            <button
-              className="text-xs transition-colors"
-              style={{ color: 'rgba(255,255,255,0.35)' }}
-              onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.60)')}
-              onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.35)')}
-              onClick={() => setActiveTab('Match History')}
-            >
-              View all →
-            </button>
-          </div>
-          <div className="flex flex-col">
-            {player.matchHistory.slice(0, 3).map((match, i) => (
-              <div
-                key={match.id}
-                className="flex min-w-0 items-center justify-between gap-3 py-2.5"
-                style={{ borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}
-              >
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-1.5 rounded-full flex-shrink-0"
-                    style={{ height: 32, background: match.result === 'win' ? '#10B981' : '#FF4D6D' }}
-                  />
-                  <div>
-                    <p className="text-xs font-medium text-white">{match.tournament}</p>
-                    <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.40)' }}>
-                      vs {match.opponent} · {match.round}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="col-start-2 text-xs font-medium xl:col-auto" style={{ color: match.result === 'win' ? '#10B981' : '#FF4D6D' }}>
-                    {match.result === 'win' ? 'WIN' : 'LOSS'}
-                  </p>
-                  {match.prize !== '—' && (
-                    <p className="text-[10px]" style={{ color: '#F0B429' }}>{match.prize}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Right col */}
-      <div className="flex flex-col gap-4">
-
-        {/* W/L chart */}
-        <div
-          className="rounded-xl p-5"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <h3 className="text-sm font-medium text-white mb-4">Win / Loss</h3>
-          <div className="flex items-end gap-2 mb-2" style={{ height: 80 }}>
-            <div
-              className="flex-1 rounded-t-md"
-              style={{
-                height: `${(player.wins / player.tournamentsPlayed) * 80}px`,
-                background: '#10B981',
-              }}
-            />
-            <div
-              className="flex-1 rounded-t-md"
-              style={{
-                height: `${(player.losses / player.tournamentsPlayed) * 80}px`,
-                background: '#FF4D6D',
-              }}
-            />
-          </div>
-          <div className="flex justify-between text-[10px]">
-            <span style={{ color: '#10B981' }}>{player.wins} Wins</span>
-            <span style={{ color: '#FF4D6D' }}>{player.losses} Losses</span>
-          </div>
-        </div>
-
-        {/* Vertical */}
-        <div
-          className="rounded-xl p-5"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <h3 className="text-sm font-medium text-white mb-3">Competing in</h3>
-          <div className="flex items-center gap-2">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: 'rgba(240,180,41,0.15)' }}
-            >
-              <HugeiconsIcon icon={GameController02Icon} size={16} color="#F0B429" strokeWidth={1.5} />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-white">{player.vertical}</p>
-              <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.40)' }}>{player.primaryGame}</p>
+    <>
+      <section className="relative">
+        <SceneTile src={scene(indexFor(p.handle))} cut="none" className="h-[180px] lg:h-[300px]" sizes="100vw" priority />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent to-ink" />
+      </section>
+      <Gutter className="relative -mt-16 flex flex-col gap-5 lg:-mt-24">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex items-end gap-4">
+            <Image src={avatar(indexFor(p.handle))} alt="" width={128} height={128} className="h-24 w-24 rounded-full border-4 border-ink object-cover lg:h-32 lg:w-32" />
+            <div className="pb-1">
+              <TileChip>Preview</TileChip>
+              <h1 className="ink-display mt-2 text-[44px] lg:text-[80px]">{name}</h1>
+              <p className="text-sm text-chalk-muted">{p.city} · Plays {p.primaryGame} · Joined {p.joinedDate ?? '2026'}</p>
             </div>
           </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => toast({ title: 'Follow opens at launch', variant: 'info' })} className="ink-focus min-h-12 rounded-ink bg-yellow px-6 text-sm font-bold uppercase tracking-[0.04em] text-ink">Follow</button>
+            {stream && <Link href={`/streams/${stream.id}`} className="ink-focus flex min-h-12 items-center rounded-ink border-2 border-chalk px-6 text-sm font-bold uppercase tracking-[0.04em]">Watch</Link>}
+          </div>
         </div>
-      </div>
-    </div>
-  )
-}
 
-/* ---------- Match History ---------- */
-function MatchHistoryTab({ player }: { player: PlayerData }) {
-  return (
-    <div className="pt-6">
-      <div
-        className="rounded-xl overflow-hidden"
-        style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        <div
-          className="hidden gap-4 px-5 py-3 xl:grid"
-          style={{
-            gridTemplateColumns: '20px 1fr 120px 120px 100px 80px',
-            borderBottom: '1px solid rgba(255,255,255,0.07)',
-          }}
-        >
-          {['', 'Tournament', 'Game', 'Round', 'Prize', 'Result'].map(h => (
-            <span key={h} className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.30)' }}>
-              {h}
-            </span>
-          ))}
-        </div>
-        {player.matchHistory.map((match, i) => (
-          <div
-            key={match.id}
-            className="grid grid-cols-[8px_minmax(0,1fr)] gap-x-3 gap-y-2 px-4 py-4 items-center transition-colors xl:grid-cols-[20px_minmax(0,1fr)_120px_120px_100px_80px] xl:gap-4 xl:px-5 xl:py-3"
-            style={{
-              borderBottom: i < player.matchHistory.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
-            }}
-            onMouseEnter={e => ((e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)')}
-            onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.background = 'transparent')}
-          >
-            <div
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: match.result === 'win' ? '#10B981' : '#FF4D6D' }}
-            />
-            <div>
-              <p className="text-xs font-medium text-white">{match.tournament}</p>
-              <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.40)' }}>
-                vs {match.opponent} · {match.date}
-              </p>
-            </div>
-            <span className="col-start-2 text-xs xl:col-auto" style={{ color: 'rgba(255,255,255,0.50)' }}><span className="xl:hidden">Game: </span>{match.game}</span>
-            <span className="col-start-2 text-xs xl:col-auto" style={{ color: 'rgba(255,255,255,0.50)' }}><span className="xl:hidden">Round: </span>{match.round}</span>
-            <span className="col-start-2 text-xs xl:col-auto" style={{ color: '#F0B429' }}><span className="xl:hidden">Prize: </span>{match.prize}</span>
-            <span className="col-start-2 text-xs font-medium xl:col-auto" style={{ color: match.result === 'win' ? '#10B981' : '#FF4D6D' }}>
-              {match.result === 'win' ? 'WIN' : 'LOSS'}
-            </span>
+        <dl className="tabular grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-5">
+          <div className="col-span-2 flex items-center gap-3 bg-graphite p-4 lg:col-span-1">
+            <RankEmblem tier={p.tier} size={36} />
+            <div><dt className="text-xs text-muted">{tierLabel(p.tier)}</dt><dd className="font-bold">{elo.toLocaleString('en-NG')} ELO</dd></div>
           </div>
-        ))}
-      </div>
-    </div>
-  )
-}
+          {stats.map(([k, v]) => <div key={k} className="bg-graphite p-4"><dt className="text-xs text-muted">{k}</dt><dd className="ink-display mt-1 text-[28px] leading-none">{v}</dd></div>)}
+        </dl>
 
-/* ---------- Achievements ---------- */
-function AchievementsTab({ player }: { player: PlayerData }) {
-  return (
-    <div className="pt-6 grid min-w-0 grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
-      {player.achievements.map(achievement => {
-        const rarity = RARITY_COLORS[achievement.rarity]
-        return (
-          <div
-            key={achievement.id}
-            className="rounded-xl p-4 flex flex-col items-center text-center gap-2"
-            style={{
-              background: achievement.earned ? (achievement.rarity === 'common' ? '#111118' : rarity.bg) : '#111118',
-              border: `1px solid ${achievement.earned ? rarity.border : 'rgba(255,255,255,0.05)'}`,
-              opacity: achievement.earned ? 1 : 0.4,
-            }}
-          >
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center"
-              style={{ background: achievement.earned ? rarity.bg : 'rgba(255,255,255,0.05)' }}
-            >
-              <HugeiconsIcon
-                icon={achievement.icon}
-                size={20}
-                color={achievement.earned ? rarity.text : 'rgba(255,255,255,0.30)'}
-                strokeWidth={1.5}
-              />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-white">{achievement.name}</p>
-              <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.40)' }}>{achievement.description}</p>
-            </div>
-            {achievement.earned ? (
-              <span className="text-[9px]" style={{ color: 'rgba(255,255,255,0.30)' }}>{achievement.earnedDate}</span>
-            ) : (
-              <span className="text-[9px]" style={{ color: 'rgba(255,255,255,0.20)' }}>Locked</span>
-            )}
-            <span
-              className="text-[9px] px-2 py-0.5 rounded-full"
-              style={{ background: rarity.bg, color: rarity.text }}
-            >
-              {achievement.rarity}
-            </span>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-/* ---------- Teams ---------- */
-function TeamsTab({ player, openModal }: { player: PlayerData; openModal: (view: 'register' | 'login') => void }) {
-  return (
-    <div className="pt-6">
-      {player.team ? (
-        <div
-          className="rounded-xl p-5 flex items-center gap-4"
-          style={{ background: '#111118', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div
-            className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: 'rgba(240,180,41,0.15)', border: '1px solid rgba(240,180,41,0.30)' }}
-          >
-            <HugeiconsIcon icon={UserGroupIcon} size={24} color="#F0B429" strokeWidth={1.5} />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-white mb-0.5">{player.team}</p>
-            <p className="text-xs" style={{ color: 'rgba(255,255,255,0.40)' }}>Active team · Gaming vertical</p>
-          </div>
+        <div className="pb-16 lg:pb-[88px]">
+          <Tabs label="Profile sections" value={tab} onChange={setTab} tabs={[
+            { value: 'overview', label: 'Overview', content: overview },
+            { value: 'matches', label: 'Matches', content: matchList },
+            { value: 'achievements', label: 'Achievements', content: trophyList },
+            { value: 'about', label: 'About', content: <p className="max-w-2xl text-[15px] leading-relaxed text-chalk-muted">{p.bio}</p> },
+          ]} />
+          <p className="mt-6 text-xs text-faint">Sample player. Real profiles open with accounts.</p>
         </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
-            style={{ background: 'rgba(255,255,255,0.05)' }}
-          >
-            <HugeiconsIcon icon={UserGroupIcon} size={24} color="rgba(255,255,255,0.20)" strokeWidth={1.5} />
-          </div>
-          <p className="text-sm font-medium text-white mb-1">Not on a team yet</p>
-          <p className="text-xs mb-4" style={{ color: 'rgba(255,255,255,0.40)' }}>
-            Join or create a team to compete in team tournaments
-          </p>
-          <button
-            className="text-xs font-medium px-5 py-2 rounded-lg"
-            style={{ background: '#F0B429', color: '#08080D' }}
-            onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.background = '#D4A017')}
-            onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.background = '#F0B429')}
-            onClick={() => openModal('register')}
-          >
-            Join a team
-          </button>
-        </div>
-      )}
-    </div>
+      </Gutter>
+    </>
   )
 }

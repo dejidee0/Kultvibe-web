@@ -1,7 +1,7 @@
 import { brand } from '@/lib/brand'
 import { getPlayerByHandle } from '@/lib/playersData'
 import { notFound } from 'next/navigation'
-import PlayerProfileClient from './PlayerProfileLoader'
+import PlayerProfileClient from './PlayerProfileClient'
 import type { Metadata } from 'next'
 import type { PlayerData } from '@/lib/playersData'
 
