@@ -121,7 +121,7 @@ export default function PreviewVideo({ videoSrc, mobileSrc, posterSrc, title, si
         data-mobile-variant={environment.mobile ? 'true' : 'false'} className="absolute inset-0 h-full w-full object-contain"
         onCanPlay={syncPreviewVideos} onPlay={event => { if (!previewVideoIsGranted(event.currentTarget)) event.currentTarget.pause(); else setPlaying(true) }} onPause={() => setPlaying(false)} />}
       {mode === 'featured' && <button type="button" aria-label={`${playing ? 'Pause' : 'Play'} preview: ${title}`} onClick={togglePlayback}
-        className={`absolute left-1/2 top-1/2 z-30 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kv-gold ${playing ? 'opacity-0 hover:opacity-100 focus-visible:opacity-100 group-hover/video:opacity-100' : 'opacity-100'}`}>
+        className={`absolute left-1/2 top-1/2 z-30 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow ${playing ? 'opacity-0 hover:opacity-100 focus-visible:opacity-100 group-hover/video:opacity-100' : 'opacity-100'}`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z" /> : <path d="m7 3 15 9-15 9z" />}</svg>
       </button>}
     </div>

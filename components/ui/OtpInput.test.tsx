@@ -51,6 +51,18 @@ describe('OtpInput', () => {
     expect(box(3)).toHaveFocus()
   })
 
+  it('typing a whole code into an already-filled first box replaces every digit', () => {
+    render(<Harness initial="1111" />)
+    fireEvent.change(box(1), { target: { value: '123456' } })
+    expect(value()).toBe('123456')
+  })
+
+  it('typing next to an existing digit keeps only the new digit', () => {
+    render(<Harness initial="1" />)
+    fireEvent.change(box(1), { target: { value: '17' } })
+    expect(value()).toBe('7')
+  })
+
   it('typing a digit advances focus', () => {
     render(<Harness />)
     fireEvent.change(box(1), { target: { value: '7' } })

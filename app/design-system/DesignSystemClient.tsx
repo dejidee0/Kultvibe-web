@@ -59,7 +59,7 @@ export default function DesignSystemClient() {
   const [confirmed, setConfirmed] = useState(0)
 
   return (
-    <div className="ink min-h-dvh bg-ink">
+    <div className="min-h-dvh bg-ink">
       <main className="mx-auto flex max-w-[1280px] flex-col gap-12 px-4 py-10 xs:px-5 md:px-10 desk:px-20">
         <header className="flex flex-col gap-3">
           <Label>Dev only · not served in production</Label>

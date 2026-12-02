@@ -80,7 +80,7 @@ export default function BottomSheet({ open, onClose, title, children, className 
             exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.22 }}
             className={cn(
-              'ink absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-xl flex-col border-t border-line bg-graphite px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 font-inter focus:outline-none',
+              'absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-xl flex-col border-t border-line bg-graphite px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 font-inter focus:outline-none',
               className,
             )}
           >

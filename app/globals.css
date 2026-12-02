@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #08080D;
-  --foreground: #FFFFFF;
+  --background: #0C0C0D;
+  --foreground: #F5F5F2;
 
   /* Ink tokens (docs/design/tokens.json, mirrored in lib/design/tokens.ts) */
   --kv-ink: #0C0C0D;
@@ -54,18 +54,14 @@ html, body {
   }
 }
 
+/* Ink is the site-wide default (Prompt 2). */
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--kv-chalk);
+  background: var(--kv-ink);
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
 }
 
 @layer components {
-  /* Opt-in Ink scope: new components, shells and /design-system only. */
-  .ink {
-    font-family: var(--font-inter), Inter, system-ui, sans-serif;
-    color: var(--kv-chalk);
-  }
   .ink-display {
     font-family: var(--font-display), 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-weight: 800;
@@ -87,6 +83,10 @@ body {
   .ink-arena-cut {
     clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
   }
+  /* Cut corners from the boards (bottom-right). */
+  .ink-cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 20px) 100%, 0 100%); }
+  .ink-cut-md { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 32px) 100%, 0 100%); }
+  .ink-cut-lg { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 44px) 100%, 0 100%); }
   /* clip-path would hide the focus ring, so drop the cut while focused. */
   .ink-arena-cut:focus-visible {
     clip-path: none;

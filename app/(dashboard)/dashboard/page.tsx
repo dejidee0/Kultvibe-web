@@ -1,5 +1,9 @@
-import DashboardPreview from '@/components/ui/DashboardPreview'
+import type { Metadata } from 'next'
+import { brand } from '@/lib/brand'
+import DashboardHome from './DashboardHome'
+
+export const metadata: Metadata = { title: `Dashboard | ${brand.name}`, robots: { index: false } }
 
 export default function Page() {
-  return <DashboardPreview title="Your dashboard" description="Explore the sample streams, tournaments and profiles. Your account activity will appear here when accounts open." />
+  return <DashboardHome />
 }
