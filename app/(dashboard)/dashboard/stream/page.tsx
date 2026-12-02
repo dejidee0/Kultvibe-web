@@ -1,5 +1,9 @@
-import DashboardPreview from '@/components/ui/DashboardPreview'
+import type { Metadata } from 'next'
+import { brand } from '@/lib/brand'
+import { GoLiveView } from '../DashPages'
+
+export const metadata: Metadata = { title: `Go live | ${brand.name}`, robots: { index: false } }
 
 export default function Page() {
-  return <DashboardPreview title="Stream studio" description="Broadcasting is not available in this preview. Explore the sample streams to see the experience." />
+  return <GoLiveView />
 }
