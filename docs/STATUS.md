@@ -1,6 +1,6 @@
 # KultVibe frontend status
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
 Current phase: Phase 1, waitlist (live). Phase 0 design is approved; specs are in `docs/specs/` (SRS and TDD v3.0) and the approved boards in `docs/design/`.
 
@@ -8,8 +8,9 @@ Backend is live at https://api.kultvibe.com; see the live deployment details bel
 
 ## Done
 
-- Next.js frontend. Current pages keep the legacy `kv-*` palette; the approved Ink design system (tokens, Inter + Barlow Condensed, `components/ui`) is in place, with a dev-only showcase at `/design-system`.
-- Public header/footer and the dashboard shell follow the Ink boards (branch `feat/foundation`, not yet on `main`).
+- Every route is rebuilt to its approved board (docs/design/screens) with the Ink design system site-wide (Inter + Barlow Condensed, Ink colours; the legacy `kv-*` palette is removed). Sample content stays labelled Preview, with no simulated viewer counts or countdowns.
+- Phase 2 accounts are built (register, OTP, onboarding, login, reset, Google/Discord behind flags) and switched off: with `NEXT_PUBLIC_ACCOUNTS_OPEN` unset, /login and /register show "Accounts open soon" with the waitlist, and the dashboard stays a public preview.
+- Typed API client from Swagger + TanStack Query; access token in memory only; silent refresh; middleware redirects /dashboard when accounts are open and there is no session.
 - Waitlist form sends `fullName`, `email`, `userType` (Gamer, Creator or Brand), optional `gamerTag`, `primaryGame` (gamers), `companyName` (required for brands) and up to three `interests` (Music, Tech, Lifestyle). It no longer sends `primaryVertical`; the API still accepts it from older clients.
 - Browser calls the API directly, preserving the backend's per-client-IP limiter behavior; the old Resend handler is removed.
 - Signup succeeds only after HTTP 201 with valid ApiResponse signup data. Validation, duplicate, rate-limit, network, and server errors remain errors.
