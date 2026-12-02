@@ -1,375 +1,76 @@
 'use client'
 
 import Image from 'next/image'
+import { toast } from '@/components/ui/Toast'
+import { Gutter, SceneTile, TileChip } from '@/components/site/Kit'
+import { avatar, indexFor, scene } from '@/lib/media'
 
-import PreviewBadge from '@/components/ui/PreviewBadge'
+// Reference: CommunityMobile / CommunityDesktop. Sample posts and groups; posting,
+// liking and joining open with accounts (no invented like or member counts).
 
-import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { EyeIcon, Sent02Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
-import { communityData, type CommunityMessage } from '@/lib/communityData'
-
-const DICEBEAR = (seed: string) =>
-  `https://api.dicebear.com/7.x/bottts/svg?seed=${seed}&backgroundColor=0D0D14`
-
-const NEW_MSG_POOL = [
-  { user: '@GhostAlpha',    userSeed: 'GhostAlpha',    text: 'this platform is built different fr' },
-  { user: '@ZuluSquad',     userSeed: 'ZuluSquad',     text: 'Season 1 is going to be crazy' },
-  { user: '@AfroBeatz',     userSeed: 'AfroBeatz',     text: "who's entering the next tournament?" },
-  { user: '@QueenPlays',    userSeed: 'QueenPlays',    text: 'Lagos gamers rise up 🔥' },
-  { user: '@ProCoderLagos', userSeed: 'ProCoderLagos', text: 'building something big, watch this space' },
-  { user: '@KanoKing',      userSeed: 'KanoKing',      text: 'North Nigeria in the building 🙌' },
+const posts = [
+  { who: 'shadow_ng', when: '2h ago', kind: 'Clip', text: 'Clutch 1v4 on Mirage in the qualifiers. Round of 16 tomorrow at 6pm.', image: 0 },
+  { who: 'lagos_esports', when: '5h ago', kind: 'Announcement', text: 'FC 26 Lagos Cup registration closes Sunday. 16 slots left.', image: 1 },
+  { who: 'kemi_plays', when: '1d ago', kind: 'Looking for team', text: 'Need a fifth for CODM Campus Clash. UNILAG students only, Lion rank or above.', image: 3 },
 ]
 
+const groups = ['Lagos CS2', 'FC 26 Naija', 'Campus Esports', 'Creators Lounge']
+
+const soon = (what: string) => () => toast({ title: `${what} opens with accounts`, description: 'Join the waitlist to be first in.', variant: 'info' })
+
 export default function CommunityClient() {
-  const [activeVertical, setActiveVertical] = useState('gaming')
-  const [activeRoom, setActiveRoom]         = useState('gaming-general')
-  const [inputValue, setInputValue]         = useState('')
-  const [displayedMessages, setDisplayedMessages] = useState<CommunityMessage[]>([])
-  const messagesRef = useRef<HTMLDivElement>(null)
-
-  const currentVertical = communityData.find(v => v.id === activeVertical)!
-  const currentRoom     = currentVertical.rooms.find(r => r.id === activeRoom)!
-
-  const onlineMembers = useMemo(() => {
-    const seen = new Set<string>()
-    const members: { name: string; seed: string }[] = []
-    currentRoom.messages.forEach(m => {
-      if (!seen.has(m.userSeed)) {
-        seen.add(m.userSeed)
-        members.push({ name: m.user, seed: m.userSeed })
-      }
-    })
-    const extras = [
-      { name: '@NaijaNinja',  seed: 'NaijaNinja'  },
-      { name: '@LagosVibes',  seed: 'LagosVibes'  },
-      { name: '@AbujaCoder',  seed: 'AbujaCoder'  },
-      { name: '@DrumKingKano', seed: 'DrumKingKano' },
-    ]
-    extras.forEach(e => {
-      if (!seen.has(e.seed)) {
-        seen.add(e.seed)
-        members.push(e)
-      }
-    })
-    return members.slice(0, currentRoom.online)
-  }, [currentRoom])
-
-  useEffect(() => {
-    setDisplayedMessages(currentRoom.messages)
-    setInputValue('')
-  }, [currentRoom])
-
-  useEffect(() => {
-    const messages = messagesRef.current
-    messages?.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' })
-  }, [displayedMessages])
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (currentRoom.readOnly) return
-      const pool = NEW_MSG_POOL
-      const randomMsg = pool[Math.floor(Math.random() * pool.length)]
-      const newMessage: CommunityMessage = {
-        id: Date.now().toString(),
-        ...randomMsg,
-        timestamp: 'just now',
-      }
-      setDisplayedMessages(prev => [...prev, newMessage].slice(-50))
-    }, 6000)
-    return () => clearInterval(timer)
-  }, [activeRoom, currentRoom.readOnly])
-
-  function handleSend() {
-    if (!inputValue.trim()) return
-    const newMsg: CommunityMessage = {
-      id: Date.now().toString(),
-      user: 'You',
-      userSeed: 'currentuser',
-      text: inputValue,
-      timestamp: 'just now',
-    }
-    setDisplayedMessages(prev => [...prev, newMsg])
-    setInputValue('')
-  }
-
-  const bgWhite6 = { background: 'rgba(255,255,255,0.06)' }
-  const bgWhite3 = { background: 'rgba(255,255,255,0.03)' }
-
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden lg:flex-row">
-      <div className="shrink-0 border-b border-white/[0.07] bg-kv-surface p-3 lg:hidden">
-        <div className="grid grid-cols-2 gap-2">
-          <label className="min-w-0 text-[10px] uppercase tracking-wider text-white/40">
-            Vertical
-            <select aria-label="Community vertical" value={activeVertical} onChange={event => {
-              const vertical = communityData.find(item => item.id === event.target.value)!
-              setActiveVertical(vertical.id)
-              setActiveRoom(vertical.rooms[0].id)
-            }} className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-white/10 bg-kv-base px-2 text-white">
-              {communityData.map(vertical => <option key={vertical.id} value={vertical.id}>{vertical.label}</option>)}
-            </select>
-          </label>
-          <label className="min-w-0 text-[10px] uppercase tracking-wider text-white/40">
-            Room
-            <select aria-label="Community room" value={activeRoom} onChange={event => setActiveRoom(event.target.value)} className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-white/10 bg-kv-base px-2 text-white">
-              {currentVertical.rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}
-            </select>
-          </label>
-        </div>
-        <details className="mt-1 text-xs text-white/60">
-          <summary className="min-h-11 cursor-pointer py-3">Online members ({currentRoom.online})</summary>
-          <div className="flex max-h-[25dvh] flex-wrap gap-2 overflow-y-auto pb-2">
-            {onlineMembers.map(member => <span key={member.seed} className="rounded-md bg-white/5 px-2 py-2">{member.name}</span>)}
-          </div>
-        </details>
-      </div>
+    <Gutter className="pb-16 pt-10 lg:pb-[88px] lg:pt-16">
+      <h1 className="ink-display text-[60px] lg:text-[96px]">Community</h1>
 
-      {/* Rooms sidebar */}
-      <div
-        className="hidden w-[220px] flex-shrink-0 flex-col bg-kv-surface lg:flex"
-        style={{ borderRight: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        {/* Vertical tabs */}
-        <div className="pt-2 pb-1" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <p className="text-[10px] text-white/25 uppercase tracking-wider px-4 pb-1.5">Verticals</p>
-          {communityData.map((vertical) => {
-            const isActive = activeVertical === vertical.id
-            return (
-              <button
-                key={vertical.id}
-                onClick={() => { setActiveVertical(vertical.id); setActiveRoom(vertical.rooms[0].id) }}
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-left transition-colors"
-                style={{ background: isActive ? 'rgba(240,180,41,0.07)' : 'transparent' }}
-                onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.04)' }}
-                onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
-              >
-                <span
-                  className="text-[12px] font-medium"
-                  style={{ color: isActive ? '#F0B429' : 'rgba(255,255,255,0.45)' }}
-                >
-                  {vertical.label}
-                </span>
-                <span className="ml-auto text-[10px]" style={{ color: 'rgba(255,255,255,0.20)' }}>
-                  {vertical.rooms.length}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+      <nav aria-label="Groups" className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 lg:hidden">
+        {groups.map(g => <button key={g} type="button" onClick={soon('Groups')} className="ink-focus min-h-touch flex-none rounded-ink border border-line px-3.5 text-[13px] font-semibold">{g}</button>)}
+      </nav>
 
-        {/* Rooms list */}
-        <div className="flex-1 overflow-y-auto p-2" style={{ scrollbarWidth: 'none' }}>
-          <p className="text-[10px] text-white/25 uppercase tracking-wider px-2 py-2">Rooms</p>
-          {currentVertical.rooms.map((room) => (
-            <button
-              key={room.id}
-              onClick={() => setActiveRoom(room.id)}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors mb-0.5"
-              style={{ background: activeRoom === room.id ? 'rgba(240,180,41,0.10)' : 'transparent' }}
-              onMouseEnter={e => {
-                if (activeRoom !== room.id) {
-                  (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'
-                }
-              }}
-              onMouseLeave={e => {
-                if (activeRoom !== room.id) {
-                  (e.currentTarget as HTMLElement).style.background = 'transparent'
-                }
-              }}
-            >
-              <HugeiconsIcon icon={room.icon} size={15} color={activeRoom === room.id ? '#F0B429' : 'rgba(255,255,255,0.40)'} strokeWidth={1.5} className="flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p
-                  className="text-xs font-medium truncate"
-                  style={{ color: activeRoom === room.id ? '#F0B429' : 'rgba(255,255,255,0.70)' }}
-                >
-                  {room.name}
-                </p>
-                <p className="text-[10px] text-white/30">{room.online} online</p>
-              </div>
-              {room.readOnly && (
-                <HugeiconsIcon icon={EyeIcon} size={10} color="rgba(255,255,255,0.20)" strokeWidth={1.5} />
-              )}
-            </button>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-12">
+        <div className="flex flex-col gap-4">
+          <form onSubmit={e => { e.preventDefault(); soon('Posting')() }} className="flex gap-3 border border-line bg-graphite p-4">
+            <Image src={avatar(0)} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+            <label className="flex-1"><span className="sr-only">Post</span>
+              <input placeholder="Share a clip, find a team, start a thread" className="min-h-11 w-full rounded-ink border border-line bg-ink px-3.5 text-base text-chalk placeholder:text-faint focus:border-yellow focus:outline-none" />
+            </label>
+            <button type="submit" className="ink-focus min-h-11 rounded-ink bg-yellow px-4 text-sm font-bold uppercase text-ink">Post</button>
+          </form>
+
+          {posts.map(p => (
+            <article key={p.who} className="flex flex-col gap-3 border border-line bg-graphite p-4 lg:p-5">
+              <header className="flex items-center gap-3">
+                <Image src={avatar(indexFor(p.who))} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                <div className="min-w-0 flex-1"><div className="font-bold">{p.who}</div><div className="text-xs text-muted">{p.when}</div></div>
+                <TileChip tone="dark">{p.kind}</TileChip>
+              </header>
+              <p className="text-[15px] leading-relaxed">{p.text}</p>
+              <SceneTile src={scene(p.image)} cut="none" className="h-[180px] lg:h-[260px]" sizes="(min-width: 1024px) 50vw, 100vw" />
+              <footer className="flex items-center gap-2 text-sm">
+                <button type="button" onClick={soon('Liking')} className="ink-focus min-h-touch px-2 font-semibold text-chalk-muted hover:text-chalk">Like</button>
+                <button type="button" onClick={soon('Replies')} className="ink-focus min-h-touch px-2 font-semibold text-chalk-muted hover:text-chalk">Reply</button>
+                <button type="button" onClick={soon('Sharing')} className="ink-focus min-h-touch px-2 font-semibold text-chalk-muted hover:text-chalk">Share</button>
+                <span className="ml-auto text-xs text-faint">Sample post</span>
+              </footer>
+            </article>
           ))}
         </div>
 
-        {/* User bar */}
-        <div
-          className="p-3 flex items-center gap-2"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <Image
-            src={DICEBEAR('currentuser')}
-            width={28} height={28}
-            className="rounded-full flex-shrink-0"
-            loading="lazy"
-            alt="Your sample avatar" unoptimized sizes="28px" />
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-white truncate">You</p>
-            <p className="text-[10px]" style={{ color: '#10B981' }}>● Online</p>
-          </div>
-        </div>
+        <aside aria-label="Groups and rules" className="hidden flex-col gap-5 lg:flex">
+          <section aria-labelledby="groups-h" className="border border-line bg-graphite p-5">
+            <h2 id="groups-h" className="text-xs font-bold uppercase tracking-[0.14em]">Groups</h2>
+            <ul className="mt-3 flex flex-col">
+              {groups.map(g => (
+                <li key={g} className="flex min-h-14 items-center justify-between border-b border-line last:border-b-0">
+                  <span className="font-bold">{g}</span>
+                  <button type="button" onClick={soon('Groups')} className="ink-focus min-h-touch rounded-ink border border-line px-3 text-xs font-bold uppercase">Join</button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <p className="text-sm leading-relaxed text-chalk-muted"><b className="text-chalk">House rules.</b> No hate, no scams, no cheats for sale. Report anything off and a moderator reviews it within a day.</p>
+        </aside>
       </div>
-
-      {/* Main chat */}
-      <div className="flex-1 flex flex-col min-h-0 min-w-0 lg:h-full">
-
-        {/* Room header */}
-        <div
-          className="px-4 lg:px-5 py-3 flex flex-col gap-2 items-start justify-between flex-shrink-0 xl:flex-row xl:items-center"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <HugeiconsIcon icon={currentRoom.icon} size={18} color="rgba(255,255,255,0.60)" strokeWidth={1.5} />
-            <div>
-              <p className="text-sm font-medium text-white">{currentRoom.name} <PreviewBadge /></p>
-              <p className="text-[10px] text-white/35">{currentRoom.description}</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-white/35">
-            <span className="flex items-center gap-1">
-              <HugeiconsIcon icon={UserGroupIcon} size={12} color="currentColor" strokeWidth={1.5} />
-              {currentRoom.members.toLocaleString()} members
-            </span>
-            <span className="flex items-center gap-1">
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#10B981' }} />
-              {currentRoom.online} online
-            </span>
-          </div>
-        </div>
-
-        {/* Messages */}
-        <div ref={messagesRef} className="flex-1 min-h-0 overflow-y-auto p-4 lg:p-5 flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-            <span className="text-[10px] text-white/25">Today</span>
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-          </div>
-
-          {displayedMessages.map((msg) => (
-            <div key={msg.id} className={`flex items-start gap-3 ${msg.isSystem ? 'opacity-80' : ''}`}>
-              <Image
-                src={DICEBEAR(msg.userSeed)}
-                width={32} height={32}
-                loading="lazy"
-                className="rounded-full flex-shrink-0"
-                alt={msg.user}
-                style={msg.isSystem ? { border: '1px solid rgba(240,180,41,0.30)' } : {}} unoptimized sizes="32px" />
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span
-                    className="text-xs font-medium"
-                    style={{ color: msg.isSystem ? '#F0B429' : '#fff' }}
-                  >
-                    {msg.user}
-                  </span>
-                  {msg.isSystem && (
-                    <span
-                      className="text-[9px] px-1.5 py-0.5 rounded"
-                      style={{ background: 'rgba(240,180,41,0.20)', color: '#F0B429' }}
-                    >
-                      Official
-                    </span>
-                  )}
-                  <span className="text-[10px] text-white/25">{msg.timestamp}</span>
-                </div>
-                <p className="text-sm text-white/70 leading-relaxed break-words">{msg.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Input / read-only */}
-        {currentRoom.readOnly ? (
-          <div
-            className="shrink-0 px-3 lg:px-5 py-3 lg:py-4 flex items-center gap-2"
-            style={{ borderTop: '1px solid rgba(255,255,255,0.07)', ...bgWhite3 }}
-          >
-            <HugeiconsIcon icon={EyeIcon} size={14} color="rgba(255,255,255,0.25)" strokeWidth={1.5} />
-            <p className="text-xs text-white/30">This is a read-only announcements channel</p>
-          </div>
-        ) : (
-          <div
-            className="shrink-0 px-3 lg:px-5 py-3 lg:py-4 flex items-center gap-2"
-            style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
-          >
-            <Image
-              src={DICEBEAR('currentuser')}
-              width={28} height={28}
-              loading="lazy"
-              className="rounded-full flex-shrink-0"
-              alt="Your sample avatar" unoptimized sizes="28px" />
-            <div className="min-w-0 flex-1 relative">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                aria-label={`Message ${currentRoom.name}`} placeholder={`Message ${currentRoom.name}...`}
-                className="min-h-11 lg:min-h-0 min-w-0 w-full rounded-lg px-3 py-2.5 text-sm text-white outline-none transition-colors pr-10"
-                style={{
-                  ...bgWhite6,
-                  border: '1px solid rgba(255,255,255,0.10)',
-                  color: '#fff',
-                  caretColor: '#F0B429',
-                }}
-                onFocus={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(240,180,41,0.40)' }}
-                onBlur={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(255,255,255,0.10)' }}
-              />
-              <button
-                onClick={handleSend}
-                aria-label="Send message" className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center transition-colors"
-                style={{ color: 'rgba(255,255,255,0.30)' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.70)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.30)' }}
-              >
-                <HugeiconsIcon icon={Sent02Icon} size={16} color="currentColor" strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Members panel */}
-      <div
-        className="hidden w-[200px] flex-shrink-0 flex-col bg-kv-surface h-full overflow-hidden lg:flex"
-        style={{ borderLeft: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        <div className="px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <p className="text-xs font-medium text-white">Members</p>
-          <p className="text-[10px] text-white/35 mt-0.5">{currentRoom.online} online</p>
-        </div>
-        <div className="flex-1 overflow-y-auto p-3" style={{ scrollbarWidth: 'none' }}>
-          <p className="text-[10px] text-white/25 uppercase tracking-wider px-1 mb-2">
-            Online — {currentRoom.online}
-          </p>
-          {onlineMembers.map((member) => (
-            <div
-              key={member.name}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors"
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent' }}
-            >
-              <div className="relative flex-shrink-0">
-                <Image
-                  src={DICEBEAR(member.seed)}
-                  width={28} height={28}
-                  loading="lazy"
-                  className="rounded-full"
-                  alt={member.name} unoptimized sizes="28px" />
-                <div
-                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full"
-                  style={{ background: '#10B981', border: '2px solid #0D0D14' }}
-                />
-              </div>
-              <span className="text-xs text-white/60 truncate">{member.name}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </div>
+    </Gutter>
   )
 }
