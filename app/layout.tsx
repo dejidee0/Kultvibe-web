@@ -2,6 +2,7 @@ import { brand } from '@/lib/brand'
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import MotionProvider from "@/components/providers/MotionProvider";
+import { AppProviders } from "@/lib/auth/session";
 import "./globals.css";
 
 // Ink fonts: Inter for body text, Barlow Condensed for display headings (site-wide).
@@ -56,7 +57,7 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${barlowCondensed.variable} bg-ink text-chalk antialiased`}
       >
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider><AppProviders>{children}</AppProviders></MotionProvider>
       </body>
     </html>
   );

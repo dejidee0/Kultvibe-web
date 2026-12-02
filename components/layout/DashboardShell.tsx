@@ -1,12 +1,15 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import DashboardSidebar from './DashboardSidebar'
 import MobileTabBar from './MobileTabBar'
 import BrandMark from './shell/BrandMark'
 import { JoinButton, NotificationsButton, SearchField, SearchToggle } from './shell/HeaderActions'
+import { Toaster } from '@/components/ui/Toast'
+import { useSession } from '@/lib/auth/session'
 
 // Reference: DashDesktop / DashMobile. Desktop: sidebar + top bar with a search
 // slot. Mobile: compact header + the existing bottom tab bar
@@ -22,11 +25,24 @@ type Props = {
 
 export default function DashboardShell({ children, search, notice }: Props) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { status, user } = useSession()
   const [searchOpen, setSearchOpen] = useState(false)
   useEffect(() => { setSearchOpen(false) }, [pathname])
 
+  // Route protection, part two: the marker cookie can outlive the real session, so once the
+  // API says the session is gone, send the user to log in. With accounts closed the
+  // dashboard stays a public preview.
+  useEffect(() => {
+    if (status === 'signed-out') router.replace(`/login?returnTo=${encodeURIComponent(pathname)}`)
+  }, [status, pathname, router])
+
+  const account = status === 'signed-in'
+    ? <Link href="/dashboard/settings" className="ink-focus flex min-h-touch items-center gap-2 rounded-ink border border-line px-3 text-sm font-bold">{user?.handle ?? user?.email}</Link>
+    : null
+
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-ink text-kv-text">
+    <div className="flex h-dvh w-full overflow-hidden bg-ink text-chalk">
       <div className="hidden lg:flex"><DashboardSidebar /></div>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="shrink-0 border-b border-line bg-ink">
@@ -34,7 +50,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
             <div className="max-w-md flex-1">{search ?? <SearchField id="dashboard-search" />}</div>
             <div className="flex-1" />
             <NotificationsButton />
-            <JoinButton />
+            {account ?? <JoinButton />}
           </div>
           <div className="lg:hidden">
             <div className="flex h-16 items-center gap-2 px-4 xs:px-5">
@@ -42,7 +58,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
               <div className="min-w-0 flex-1" />
               <SearchToggle open={searchOpen} onToggle={() => setSearchOpen(v => !v)} controls="dashboard-mobile-search" />
               <NotificationsButton hideOnMobile />
-              <JoinButton compact />
+              {account ?? <JoinButton compact>Join</JoinButton>}
             </div>
             {searchOpen && (
               <div id="dashboard-mobile-search" className="px-4 pb-3 xs:px-5">
@@ -56,6 +72,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
           {children}
         </main>
         <MobileTabBar dashboard />
+        <Toaster />
       </div>
     </div>
   )
