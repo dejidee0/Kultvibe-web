@@ -28,7 +28,7 @@ describe('Ink tokens', () => {
     expect(cssVar('radius')).toBe(inkRadius.ink)
   })
 
-  it('tailwind.config maps the Ink colours and keeps the legacy kv-* palette', () => {
+  it('tailwind.config maps the Ink colours and no longer carries the legacy kv-* palette', () => {
     const colors = tailwindConfig.theme?.extend?.colors as Record<string, string | Record<string, string>>
     const flat: Record<string, string> = {}
     for (const [key, value] of Object.entries(colors)) {
@@ -36,7 +36,6 @@ describe('Ink tokens', () => {
       else for (const [shade, v] of Object.entries(value)) flat[shade === 'DEFAULT' ? key : `${key}-${shade}`] = v
     }
     for (const [name, hex] of Object.entries(inkColors)) expect(flat[name], name).toBe(hex)
-    expect(flat['kv-base']).toBe('#08080D')
-    expect(flat['kv-gold']).toBe('#F0B429')
+    expect(Object.keys(flat).filter(k => k.startsWith('kv-'))).toEqual([])
   })
 })

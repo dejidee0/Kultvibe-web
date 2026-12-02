@@ -67,7 +67,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
             )}
           </div>
         </header>
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-kv-surface p-4 pb-[calc(65px+env(safe-area-inset-bottom)+1rem)] lg:p-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ink p-4 pb-[calc(65px+env(safe-area-inset-bottom)+1rem)] lg:p-6">
           {notice}
           {children}
         </main>

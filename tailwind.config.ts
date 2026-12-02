@@ -24,21 +24,7 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        // Legacy palette: used by every current page. Do not remove or remap.
-        "kv-base": "#08080D",
-        "kv-surface": "#0D0D14",
-        "kv-card": "#111118",
-        "kv-border": "rgba(255,255,255,0.07)",
-        "kv-emerald": "#10B981",
-        "kv-emerald-dim": "rgba(16,185,129,0.2)",
-        "kv-emerald-border": "rgba(16,185,129,0.4)",
-        "kv-pink": "#DB2777",
-        "kv-gold": "#F0B429",
-        "kv-red": "#FF4D6D",
-        "kv-text": "#FFFFFF",
-        "kv-muted": "rgba(255,255,255,0.4)",
-        "kv-dim": "rgba(255,255,255,0.15)",
-        // Ink palette (docs/design/tokens.json). Objects merge with Tailwind's
+        // Ink palette (docs/design/tokens.json), the only palette. Objects merge with Tailwind's
         // default scales, so yellow-500 etc. keep working.
         ink: inkColors.ink,
         graphite: inkColors.graphite,
