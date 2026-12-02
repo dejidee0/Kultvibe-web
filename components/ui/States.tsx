@@ -22,7 +22,7 @@ type StateProps = {
 
 function StateFrame({ title, body, icon, action, className, tone }: StateProps & { tone: 'empty' | 'error' }) {
   return (
-    <div className={cn('ink flex flex-col items-center gap-3 border border-line bg-graphite px-6 py-8 text-center font-inter', className)}>
+    <div className={cn('flex flex-col items-center gap-3 border border-line bg-graphite px-6 py-8 text-center font-inter', className)}>
       <div className={cn('flex h-[72px] w-[72px] items-center justify-center border bg-ink', tone === 'error' ? 'border-live text-live' : 'border-line text-yellow')}>
         {icon ?? (
           <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

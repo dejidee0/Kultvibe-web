@@ -1,5 +1,9 @@
-import DashboardPreview from '@/components/ui/DashboardPreview'
+import type { Metadata } from 'next'
+import { brand } from '@/lib/brand'
+import { MatchRoom } from '../../DashPages'
+
+export const metadata: Metadata = { title: `Match room | ${brand.name}`, robots: { index: false } }
 
 export default function Page() {
-  return <DashboardPreview title="Match details" description="Match details are part of the preview. No real match has been loaded." />
+  return <MatchRoom />
 }

@@ -23,7 +23,7 @@ export function isDashboardActive(pathname: string, href: string) {
 export default function DashboardSidebar() {
   const pathname = usePathname()
   return (
-    <aside className="ink flex h-full w-60 shrink-0 flex-col border-r border-line bg-ink">
+    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-ink">
       <div className="flex h-[72px] items-center px-5">
         <BrandMark size="sm" href="/dashboard" />
       </div>

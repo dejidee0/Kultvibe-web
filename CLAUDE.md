@@ -25,7 +25,8 @@ The owner, Codemonk, is the only builder and decision maker. Work in small, revi
 | Unit tests (Vitest) | `npm test` |
 | End-to-end (Playwright, mocked API) | `npm run test:e2e` |
 | Production build | `npm run build` |
-| Regenerate API types | `npm run api:types` |
+| Regenerate API types | `npm run api:types` (set `API_SWAGGER_URL` to use a local API) |
+| Screenshots of every route | `E2E_SCREENSHOTS=.artifacts/prompt2 npm run test:e2e` |
 
 `NEXT_PUBLIC_API_BASE_URL` is baked in at build time; set it in `.env.local` for local work
 (`.env*` is git-ignored).
@@ -37,6 +38,8 @@ The owner, Codemonk, is the only builder and decision maker. Work in small, revi
   They are references only. Never paste their HTML into the app; rebuild with our components and tokens.
 - Specs: `docs/specs/SRS.md`, `docs/specs/TDD.md`. Owner override D3: legal review is not a gate.
 - Product copy lives in `lib/brand.ts`. No marketing strings inside components.
+- Components never call fetch: use `lib/api/client.ts` and the hooks in `lib/auth/session.tsx` (TanStack Query).
+- `NEXT_PUBLIC_ACCOUNTS_OPEN` gates every account screen (off unless "true").
 - API types in `lib/api/types.ts` come from `npm run api:types`. Never hand-edit them.
 - Sample content stays labelled Preview until its endpoint ships, then it is deleted, not mixed with real data.
 

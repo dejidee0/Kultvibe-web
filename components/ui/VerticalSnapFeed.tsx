@@ -65,7 +65,7 @@ export default function VerticalSnapFeed({ items, label, height = '100dvh', clas
   }
 
   return (
-    <div className={cn('ink relative font-inter', className)} style={{ height }}>
+    <div className={cn('relative font-inter', className)} style={{ height }}>
       <div
         ref={trackRef}
         role="feed"

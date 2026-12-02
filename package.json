@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint app components lib store --ext .js,.jsx,.ts,.tsx",
-    "api:types": "openapi-typescript https://api.kultvibe.com/swagger/v1/swagger.json -o lib/api/types.ts",
+    "api:types": "node scripts/api-types.mjs",
     "media:optimize": "node scripts/media-optimize.mjs video",
     "media:image": "node scripts/media-optimize.mjs image",
     "test": "vitest run",
@@ -17,6 +17,7 @@
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.2.0",
     "@hugeicons/react": "^1.1.6",
+    "@tanstack/react-query": "^5.108.0",
     "framer-motion": "^12.40.0",
     "lottie-react": "^2.4.1",
     "next": "15.5.29",

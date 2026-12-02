@@ -1,5 +1,9 @@
-import DashboardPreview from '@/components/ui/DashboardPreview'
+import type { Metadata } from 'next'
+import { brand } from '@/lib/brand'
+import { RankView } from '../DashPages'
+
+export const metadata: Metadata = { title: `Rank | ${brand.name}`, robots: { index: false } }
 
 export default function Page() {
-  return <DashboardPreview title="Your rank" description="Your personal rank will appear here when accounts open. Explore the sample leaderboard for a preview." />
+  return <RankView />
 }

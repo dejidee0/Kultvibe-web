@@ -51,7 +51,7 @@ export default function Card({ title, subtitle, href, image, imageAlt = '', medi
     </>
   )
 
-  const base = cn('ink group block font-inter', className)
+  const base = cn('group block font-inter', className)
   return href ? (
     <Link href={href} className={cn(base, 'ink-focus')}>{body}</Link>
   ) : (

@@ -22,3 +22,9 @@
 - 2026-12-01: Dashboard sidebar uses the board's list where a route exists (Home, Tournaments, Rank, Wallet, Go live, Settings). Matches and Achievements are left out until their index pages exist.
 - 2026-12-01: `/design-system` is a dev-only showcase. It returns 404 in production unless the server sets `KV_DESIGN_SYSTEM=1`, which only the local Playwright run does.
 - 2026-12-01: Hackathon and CTF sample items are removed from the Discover feed: both are backlog features (SRS section 10).
+- 2026-12-02: Prompt 2: the boards are the target for every page. Ink is site-wide; the `kv-*` palette and the components the rebuild replaced are removed. Public layout is full width (no channel side panel); nav items and routes are unchanged.
+- 2026-12-02: New owner-approved routes: /verify, /forgot-password, /reset-password, /onboarding. Accounts stay closed until NEXT_PUBLIC_ACCOUNTS_OPEN=true is set in Vercel (build-time) and Features:AccountsOpen=true on the API.
+- 2026-12-02: Sample streams show a PREVIEW chip instead of LIVE and viewer counts; sample posts and groups show no like or member counts; countdowns on sample matches and tournaments are replaced by static times (SRS STR-15, XCT-14).
+- 2026-12-02: Money actions (withdraw, send gift, submit result) use slide-to-confirm; while the APIs are not live they explain that and charge nothing. Gift sheet supports hold-to-combo with -/+ buttons as the fallback.
+- 2026-12-02: Mobile /streams opens with the L1 vertical snap feed; mobile dashboard uses L2 live stories and swipe cards; wallet uses L3 swipe cards; notifications use L4 swipe rows. Every gesture has a button alternative.
+- 2026-12-02: The middleware uses a non-secret kv_session=1 marker cookie for the /dashboard redirect; the API remains the authority, and the dashboard shell redirects when the API says the session ended.
