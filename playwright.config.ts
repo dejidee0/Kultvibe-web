@@ -30,6 +30,8 @@ export default defineConfig({
       NEXT_PUBLIC_API_BASE_URL: MOCK_API,
       // Lets the production server render /design-system for these tests only.
       KV_DESIGN_SYSTEM: '1',
+      // Account screens are tested open; the closed state is covered by Vitest and the smoke checks.
+      NEXT_PUBLIC_ACCOUNTS_OPEN: 'true',
       NEXT_TELEMETRY_DISABLED: '1',
     },
   },

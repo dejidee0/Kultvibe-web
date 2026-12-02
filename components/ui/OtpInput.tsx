@@ -72,7 +72,9 @@ export default function OtpInput({ value, onChange, length = 6, label = 'Verific
             onChange={e => {
               const v = e.target.value
               if (v === '') { const next = [...digits]; next[i] = ''; commit(next); return }
-              fillFrom(i, v.slice(d ? 1 : 0) || v)
+              // One new character typed next to the old one, or a whole code typed/pasted in.
+              const typed = v.length > 2 || !d ? v : v.length === 2 ? (v[0] === d ? v[1] : v[0]) : v
+              fillFrom(i, typed)
             }}
             onKeyDown={onKeyDown(i)}
             onPaste={onPaste(i)}

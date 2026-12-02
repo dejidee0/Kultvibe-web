@@ -29,7 +29,7 @@ export default async function Homepage() {
         <Gutter className="relative grid gap-10 pb-12 pt-[200px] lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-14 lg:py-[88px]">
           <div>
             <Eyebrow>{brand.home.eyebrow}</Eyebrow>
-            <h1 id="hero-heading" className="ink-display mt-3.5 text-[88px] leading-[0.9] xs:text-[104px] lg:mt-5 lg:text-[136px] desk:text-[176px]">
+            <h1 id="hero-heading" className="ink-display mt-3.5 text-[76px] leading-[0.9] xs:text-[96px] sm:text-[104px] lg:mt-5 lg:text-[136px] desk:text-[176px]">
               {brand.home.heroLines[0]}<br />{brand.home.heroLines[1]}<br /><span className="text-yellow">{brand.home.heroLines[2]}</span>
             </h1>
             <p className="mt-5 max-w-[540px] text-[17px] leading-normal text-chalk-muted lg:mt-7 lg:text-xl">{brand.home.heroBody}</p>

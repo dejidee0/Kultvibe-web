@@ -9,7 +9,7 @@ import MobileTabBar from './MobileTabBar'
 import BrandMark from './shell/BrandMark'
 import { JoinButton, NotificationsButton, SearchField, SearchToggle } from './shell/HeaderActions'
 import { Toaster } from '@/components/ui/Toast'
-import { useSession } from '@/lib/auth/session'
+import { useMe, useSession } from '@/lib/auth/session'
 
 // Reference: DashDesktop / DashMobile. Desktop: sidebar + top bar with a search
 // slot. Mobile: compact header + the existing bottom tab bar
@@ -27,6 +27,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const { status, user } = useSession()
+  const { data: me } = useMe()
   const [searchOpen, setSearchOpen] = useState(false)
   useEffect(() => { setSearchOpen(false) }, [pathname])
 
@@ -38,7 +39,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
   }, [status, pathname, router])
 
   const account = status === 'signed-in'
-    ? <Link href="/dashboard/settings" className="ink-focus flex min-h-touch items-center gap-2 rounded-ink border border-line px-3 text-sm font-bold">{user?.handle ?? user?.email}</Link>
+    ? <Link href="/dashboard/settings" className="ink-focus flex min-h-touch items-center gap-2 rounded-ink border border-line px-3 text-sm font-bold">{me?.handle ?? user?.handle ?? me?.email ?? user?.email}</Link>
     : null
 
   return (

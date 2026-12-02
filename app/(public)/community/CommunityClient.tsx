@@ -21,7 +21,7 @@ const soon = (what: string) => () => toast({ title: `${what} opens with accounts
 export default function CommunityClient() {
   return (
     <Gutter className="pb-16 pt-10 lg:pb-[88px] lg:pt-16">
-      <h1 className="ink-display text-[60px] lg:text-[96px]">Community</h1>
+      <h1 className="ink-display text-[52px] xs:text-[60px] lg:text-[96px]">Community</h1>
 
       <nav aria-label="Groups" className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 lg:hidden">
         {groups.map(g => <button key={g} type="button" onClick={soon('Groups')} className="ink-focus min-h-touch flex-none rounded-ink border border-line px-3.5 text-[13px] font-semibold">{g}</button>)}

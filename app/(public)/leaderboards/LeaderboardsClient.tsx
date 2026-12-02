@@ -130,7 +130,7 @@ export default function LeaderboardsClient() {
     <Gutter className="pb-16 pt-10 lg:pb-[88px] lg:pt-16">
       <Eyebrow>Season 1 · ends 31 March</Eyebrow>
       <div className="mt-2 flex items-end justify-between gap-4">
-        <h1 className="ink-display text-[60px] lg:text-[120px]">Leaderboards</h1>
+        <h1 className="ink-display text-[44px] xs:text-[56px] lg:text-[120px]">Leaderboards</h1>
         <div className="hidden pb-4 lg:block"><RankEmblem tier="ArenaKing" size={56} /></div>
       </div>
       <div className="mt-6">

@@ -51,7 +51,7 @@ export default function CompeteClient() {
       <Gutter className="flex flex-col gap-6 pb-6 pt-10 lg:flex-row lg:items-end lg:justify-between lg:pb-8 lg:pt-16">
         <div>
           <Eyebrow>Compete</Eyebrow>
-          <h1 className="ink-display mt-2 text-[60px] lg:text-[120px]">Tournaments</h1>
+          <h1 className="ink-display mt-2 text-[48px] xs:text-[60px] lg:text-[120px]">Tournaments</h1>
         </div>
         <div className="flex gap-7 lg:gap-12">
           <Stat value={tournamentsData.length} label="Open now" />

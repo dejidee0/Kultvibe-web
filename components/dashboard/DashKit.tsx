@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { useSession } from '@/lib/auth/session'
+import { useMe, useSession } from '@/lib/auth/session'
 import { sampleAccount } from '@/lib/dashboardSample'
 import { cn } from '@/lib/cn'
 
@@ -10,8 +10,10 @@ import { cn } from '@/lib/cn'
 
 /** The signed-in handle when there is one, otherwise the sample account name. */
 export function useDisplayHandle() {
-  const { user } = useSession()
-  return user?.handle ?? sampleAccount.handle
+  const { user, status } = useSession()
+  const { data: me } = useMe()
+  if (status === 'signed-in') return me?.handle ?? user?.handle ?? (me?.email ?? user?.email ?? '').split('@')[0]
+  return sampleAccount.handle
 }
 
 export function DashTitle({ children, back, aside }: { children: ReactNode; back?: string; aside?: ReactNode }) {

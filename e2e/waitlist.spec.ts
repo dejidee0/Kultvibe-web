@@ -7,7 +7,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 })
     await page.goto('/')
 
-    await page.getByRole('banner').getByRole('button', { name: /join kultvibe/i }).click()
+    await page.getByRole('banner').getByRole('button', { name: /^join/i }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
 

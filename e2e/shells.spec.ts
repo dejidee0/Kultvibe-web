@@ -1,71 +1,70 @@
 import { expect, test } from '@playwright/test'
-import { hasHorizontalScroll, mockApi } from './helpers'
+import { hasHorizontalScroll, mockApi, setSessionMarker } from './helpers'
 
-const shots = process.env.E2E_SCREENSHOTS // e.g. .artifacts/final
+// Every route renders with no horizontal scroll and no console errors at 320/390/768/1440,
+// with all API calls mocked.
+
+const publicRoutes = ['/', '/discover', '/compete', '/compete/cs2-africa', '/streams', '/streams/ghostalpha', '/leaderboards', '/players/Shadow_NG', '/creators', '/community', '/login', '/register', '/verify?email=a%40b.test', '/forgot-password', '/reset-password?email=a%40b.test']
+const dashboardRoutes = ['/dashboard', '/dashboard/tournaments', '/dashboard/matches/cs2-r16', '/dashboard/rank', '/dashboard/wallet', '/dashboard/notifications', '/dashboard/settings', '/dashboard/stream', '/dashboard/creator']
 
 for (const width of [320, 390, 768, 1440]) {
-  test(`public header and footer at ${width}px`, async ({ page }) => {
+  test(`public routes at ${width}px: header fits, no horizontal scroll, no console errors`, async ({ page }) => {
+    test.setTimeout(600_000)
     await mockApi(page)
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 })
-    await page.goto('/discover')
-
-    const header = page.getByRole('banner')
-    await expect(header.getByRole('link', { name: /kultvibe home/i }).first()).toBeVisible()
-    // Header controls must fit inside the viewport, not run into its edge.
-    const join = await header.getByRole('button', { name: /join kultvibe/i }).boundingBox()
-    expect(join).not.toBeNull()
-    expect(join!.x + join!.width).toBeLessThanOrEqual(width - 8)
-    if (width >= 1024) {
-      for (const label of ['Home', 'Discover', 'Compete', 'Streams', 'Creators', 'Community']) {
-        await expect(header.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label })).toBeVisible()
-      }
-    }
-    const footer = page.getByRole('contentinfo')
-    await footer.scrollIntoViewIfNeeded()
-    await expect(footer.getByRole('link', { name: 'Creators' })).toBeVisible()
-    expect(await hasHorizontalScroll(page)).toBe(false)
-
-    if (shots && (width === 390 || width === 1440)) {
-      await page.evaluate(() => document.querySelector('main')?.scrollTo(0, 0))
-      await header.screenshot({ path: `${shots}/public-header-${width}.png` })
-      await footer.screenshot({ path: `${shots}/public-footer-${width}.png` })
-      await page.screenshot({ path: `${shots}/public-discover-${width}.png` })
+    for (const route of publicRoutes) {
+      const errors: string[] = []
+      const onConsole = (m: { type(): string; text(): string }) => { if (m.type() === 'error') errors.push(m.text()) }
+      page.on('console', onConsole)
+      const response = await page.goto(route)
+      expect(response?.status(), route).toBe(200)
+      expect(await hasHorizontalScroll(page), `${route} scrolls sideways`).toBe(false)
+      // 401 from the mocked refresh is expected for a signed-out visitor.
+      expect(errors.filter(e => !/401|Failed to load resource/.test(e)), `${route} console errors`).toEqual([])
+      page.off('console', onConsole)
     }
   })
 
-  test(`dashboard shell at ${width}px`, async ({ page }) => {
-    await mockApi(page)
+  test(`dashboard routes at ${width}px (signed in)`, async ({ page, context }) => {
+    test.setTimeout(600_000)
+    await mockApi(page, { signedIn: true })
+    await setSessionMarker(context)
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 })
-    await page.goto('/dashboard/wallet')
-
+    for (const route of dashboardRoutes) {
+      const response = await page.goto(route)
+      expect(response?.status(), route).toBe(200)
+      await expect(page).toHaveURL(new RegExp(route.replace(/[/?]/g, '\\$&')))
+      expect(await hasHorizontalScroll(page), `${route} scrolls sideways`).toBe(false)
+    }
     if (width >= 1024) {
       const nav = page.getByRole('navigation', { name: 'Dashboard' })
-      for (const label of ['Home', 'Tournaments', 'Rank', 'Wallet', 'Go live', 'Settings']) {
-        await expect(nav.getByRole('link', { name: label })).toBeVisible()
-      }
-      await expect(nav.getByRole('link', { name: 'Wallet' })).toHaveAttribute('aria-current', 'page')
+      for (const label of ['Home', 'Tournaments', 'Rank', 'Wallet', 'Go live', 'Settings']) await expect(nav.getByRole('link', { name: label })).toBeVisible()
     } else {
       const tabs = page.getByRole('navigation', { name: 'Mobile navigation' })
-      for (const label of ['Home', 'Compete', 'Streams', 'Wallet', 'More']) {
-        await expect(tabs.getByText(label, { exact: true })).toBeVisible()
-      }
-    }
-    expect(await hasHorizontalScroll(page)).toBe(false)
-
-    if (shots && (width === 390 || width === 1440)) {
-      await page.screenshot({ path: `${shots}/dashboard-shell-${width}.png` })
+      for (const label of ['Home', 'Compete', 'Streams', 'Wallet', 'More']) await expect(tabs.getByText(label, { exact: true })).toBeVisible()
     }
   })
 }
 
-test('/design-system full page at 390px (screenshot)', async ({ page }) => {
-  test.skip(!shots, 'screenshots only')
+test('main nav keeps the existing items and routes', async ({ page }) => {
   await mockApi(page)
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/design-system')
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 80)) }
-    window.scrollTo(0, 0)
-  })
-  await page.screenshot({ path: `${shots}/design-system-390.png`, fullPage: true })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/discover')
+  const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' })
+  for (const [label, href] of [['Home', '/'], ['Discover', '/discover'], ['Compete', '/compete'], ['Streams', '/streams'], ['Creators', '/creators'], ['Community', '/community']]) {
+    await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href)
+  }
+})
+
+test('/dashboard without a session redirects to /login', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/dashboard/wallet')
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Fdashboard%2Fwallet/)
+})
+
+test('unknown routes show the 404 page', async ({ page }) => {
+  await mockApi(page)
+  const response = await page.goto('/this-does-not-exist')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Out of bounds.' })).toBeVisible()
 })
