@@ -1,394 +1,124 @@
 'use client'
 
 import Image from 'next/image'
-
-import PreviewVideo from '@/components/stream/PreviewVideo'
-
-import PreviewBadge from '@/components/ui/PreviewBadge'
-
-import React, { useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  VolumeHighIcon,
-  VolumeOffIcon,
-  FullScreenIcon,
-  SidebarRightIcon,
-  GiftIcon,
-  Notification01Icon,
-} from '@hugeicons/core-free-icons'
-import { type StreamData, streamsData } from '@/lib/streamsData'
-import LiveChat from '@/components/stream/LiveChat'
-import GiftAnimation from '@/components/stream/GiftAnimation'
-import GiftPicker from '@/components/stream/GiftPicker'
-import StreamCard from '@/components/ui/StreamCard'
-import SocialIcon from '@/components/ui/SocialIcon'
-import { useGiftStore } from '@/store/useGiftStore'
-import { useAuthStore } from '@/store/useAuthStore'
+import { useState } from 'react'
+import PreviewVideo from '@/components/stream/PreviewVideo'
+import Tabs from '@/components/ui/Tabs'
+import { handleOf, StreamTile } from '@/components/site/Cards'
+import GiftSheet, { GiftPicker } from '@/components/site/GiftSheet'
+import { Gutter, SceneTile, TileChip } from '@/components/site/Kit'
+import { toast } from '@/components/ui/Toast'
+import { avatar, indexFor, scene } from '@/lib/media'
+import { streamsData, type StreamData } from '@/lib/streamsData'
 
+// Reference: WatchMobile / WatchDesktop, D5SendGift, D9Chat, L6GiftCombo. Sample stream:
+// labelled Preview, no viewer count or live timer; chat and gifting open at launch.
 
+const sampleChat = [
+  { who: 'lagoswolf', text: 'that flick was clean' },
+  { who: 'queenpixel', text: 'sent Naija Lion ×3', gift: true },
+  { who: 'trapmaster', text: 'keep it respectful in here', mod: true },
+  { who: 'abuja_ace', text: 'GG, next round vs who?' },
+  { who: 'kemi_plays', text: 'following since the qualifiers' },
+  { who: 'dayo', text: 'drop the crosshair settings pls' },
+  { who: 'queenpixel', text: 'sent Jollof Flame', gift: true },
+]
 
-
-
-function CheckIcon() {
+function Chat({ className }: { className?: string }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#F0B429" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="7" cy="7" r="6" />
-      <path d="M4.5 7l2 2 3-3" />
-    </svg>
+    <div className={className}>
+      <ul className="flex flex-col gap-2.5" aria-label="Sample chat">
+        {sampleChat.map((m, i) => (
+          <li key={i} className="text-sm leading-snug">
+            <span className={m.mod ? 'font-bold text-ice' : 'font-bold text-chalk'}>{m.who}</span>{m.mod && <span className="ml-1 text-[11px] uppercase text-ice">mod</span>}{' '}
+            <span className={m.gift ? 'font-semibold text-yellow' : 'text-chalk-muted'}>{m.text}</span>
+          </li>
+        ))}
+      </ul>
+      <form className="mt-4 flex gap-2" onSubmit={e => { e.preventDefault(); toast({ title: 'Chat opens at launch', description: 'This is a sample stream.', variant: 'info' }) }}>
+        <label className="flex-1"><span className="sr-only">Message</span>
+          <input placeholder="Say something" className="min-h-12 w-full rounded-ink border border-line bg-ink px-3.5 text-base text-chalk placeholder:text-faint focus:border-yellow focus:outline-none" />
+        </label>
+        <button type="submit" className="ink-focus min-h-12 rounded-ink bg-yellow px-4 text-sm font-bold uppercase text-ink">Send</button>
+      </form>
+      <p className="mt-2 text-xs text-faint">Sample messages. Live chat opens at launch.</p>
+    </div>
   )
 }
 
-export default function StreamWatchClient({ stream }: { stream: StreamData }) {
-  const [isMuted, setIsMuted] = useState(true)
-  const [theatreMode, setTheatreMode] = useState(false)
-  const [mobilePanel, setMobilePanel] = useState<'about' | 'chat'>('chat')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { openPicker } = useGiftStore()
-  const { openModal } = useAuthStore()
+export default function StreamWatchClient({ stream: s }: { stream: StreamData }) {
+  const [tab, setTab] = useState('chat')
+  const [giftOpen, setGiftOpen] = useState(false)
+  const more = streamsData.filter(x => x.id !== s.id && x.isLive).slice(0, 4)
+  const title = s.title.split('—')[0].trim()
 
-
-  const toggleFullscreen = useCallback(() => {
-    const el = containerRef.current
-    if (!el) return
-    if (!document.fullscreenElement) {
-      el.requestFullscreen().catch(() => {})
-    } else {
-      document.exitFullscreen().catch(() => {})
-    }
-  }, [])
-
-  const related = streamsData.filter(s => s.id !== stream.id).slice(0, 4)
-
-  const goalPct = Math.min(100, (stream.goal.current / stream.goal.target) * 100)
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={() => toast({ title: 'Follow opens at launch', description: 'Join the waitlist to follow creators first.', variant: 'info' })} className="ink-focus min-h-12 rounded-ink bg-yellow px-5 text-sm font-bold uppercase tracking-[0.04em] text-ink">Follow</button>
+      <button type="button" onClick={() => toast({ title: 'Subscriptions open at launch', variant: 'info' })} className="ink-focus min-h-12 rounded-ink border-2 border-chalk px-5 text-sm font-bold uppercase tracking-[0.04em]">Subscribe · ₦2,000</button>
+      <button type="button" onClick={() => setGiftOpen(true)} className="ink-focus min-h-12 rounded-ink border border-line px-5 text-sm font-bold uppercase tracking-[0.04em] lg:hidden">Send a gift</button>
+    </div>
+  )
 
   return (
-    <div className="flex min-w-0 flex-col lg:h-full lg:flex-row lg:overflow-hidden">
-
-      {/* ---- Main column ---- */}
-      <div className={`flex min-w-0 flex-col lg:flex-1 lg:overflow-hidden no-scrollbar ${!theatreMode ? 'lg:overflow-y-auto' : ''}`}>
-
-        {/* Video area */}
-        {stream.isLive ? (
-          <div
-            ref={containerRef}
-            className={`relative aspect-video w-full flex-shrink-0 group bg-black lg:aspect-auto ${theatreMode ? 'lg:flex-1' : 'lg:h-[480px]'}`}
-          >
-            {stream.videoSrc && stream.posterSrc ? (
-              <PreviewVideo videoSrc={stream.videoSrc} mobileSrc={stream.mobileSrc} posterSrc={stream.posterSrc} title={stream.title} mode="featured" muted={isMuted} sizes="(min-width: 1024px) 75vw, 100vw" />
-            ) : (
-              <div
-                className="absolute inset-0"
-                style={{ background: `linear-gradient(135deg, ${stream.gradientFrom}, ${stream.gradientTo})` }}
-              />
-            )}
-
-            {/* Vignette */}
-            <div
-              className="absolute inset-0 z-10"
-              style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%)' }}
-            />
-
-            {/* Top-left: LIVE + timer */}
-            <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
-              <PreviewBadge uppercase />
-
-            </div>
-
-            {/* Top-right: viewer count */}
-
-
-            {/* Bottom-right controls */}
-            <div className="absolute top-3 right-3 z-20 flex items-center gap-1">
-              <button
-                aria-label={isMuted ? 'Unmute stream' : 'Mute stream'} onClick={() => setIsMuted(m => !m)}
-                className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors text-white/60 lg:h-auto lg:w-auto lg:p-2 hover:text-white hover:bg-white/10"
-              >
-                <HugeiconsIcon icon={isMuted ? VolumeOffIcon : VolumeHighIcon} size={16} color="currentColor" strokeWidth={1.5} />
-              </button>
-              <button
-                aria-label="Send a gift" onClick={openPicker}
-                className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors text-white/60 lg:h-auto lg:w-auto lg:p-2 hover:text-white hover:bg-white/10"
-              >
-                <HugeiconsIcon icon={GiftIcon} size={16} color="currentColor" strokeWidth={1.5} />
-              </button>
-              <button
-                aria-label="Fullscreen stream" onClick={toggleFullscreen}
-                className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors text-white/60 lg:h-auto lg:w-auto lg:p-2 hover:text-white hover:bg-white/10"
-              >
-                <HugeiconsIcon icon={FullScreenIcon} size={16} color="currentColor" strokeWidth={1.5} />
-              </button>
-              <button
-                aria-label="Toggle theatre mode" onClick={() => setTheatreMode(t => !t)}
-                className={`hidden p-2 rounded-lg transition-colors lg:block ${theatreMode ? 'text-yellow-400 bg-yellow-500/10' : 'text-white/60 hover:text-white hover:bg-white/10'}`}
-              >
-                <HugeiconsIcon icon={SidebarRightIcon} size={16} color="currentColor" strokeWidth={1.5} />
-              </button>
-            </div>
-
-            {/* Theatre mode exit overlay */}
-            {theatreMode && (
-              <button
-                onClick={() => setTheatreMode(false)}
-                className="absolute top-3 left-1/2 -translate-x-1/2 z-20 text-xs text-white/60 hover:text-white px-3 py-1 rounded-md transition-colors"
-                style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }}
-              >
-                Exit theatre mode
-              </button>
-            )}
-
-            {/* Gift overlays */}
-            <GiftAnimation />
-            <GiftPicker />
+    <>
+      <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[1fr_380px] lg:gap-6 lg:px-10 lg:pt-6 desk:px-20">
+        <div className="min-w-0">
+          <div className="relative aspect-video bg-video lg:border lg:border-line">
+            {s.videoSrc && s.posterSrc
+              ? <PreviewVideo videoSrc={s.videoSrc} mobileSrc={s.mobileSrc} posterSrc={s.posterSrc} title={s.title} sizes="(min-width: 1024px) 65vw, 100vw" mode="featured" priority />
+              : <SceneTile src={scene(indexFor(s.id))} cut="none" className="absolute inset-0" sizes="100vw" priority />}
+            <TileChip className="absolute left-3 top-3 z-10">Preview</TileChip>
+            <Link href="/streams" aria-label="Back to streams" className="ink-focus absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-ink bg-ink/70 lg:hidden">
+              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 6l-6 6 6 6" /></svg>
+            </Link>
           </div>
-        ) : (
-          <div
-            className="relative min-h-[280px] px-4 py-6 lg:h-[480px] flex flex-shrink-0 flex-col items-center justify-center gap-4"
-            style={{ background: 'linear-gradient(135deg, #0D0D14, #111118)' }}
-          >
-            <Image
-              src={`https://api.dicebear.com/7.x/bottts/svg?seed=${stream.streamer}&backgroundColor=0D0D14`}
-              loading="lazy"
-              width={80}
-              height={80}
-              className="rounded-full"
-              style={{ border: '2px solid rgba(255,255,255,0.10)' }}
-              alt={stream.streamer} unoptimized sizes="80px" />
-            <div className="text-center">
-              <p className="text-base font-medium text-white mb-1">{stream.streamer} is offline</p>
-              <p className="text-sm text-white/40">Last seen streaming {stream.game}</p>
+
+          <div className="flex flex-col gap-4 px-5 py-5 lg:px-0">
+            <h1 className="ink-display text-[32px] lg:text-[44px]">{title}</h1>
+            <div className="flex items-center gap-3">
+              <Image src={avatar(indexFor(s.streamer))} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
+              <div className="min-w-0">
+                <div className="font-bold">{handleOf(s.streamer)}</div>
+                <div className="tabular text-[13px] text-muted">{s.game} · {s.city} · {s.followers} followers</div>
+              </div>
             </div>
-            <button
-              onClick={() => openModal('register')}
-              className="mt-2 text-sm px-5 py-2 rounded-lg transition-colors flex items-center gap-1.5"
-              style={{ border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.60)' }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = 'rgba(240,180,41,0.40)'
-                e.currentTarget.style.color = '#F0B429'
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'
-                e.currentTarget.style.color = 'rgba(255,255,255,0.60)'
-              }}
-            >
-              <HugeiconsIcon icon={Notification01Icon} size={14} color="currentColor" strokeWidth={1.5} />
-              Notify me when live
-            </button>
+            {actions}
           </div>
-        )}
 
-        {(!theatreMode || !stream.isLive) && (
-          <>
-            {/* Streamer info bar */}
-            <div
-              className="flex min-w-0 flex-col items-stretch gap-3 px-4 py-3 flex-shrink-0 xl:flex-row xl:items-center xl:justify-between xl:px-5"
-              style={{
-                background: 'rgba(13,13,20,0.85)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                borderBottom: '1px solid rgba(255,255,255,0.07)',
-              }}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <Image
-                  src={`https://api.dicebear.com/7.x/bottts/svg?seed=${stream.streamer}&backgroundColor=0D0D14`}
-                  loading="lazy"
-                  width={40}
-                  height={40}
-                  className="rounded-full flex-shrink-0"
-                  alt={stream.streamer} unoptimized sizes="40px" />
-                <div>
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <Link href={`/players/${stream.id}`} className="text-base font-semibold text-white hover:text-[#F0B429] transition-colors">{stream.streamer}</Link>
-                    <CheckIcon />
-                    {stream.isLive && (
-                      <PreviewBadge uppercase />
-                    )}
-                  </div>
-                  <p className="text-xs text-white/40">{stream.followers} followers</p>
-                </div>
-                <span
-                  className="text-xs text-yellow-400 rounded-md ml-1 px-2 py-1"
-                  style={{ background: 'rgba(240,180,41,0.15)', border: '1px solid rgba(240,180,41,0.30)' }}
-                >
-                  {stream.game}
-                </span>
-              </div>
-              <div className="flex min-w-0 items-center gap-2">
-                <button
-                  className="min-h-11 flex-1 text-xs text-white/70 rounded-md px-4 py-1.5 xl:flex-none lg:min-h-0 transition-colors hover:bg-white/5"
-                  style={{ border: '1px solid rgba(255,255,255,0.15)' }}
-                >
-                  Follow
-                </button>
-                <button
-                  className="min-h-11 flex-1 text-xs font-medium px-4 py-1.5 rounded-md xl:flex-none lg:min-h-0 transition-colors"
-                  style={{ background: '#F0B429', color: '#08080D' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#D4A017')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#F0B429')}
-                >
-                  Subscribe
-                </button>
-              </div>
-            </div>
+          <div className="px-5 lg:hidden">
+            <Tabs label="Stream panels" value={tab} onChange={setTab} tabs={[
+              { value: 'chat', label: 'Chat', content: <Chat /> },
+              { value: 'gifters', label: 'Top gifters', content: (
+                <ol className="flex flex-col gap-2">{['queenpixel', 'lagoswolf', 'kemi_plays'].map((n, i) => (
+                  <li key={n} className="tabular flex min-h-12 items-center gap-3 bg-graphite px-4"><span className="ink-display w-5 text-xl text-yellow">{i + 1}</span><span className="flex-1 font-bold">{n}</span><span className="text-xs text-faint">Sample</span></li>
+                ))}</ol>
+              ) },
+              { value: 'about', label: 'About', content: <p className="text-[15px] leading-relaxed text-chalk-muted">{s.bio}</p> },
+            ]} />
+          </div>
 
-            <div className="grid grid-cols-2 gap-2 border-b border-white/10 p-3 lg:hidden" role="group" aria-label="Stream panels">
-              <button type="button" aria-pressed={mobilePanel === 'chat'} onClick={() => setMobilePanel('chat')} className={'min-h-11 rounded-lg text-sm ' + (mobilePanel === 'chat' ? 'bg-kv-gold/15 text-kv-gold' : 'text-white/50')}>{stream.isLive ? 'Live chat' : 'Stream activity'}</button>
-              <button type="button" aria-pressed={mobilePanel === 'about'} onClick={() => setMobilePanel('about')} className={'min-h-11 rounded-lg text-sm ' + (mobilePanel === 'about' ? 'bg-kv-gold/15 text-kv-gold' : 'text-white/50')}>About</button>
-            </div>
-
-            {/* About section */}
-            <div
-              className={`min-w-0 px-4 sm:px-5 py-5 flex-shrink-0 ${mobilePanel === 'about' ? 'block' : 'hidden lg:block'}`}
-              style={{
-                background: '#111118',
-                borderBottom: '1px solid rgba(255,255,255,0.07)',
-              }}
-            >
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <h3 className="text-sm font-semibold text-white">About {stream.streamer}</h3>
-                <CheckIcon />
-                <span className="text-xs text-white/35">· {stream.followers} followers</span>
-              </div>
-              <p className="text-sm text-white/60 leading-relaxed mb-4">{stream.bio}</p>
-
-              {/* Socials */}
-              <div className="flex items-center gap-2 mb-5 flex-wrap">
-                {stream.socials.map(social => (
-                  <a
-                    key={social.platform}
-                    href={social.url}
-                    className="flex items-center gap-1.5 text-xs text-white/50 hover:text-yellow-400 transition-colors rounded-md px-3 py-1.5"
-                    style={{ border: '1px solid rgba(255,255,255,0.09)' }}
-                  >
-                    <SocialIcon platform={social.platform} />
-                    {social.platform}
-                  </a>
-                ))}
-              </div>
-
-              {/* Goal progress */}
-              <div
-                className="rounded-xl p-4"
-                style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                  <span className="text-xs text-white/55">{stream.goal.label}</span>
-                  <span className="text-xs font-semibold text-white">
-                    {stream.goal.current.toLocaleString()} / {stream.goal.target.toLocaleString()}
-                  </span>
-                </div>
-                <div
-                  className="h-1.5 rounded-full overflow-hidden"
-                  style={{ background: 'rgba(255,255,255,0.08)' }}
-                >
-                  <div
-                    className="h-full rounded-full bg-[#F0B429] transition-all duration-700"
-                    style={{ width: `${goalPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Related streams */}
-            <div
-              className={`min-w-0 px-4 sm:px-5 py-5 ${mobilePanel === 'about' ? 'block' : 'hidden lg:block'}`}
-              style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
-            >
-              <h3 className="text-sm font-semibold text-white mb-3">More like this</h3>
-              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {related.map(s => (
-                  <StreamCard
-                    key={s.id}
-                    id={s.id}
-                    title={s.title}
-                    streamer={s.streamer}
-                    city={s.city}
-                    viewers={s.viewers}
-                    game={s.game}
-                    tags={s.tags}
-                    videoSrc={s.videoSrc}
-                    mobileSrc={s.mobileSrc}
-                    posterSrc={s.posterSrc}
-                    gradientFrom={s.gradientFrom}
-                    gradientTo={s.gradientTo}
-                  />
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* ---- Chat sidebar ---- */}
-      {(!theatreMode || !stream.isLive) && (
-        <aside
-          className={`h-[420px] w-full min-w-0 flex-shrink-0 flex-col overflow-hidden sm:h-[480px] lg:h-auto lg:w-[320px] ${mobilePanel === 'chat' ? 'flex' : 'hidden lg:flex'}`}
-          aria-label={stream.isLive ? 'Live chat' : 'Stream activity'}
-          style={{ borderLeft: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          {stream.isLive ? (
-            <LiveChat />
-          ) : (
-            <div className="flex flex-col h-full bg-[#111118]">
-              <div
-                className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-                style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-              >
-                <span className="font-medium text-white" style={{ fontSize: 13 }}>Stream Offline</span>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>Back soon</span>
-              </div>
-              <div className="p-4 flex-shrink-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                <button
-                  className="w-full text-sm font-medium py-2.5 rounded-lg mb-2 transition-colors"
-                  style={{ background: '#F0B429', color: '#08080D' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#D4A017')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#F0B429')}
-                >
-                  Subscribe
-                </button>
-                <button
-                  className="w-full text-sm py-2.5 rounded-lg transition-colors text-white/50 hover:text-white/80"
-                  style={{ border: '1px solid rgba(255,255,255,0.12)' }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)')}
-                >
-                  Follow
-                </button>
-              </div>
-              <div className="p-4 flex flex-col gap-3 flex-1">
-                <p className="text-xs text-white/35 uppercase tracking-wider">Recent activity</p>
-                {[
-                  { label: 'Last streamed', value: '2 days ago' },
-                  { label: 'Playing', value: stream.game },
-                  { label: 'Followers', value: stream.followers },
-                  { label: 'Win rate', value: '45%' },
-                ].map(item => (
-                  <div key={item.label} className="flex items-center justify-between">
-                    <span className="text-xs text-white/35">{item.label}</span>
-                    <span className="text-xs font-medium text-white">{item.value}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="p-4 flex-shrink-0" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                <button
-                  onClick={() => openModal('register')}
-                  className="w-full text-xs py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5"
-                  style={{ border: '1px solid rgba(240,180,41,0.30)', color: '#F0B429' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(240,180,41,0.10)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <HugeiconsIcon icon={Notification01Icon} size={13} color="currentColor" strokeWidth={1.5} />
-                  Notify when live
-                </button>
-              </div>
-            </div>
+          {more.length > 0 && (
+            <Gutter as="section" className="py-10 lg:px-0">
+              <h2 className="ink-display text-[28px]">More streams</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">{more.map((x, i) => <StreamTile key={x.id} s={x} index={i} size="sm" />)}</div>
+            </Gutter>
           )}
+        </div>
+
+        <aside aria-label="Gifts and chat" className="hidden flex-col gap-5 lg:flex">
+          <section aria-labelledby="gift-h" className="border border-line bg-graphite p-5">
+            <h2 id="gift-h" className="text-xs font-bold uppercase tracking-[0.14em]">Send a gift</h2>
+            <GiftPicker className="mt-4" />
+          </section>
+          <section aria-labelledby="chat-h" className="border border-line bg-graphite p-5">
+            <h2 id="chat-h" className="mb-4 text-xs font-bold uppercase tracking-[0.14em]">Stream chat</h2>
+            <Chat />
+          </section>
         </aside>
-      )}
-    </div>
+      </div>
+      <GiftSheet open={giftOpen} onClose={() => setGiftOpen(false)} />
+    </>
   )
 }
