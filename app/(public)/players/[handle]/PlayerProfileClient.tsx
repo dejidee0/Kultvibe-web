@@ -91,11 +91,11 @@ export default function PlayerProfileClient({ player: p }: { player: PlayerData 
       </section>
       <Gutter className="relative -mt-16 flex flex-col gap-5 lg:-mt-24">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex items-end gap-4">
+          <div className="flex min-w-0 items-end gap-4">
             <Image src={avatar(indexFor(p.handle))} alt="" width={128} height={128} className="h-24 w-24 rounded-full border-4 border-ink object-cover lg:h-32 lg:w-32" />
-            <div className="pb-1">
+            <div className="min-w-0 pb-1">
               <TileChip>Preview</TileChip>
-              <h1 className="ink-display mt-2 text-[44px] lg:text-[80px]">{name}</h1>
+              <h1 className="ink-display mt-2 break-words text-[32px] xs:text-[44px] lg:text-[80px]">{name}</h1>
               <p className="text-sm text-chalk-muted">{p.city} · Plays {p.primaryGame} · Joined {p.joinedDate ?? '2026'}</p>
             </div>
           </div>

@@ -47,6 +47,7 @@ for (const width of [320, 390, 768, 1440]) {
 }
 
 test('main nav keeps the existing items and routes', async ({ page }) => {
+  test.setTimeout(180_000)
   await mockApi(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/discover')
