@@ -1,7 +1,7 @@
 import PreviewNotice from '@/components/ui/PreviewNotice'
 import React from 'react';
 import DashboardShell from '@/components/layout/DashboardShell';
-import AuthModal from '@/components/ui/AuthModal';
+import { LazyAuthModal as AuthModal } from '@/components/ui/LazyOverlays'
 
 export default function DashboardLayout({
   children,

@@ -14,7 +14,7 @@ export default function BrandMark({ href = '/', size = 'md', wordmark = 'always'
   const h = size === 'sm' ? 24 : 30
   return (
     <Link href={href} aria-label={`${brand.name} home`} className={cn('ink-focus flex min-h-touch shrink-0 items-center gap-2.5', className)}>
-      <Image src="/brand/k-mark.png" alt="" width={Math.round((h * 336) / 264)} height={h} priority />
+      <Image src="/brand/k-mark.png" alt="" width={Math.round((h * 336) / 264)} height={h} loading="eager" />
       {wordmark !== 'never' && (
         <span className={cn('ink-display tracking-[0.06em] text-chalk', size === 'sm' ? 'text-[22px]' : 'text-[28px]', wordmark === 'xs-up' && 'hidden xs:inline')}>
           {brand.name}

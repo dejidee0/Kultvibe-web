@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import AuthModal from '@/components/ui/AuthModal'
-import { Toaster } from '@/components/ui/Toast'
+import { LazyAuthModal as AuthModal } from '@/components/ui/LazyOverlays'
+import { LazyToaster as Toaster } from '@/components/ui/LazyOverlays'
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

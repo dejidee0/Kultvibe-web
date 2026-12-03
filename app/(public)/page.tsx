@@ -24,7 +24,8 @@ export default async function Homepage() {
     <>
       {/* Hero */}
       <section aria-labelledby="hero-heading" className="relative overflow-hidden">
-        <Image src={heroImages.home} alt="" fill priority sizes="100vw" className="object-cover object-top lg:object-center" />
+        {/* LCP element: preloaded with high fetch priority, sized for the viewport, lighter quality for the full-bleed crop. */}
+        <Image src={heroImages.home} alt="" fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-cover object-top lg:object-center" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,12,13,.35),#0C0C0D_70%)] lg:bg-[linear-gradient(90deg,#0C0C0D_30%,rgba(12,12,13,.55)_70%,rgba(12,12,13,.85))]" />
         <Gutter className="relative grid gap-10 pb-12 pt-[200px] lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-14 lg:py-[88px]">
           <div>
