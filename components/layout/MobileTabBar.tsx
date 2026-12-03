@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { BellIcon, Home01Icon, Money01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { Award01Icon, BellIcon, GiftIcon, Home01Icon, Money01Icon, Shield01Icon, UserGroupIcon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { useMe } from '@/lib/auth/session';
 import { topNavItems, type NavItem } from './sidebarData';
 
 const publicExtras: NavItem[] = [...topNavItems.slice(4), { label: 'Leaderboards', href: '/leaderboards', icon: Money01Icon }];
@@ -26,7 +27,9 @@ export default function MobileTabBar({ dashboard = false }: { dashboard?: boolea
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const items = dashboard ? dashboardItems : topNavItems.slice(0, 4);
-  const extras = dashboard ? dashboardExtras : publicExtras;
+  const { data: me } = useMe();
+  const isAdmin = dashboard && !!me?.roles?.includes('Admin');
+  const extras = dashboard ? (isAdmin ? [...dashboardExtras, { label: 'Admin', href: '/dashboard/admin', icon: Shield01Icon }] : dashboardExtras) : publicExtras;
   const isActive = (href: string) => pathname === href || (href !== '/' && href !== '/dashboard' && pathname.startsWith(href));
   const moreActive = extras.some(item => isActive(item.href));
   const close = () => { setOpen(false); trigger.current?.focus(); };
