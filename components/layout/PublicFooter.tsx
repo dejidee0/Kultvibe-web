@@ -22,7 +22,12 @@ export default function PublicFooter() {
             </Link>
           ))}
         </nav>
-        <div>{brand.location}</div>
+        <address className="flex flex-col gap-1 not-italic md:items-end">
+          <a href={`mailto:${brand.contactEmail}`} className="ink-focus flex min-h-touch items-center hover:text-chalk">{brand.contactEmail}</a>
+          <span>{brand.location}</span>
+          {/* Registered business address: filled in brand.businessAddress when the owner supplies it. */}
+          {brand.businessAddress && <span>{brand.businessAddress}</span>}
+        </address>
       </div>
     </footer>
   )

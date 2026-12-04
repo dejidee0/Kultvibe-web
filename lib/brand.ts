@@ -24,7 +24,7 @@ export const brand = {
   location: 'Lagos, Nigeria',
   contactEmail: 'hello@kultvibe.com',
   /** Registered business address. Left empty until the owner supplies it; the footer hides the line while empty. */
-  businessAddress: '',
+  businessAddress: '' as string,
   /** Game names as tournaments and ratings store them (admin picks from this list). */
   games: ['CS2', 'FC 26', 'PUBG Mobile', 'CODM', 'Free Fire', 'Tekken 8'],
   cities: ['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Other'],

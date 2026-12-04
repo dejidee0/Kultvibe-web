@@ -16,6 +16,10 @@ const dashboardItems: NavItem[] = [
   { label: 'Wallet', href: '/dashboard/wallet', icon: Wallet01Icon },
 ];
 const dashboardExtras: NavItem[] = [
+  { label: 'Rank', href: '/dashboard/rank', icon: Award01Icon },
+  { label: 'Teams', href: '/dashboard/teams', icon: UserGroupIcon },
+  { label: 'Referrals', href: '/dashboard/referrals', icon: GiftIcon },
+  { label: 'Leaderboards', href: '/leaderboards', icon: Money01Icon },
   { label: 'Settings', href: '/dashboard/settings', icon: Home01Icon },
   { label: 'Notifications', href: '/dashboard/notifications', icon: BellIcon },
 ];

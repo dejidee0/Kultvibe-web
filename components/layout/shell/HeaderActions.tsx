@@ -43,6 +43,8 @@ export function SearchField({ id, className, autoFocus }: { id: string; classNam
         onChange={e => { setText(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}
         onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}
+        role="combobox"
+        aria-autocomplete="list"
         aria-controls={listId}
         aria-expanded={show}
         autoComplete="off"
