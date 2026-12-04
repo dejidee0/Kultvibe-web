@@ -75,7 +75,7 @@ export default function Tabs({ tabs, value, onChange, label, className }: Props)
           )
         })}
       </div>
-      <div ref={trackRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+      <div ref={trackRef} onScroll={onScroll} className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto">
         {tabs.map((tab, i) => (
           <div
             key={tab.value}
