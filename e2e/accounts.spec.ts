@@ -31,7 +31,7 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByLabel('Handle').fill(`flow${width}`)
     await page.getByRole('button', { name: 'CS2' }).click()
-    await page.getByLabel('City').fill('Lagos')
+    await page.getByLabel('City').selectOption('Lagos')
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page.getByRole('heading', { name: `You're in, flow${width}` })).toBeVisible()
     await page.getByRole('button', { name: 'Go to dashboard' }).click()

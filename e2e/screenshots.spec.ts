@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { test, type Page } from '@playwright/test'
-import { mockApi, setSessionMarker } from './helpers'
+import { E2E_TOURNAMENT_ID, mockApi, setSessionMarker } from './helpers'
 
 // Run with E2E_SCREENSHOTS=.artifacts/prompt2 to capture every route at 390 and 1440,
 // plus side-by-side comparisons with the approved boards.
@@ -11,13 +11,13 @@ const out = process.env.E2E_SCREENSHOTS
 // The comparison test reads the app screenshots taken first.
 test.describe.configure({ mode: 'serial' })
 const routes: [string, string][] = [
-  ['home', '/'], ['discover', '/discover'], ['compete', '/compete'], ['tourney', '/compete/cs2-africa'],
-  ['streams', '/streams'], ['watch', '/streams/ghostalpha'], ['leaderboards', '/leaderboards'], ['profile', '/players/Shadow_NG'],
+  ['home', '/'], ['discover', '/discover'], ['compete', '/compete'], ['tourney', `/compete/${E2E_TOURNAMENT_ID}`],
+  ['streams', '/streams'], ['watch', '/streams/ghostalpha'], ['leaderboards', '/leaderboards'], ['profile', '/players/e2e_player'],
   ['creators', '/creators'], ['community', '/community'], ['login', '/login'], ['register', '/register'],
   ['verify', '/verify?email=you%40email.com'], ['forgot-password', '/forgot-password'], ['reset-password', '/reset-password?email=you%40email.com'],
   ['onboarding', '/onboarding'], ['dashboard', '/dashboard'], ['tournaments', '/dashboard/tournaments'], ['match-room', '/dashboard/matches/cs2-r16'],
   ['rank', '/dashboard/rank'], ['wallet', '/dashboard/wallet'], ['notifications', '/dashboard/notifications'], ['settings', '/dashboard/settings'],
-  ['go-live', '/dashboard/stream'], ['creator-hub', '/dashboard/creator'], ['404', '/not-a-page'],
+  ['go-live', '/dashboard/stream'], ['creator-hub', '/dashboard/creator'], ['teams', '/dashboard/teams'], ['referrals', '/dashboard/referrals'], ['admin', '/dashboard/admin'], ['404', '/not-a-page'],
 ]
 const boards: Record<string, [string, string]> = {
   home: ['HomeMobile', 'HomeDesktop'], compete: ['CompeteMobile', 'CompeteDesktop'], streams: ['StreamsMobile', 'StreamsDesktop'],
