@@ -11,33 +11,35 @@ export type UserDto = Schemas['UserDto']
 export type AuthResponse = Schemas['AuthResponse']
 export type RegisterRequest = Schemas['RegisterRequest']
 export type UpdateProfileRequest = Schemas['UpdateProfileRequest']
-export type PlayerRef = Schemas['PlayerRefDto']
-export type LeaderboardRow = Schemas['LeaderboardRowDto']
-export type CityRivalry = Schemas['CityRivalryDto']
-export type Recruiter = Schemas['RecruiterDto']
-export type RankTier = Schemas['RankTierDto']
-export type RankSummary = Schemas['RankSummaryDto']
-export type GameRating = Schemas['GameRatingDto']
-export type MyRanks = Schemas['MyRanksDto']
-export type Streak = Schemas['StreakDto']
-export type MatchSummary = Schemas['MatchSummaryDto']
-export type TournamentItem = Schemas['TournamentListItemDto']
-export type TournamentDetail = Schemas['TournamentDetailDto']
-export type MyTournament = Schemas['MyTournamentDto']
-export type Achievement = Schemas['AchievementDto']
-export type ReferralSummary = Schemas['ReferralSummaryDto']
-export type TeamSummary = Schemas['TeamSummaryDto']
-export type Team = Schemas['TeamDto']
-export type TeamInvite = Schemas['TeamInviteDto']
-export type NotificationItem = Schemas['NotificationDto']
-export type PublicProfile = Schemas['PublicProfileDto']
-export type SearchResult = Schemas['SearchResultDto']
-export type AvatarSignature = Schemas['AvatarUploadSignatureDto']
+/** The API always sends every property (nulls included); the generator marks them optional. */
+type Strict<T> = [T] extends [(infer U)[] | null | undefined] ? Strict<U>[] : T extends object ? { [K in keyof T]-?: Strict<T[K]> } : T
+export type PlayerRef = Strict<Schemas['PlayerRefDto']>
+export type LeaderboardRow = Strict<Schemas['LeaderboardRowDto']>
+export type CityRivalry = Strict<Schemas['CityRivalryDto']>
+export type Recruiter = Strict<Schemas['RecruiterDto']>
+export type RankTier = Strict<Schemas['RankTierDto']>
+export type RankSummary = Strict<Schemas['RankSummaryDto']>
+export type GameRating = Strict<Schemas['GameRatingDto']>
+export type MyRanks = Strict<Schemas['MyRanksDto']>
+export type Streak = Strict<Schemas['StreakDto']>
+export type MatchSummary = Strict<Schemas['MatchSummaryDto']>
+export type TournamentItem = Strict<Schemas['TournamentListItemDto']>
+export type TournamentDetail = Strict<Schemas['TournamentDetailDto']>
+export type MyTournament = Strict<Schemas['MyTournamentDto']>
+export type Achievement = Strict<Schemas['AchievementDto']>
+export type ReferralSummary = Strict<Schemas['ReferralSummaryDto']>
+export type TeamSummary = Strict<Schemas['TeamSummaryDto']>
+export type Team = Strict<Schemas['TeamDto']>
+export type TeamInvite = Strict<Schemas['TeamInviteDto']>
+export type NotificationItem = Strict<Schemas['NotificationDto']>
+export type PublicProfile = Strict<Schemas['PublicProfileDto']>
+export type SearchResult = Strict<Schemas['SearchResultDto']>
+export type AvatarSignature = Strict<Schemas['AvatarUploadSignatureDto']>
 export type SaveTournamentRequest = Schemas['SaveTournamentRequest']
 export type RecordMatchRequest = Schemas['RecordMatchRequest']
-export type AdminUser = Schemas['AdminUserDto']
-export type SourceRow = Schemas['SourceBreakdownRowDto']
-export type FoundingSettings = Schemas['FoundingSettingsDto']
+export type AdminUser = Strict<Schemas['AdminUserDto']>
+export type SourceRow = Strict<Schemas['SourceBreakdownRowDto']>
+export type FoundingSettings = Strict<Schemas['FoundingSettingsDto']>
 export type Paged<T> = { items: T[]; total: number; page: number; pageSize: number; totalPages: number }
 
 export class ApiError extends Error {
@@ -151,7 +153,7 @@ function maybeAuthed<T>(path: string): Promise<T> {
 /** Builds a query string, skipping empty values. */
 export function qs(params: Record<string, string | number | boolean | null | undefined>): string {
   const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null && value !== '' && value !== 'all') search.set(key, String(value))
+  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null && value !== '') search.set(key, String(value))
   const text = search.toString()
   return text ? `?${text}` : ''
 }

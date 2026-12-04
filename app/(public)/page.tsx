@@ -2,12 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { brand } from '@/lib/brand'
-import { heroImages, scene, tierLabel } from '@/lib/media'
+import { heroImages, scene } from '@/lib/media'
 import { getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
-import { getTournamentById, tournamentsData } from '@/lib/tournamentsData'
 import { streamsData } from '@/lib/streamsData'
-import { leaderboardData } from '@/lib/leaderboardData'
-import { Eyebrow, GiftGrid, Gutter, Meter, SceneTile, SectionHead, TileChip } from '@/components/site/Kit'
+import { Eyebrow, GiftGrid, Gutter, SceneTile, SectionHead, TileChip } from '@/components/site/Kit'
+import { FeaturedTournament, TopPlayers } from '@/components/site/HomeLive'
 import GetInEarly, { WaitlistButton } from '@/components/site/GetInEarly'
 
 // Reference: HomeMobile (390, primary) and HomeDesktop (1440).
@@ -15,10 +14,7 @@ export const metadata: Metadata = { title: brand.siteTitle, description: brand.s
 
 export default async function Homepage() {
   const count = await getWaitlistCount()
-  const featured = getTournamentById('cs2-africa') ?? tournamentsData[0]
-  const taken = featured.totalSpots - featured.spotsLeft
   const live = streamsData.filter(s => s.isLive).slice(0, 3)
-  const top = leaderboardData.slice(0, 4)
 
   return (
     <>
@@ -40,18 +36,8 @@ export default async function Homepage() {
             </div>
           </div>
 
-          {/* Featured tournament (chalk card) */}
-          <Link href={`/compete/${featured.id}`} className="ink-focus ink-cut-md group flex flex-col gap-2.5 bg-chalk p-3.5 pb-5 text-ink lg:ink-cut-lg lg:gap-3.5 lg:p-5">
-            <SceneTile src={scene(0)} cut="none" className="h-[170px] lg:h-[300px]" sizes="(min-width: 1024px) 40vw, 100vw">
-              <TileChip tone="brand" className="absolute left-2.5 top-2.5 lg:left-3.5 lg:top-3.5">{brand.home.featuredLabel}</TileChip>
-            </SceneTile>
-            <div className="ink-display text-[30px] lg:text-[40px]">{featured.name}</div>
-            <div className="tabular flex justify-between gap-3 text-sm font-semibold lg:text-[15px]">
-              <span>Prize pool {featured.prize}</span><span>Starts {featured.startDate}</span>
-            </div>
-            <Meter value={(taken / featured.totalSpots) * 100} label={`${taken} of ${featured.totalSpots} slots taken`} />
-            <div className="tabular text-xs text-faint lg:text-[13px]">{taken} of {featured.totalSpots} slots taken · {brand.sampleNote}</div>
-          </Link>
+          {/* Featured tournament (chalk card): the next real tournament, or a coming-soon card */}
+          <FeaturedTournament />
         </Gutter>
       </section>
 
@@ -107,17 +93,7 @@ export default async function Homepage() {
       <Gutter className="grid gap-14 pt-14 lg:grid-cols-2 lg:gap-14 lg:py-[88px]">
         <section aria-labelledby="top-heading" className="flex flex-col gap-2.5 lg:gap-5">
           <SectionHead title={<span id="top-heading">{brand.home.topPlayers}</span>} href="/leaderboards" linkLabel={brand.home.fullLeaderboard} />
-          <ol className="flex flex-col gap-2.5">
-            {top.map(p => (
-              <li key={p.rank} className="flex min-h-12 items-center gap-3 bg-graphite px-3.5 py-3 lg:gap-4 lg:px-4 lg:py-3.5">
-                <span className="ink-display tabular w-6 text-2xl text-yellow lg:w-9 lg:text-[28px]">{p.rank}</span>
-                <span className="min-w-0 flex-1 truncate text-[15px] font-bold lg:text-base">{p.name.replace(/^@/, '')}</span>
-                <span className="hidden text-xs font-bold uppercase tracking-[0.06em] text-muted lg:inline">{tierLabel(p.tier)}</span>
-                <span className="tabular text-[15px] font-bold lg:w-24 lg:text-right">₦{p.earnings.allTime.toLocaleString('en-NG')}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-xs text-faint">{brand.sampleNote}</p>
+          <TopPlayers />
         </section>
 
         <section aria-labelledby="brands-heading" className="ink-cut-md flex flex-col gap-3.5 border border-line bg-graphite px-6 py-7 lg:ink-cut-lg lg:gap-[18px] lg:p-10">
