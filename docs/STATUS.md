@@ -1,12 +1,14 @@
 # KultVibe frontend status
 
-Updated: 2026-12-02
+Updated: 2026-12-04
 
 Current phase: Phase 1, waitlist (live). Phase 0 design is approved; specs are in `docs/specs/` (SRS and TDD v3.0) and the approved boards in `docs/design/`.
 
 Backend is live at https://api.kultvibe.com; see the live deployment details below.
 
 ## Done
+
+- Prompt 3 (Phase 2 modules): leaderboards (global/region/city × weekly/monthly/all × game, city rivalry, recruiters), public profiles, tournaments with free registration, dashboard home/rank/tournaments/notifications/settings, new Teams, Referrals and Admin pages, header search, SignalR notifications, Founding badges and welcome step, referral links with WhatsApp sharing and `?ref=`/source tracking. Sample modules for tournaments, players and leaderboards are deleted; wallet, credits, streams, creators and community stay labelled Preview. `NEXT_PUBLIC_PHONE_VERIFICATION` (off) shows the phone step in Settings.
 
 - Every route is rebuilt to its approved board (docs/design/screens) with the Ink design system site-wide (Inter + Barlow Condensed, Ink colours; the legacy `kv-*` palette is removed). Sample content stays labelled Preview, with no simulated viewer counts or countdowns.
 - Phase 2 accounts are built (register, OTP, onboarding, login, reset, Google/Discord behind flags) and switched off: with `NEXT_PUBLIC_ACCOUNTS_OPEN` unset, /login and /register show "Accounts open soon" with the waitlist, and the dashboard stays a public preview.
