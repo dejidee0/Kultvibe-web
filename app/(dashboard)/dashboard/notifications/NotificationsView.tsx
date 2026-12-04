@@ -1,49 +1,62 @@
 'use client'
 
-import { useState } from 'react'
-import { FilterChips } from '@/components/ui/Chip'
-import { EmptyState } from '@/components/ui/States'
+import Link from 'next/link'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import SwipeRow from '@/components/ui/SwipeRow'
-import { DashTitle, PreviewLine } from '@/components/dashboard/DashKit'
-import { sampleNotifications } from '@/lib/dashboardSample'
+import { toast } from '@/components/ui/Toast'
+import { AccountGate, DashTitle } from '@/components/dashboard/DashKit'
+import { timeAgo } from '@/components/site/Player'
+import { useClearNotification, useMarkAllRead, useMarkRead, useNotifications } from '@/lib/api/queries'
 import { cn } from '@/lib/cn'
 
 // Reference: C6Notifs and L4NotifSwipe (swipe left for Read / Clear; the ••• button does the same).
+// Real notifications from /api/notifications; new ones arrive over SignalR.
 
-const filters = [{ value: 'all', label: 'All' }, { value: 'matches', label: 'Matches' }, { value: 'money', label: 'Money' }, { value: 'social', label: 'Social' }]
-
-export default function NotificationsView() {
-  const [filter, setFilter] = useState('all')
-  const [items, setItems] = useState(sampleNotifications.map((n, i) => ({ ...n, read: i < 2 })))
-  const visible = items.filter(n => filter === 'all' || n.kind === filter)
+function List() {
+  const { data, isLoading, isError, refetch } = useNotifications()
+  const markRead = useMarkRead()
+  const markAll = useMarkAllRead()
+  const clear = useClearNotification()
+  const items = data?.items ?? []
+  const fail = () => toast({ title: 'That did not save. Try again.', variant: 'error' })
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <DashTitle back="/dashboard" aside={
-        <button type="button" onClick={() => setItems(v => v.map(n => ({ ...n, read: true })))} className="ink-focus min-h-touch text-sm font-bold text-yellow">Mark all read</button>
+      <DashTitle back="/dashboard" aside={items.some(n => !n.read) &&
+        <button type="button" onClick={() => markAll.mutate(undefined, { onError: fail })} className="ink-focus min-h-touch flex-none text-sm font-bold text-yellow">Mark all read</button>
       }>Notifications</DashTitle>
-      <FilterChips label="Filter notifications" options={filters} value={filter} onChange={setFilter} />
-      <p className="mb-2 mt-4 text-xs text-muted lg:hidden">Swipe a notification left for actions.</p>
-      {visible.length === 0 ? <div className="mt-4"><EmptyState title="All clear" body="Nothing new here." /></div> : (
-        <div className="mt-2 border-t border-line">
-          {visible.map(n => (
-            <SwipeRow key={n.id} actions={[
-              { label: n.read ? 'Unread' : 'Read', onAction: () => setItems(v => v.map(x => x.id === n.id ? { ...x, read: !x.read } : x)) },
-              { label: 'Clear', tone: 'danger', onAction: () => setItems(v => v.filter(x => x.id !== n.id)) },
-            ]}>
-              <div className="flex items-start gap-3">
-                <span aria-hidden className={cn('mt-1.5 h-2 w-2 flex-none rounded-full', n.read ? 'bg-transparent' : 'bg-yellow')} />
-                <div className="min-w-0 flex-1">
-                  <div className={cn('text-sm', n.read ? 'font-semibold text-chalk-muted' : 'font-bold')}>{n.title}{!n.read && <span className="sr-only"> (unread)</span>}</div>
-                  <div className="truncate text-xs text-muted">{n.body}</div>
-                </div>
-                <span className="tabular flex-none text-xs text-faint">{n.when}</span>
-              </div>
-            </SwipeRow>
-          ))}
-        </div>
-      )}
-      <PreviewLine>Preview: sample notifications. Real alerts arrive once accounts open.</PreviewLine>
+      {isLoading ? <div className="flex flex-col gap-2">{[0, 1, 2].map(i => <Skeleton key={i} className="h-16" label="Loading notifications" />)}</div>
+        : isError ? <ErrorState body="We could not load your notifications." action={{ label: 'Try again', onClick: () => void refetch() }} />
+        : items.length === 0 ? <EmptyState title="All clear" body="Match results, tournament reminders and team invites show up here." />
+        : (
+          <>
+            <p className="mb-2 text-xs text-muted lg:hidden">Swipe a notification left for actions.</p>
+            <div className="border-t border-line">
+              {items.map(n => (
+                <SwipeRow key={n.id} actions={[
+                  ...(n.read ? [] : [{ label: 'Read', onAction: () => markRead.mutate(n.id, { onError: fail }) }]),
+                  { label: 'Clear', tone: 'danger' as const, onAction: () => clear.mutate(n.id, { onError: fail }) },
+                ]}>
+                  <div className="flex items-start gap-3">
+                    <span aria-hidden className={cn('mt-1.5 h-2 w-2 flex-none rounded-full', n.read ? 'bg-transparent' : 'bg-yellow')} />
+                    <div className="min-w-0 flex-1">
+                      {n.link
+                        ? <Link href={n.link} onClick={() => { if (!n.read) markRead.mutate(n.id) }} className={cn('ink-focus text-sm hover:text-yellow', n.read ? 'font-semibold text-chalk-muted' : 'font-bold')}>{n.title}</Link>
+                        : <div className={cn('text-sm', n.read ? 'font-semibold text-chalk-muted' : 'font-bold')}>{n.title}</div>}
+                      {!n.read && <span className="sr-only"> (unread)</span>}
+                      {n.body && <div className="text-xs text-muted">{n.body}</div>}
+                    </div>
+                    <span className="tabular flex-none text-xs text-faint">{timeAgo(n.createdAt)}</span>
+                  </div>
+                </SwipeRow>
+              ))}
+            </div>
+          </>
+        )}
     </div>
   )
+}
+
+export default function NotificationsView() {
+  return <AccountGate title="Notifications"><List /></AccountGate>
 }

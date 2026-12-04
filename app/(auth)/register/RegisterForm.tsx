@@ -8,6 +8,7 @@ import OAuthButtons from '@/components/auth/OAuthButtons'
 import Input from '@/components/ui/Input'
 import { ApiError, authApi } from '@/lib/api/client'
 import { safeReturnTo } from '@/lib/auth/flags'
+import { attribution } from '@/lib/referral'
 
 // Reference: AuthRegister / AuthDesktop. Email + password only; handle and account type
 // are set during onboarding. Minimum length 8, no other rules (TDD section 9).
@@ -31,7 +32,7 @@ export default function RegisterForm() {
     setBusy(true)
     setError(null)
     try {
-      await authApi.register({ email: email.trim(), password })
+      await authApi.register({ email: email.trim(), password, ...attribution() })
       router.push(`/verify?email=${encodeURIComponent(email.trim())}&returnTo=${encodeURIComponent(returnTo)}`)
     } catch (e) {
       if (e instanceof ApiError && e.errors.length) {

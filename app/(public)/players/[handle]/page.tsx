@@ -1,22 +1,12 @@
-import { brand } from '@/lib/brand'
-import { getPlayerByHandle } from '@/lib/playersData'
-import { notFound } from 'next/navigation'
-import PlayerProfileClient from './PlayerProfileClient'
 import type { Metadata } from 'next'
-import type { PlayerData } from '@/lib/playersData'
+import { brand } from '@/lib/brand'
+import PlayerProfileClient from './PlayerProfileClient'
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
-  const player = getPlayerByHandle((await params).handle)
-  if (!player) return { title: `Player not found | ${brand.name}` }
-  return {
-    title: `Preview: ${player.handle} | ${brand.name}`,
-    description: brand.siteDescription,
-  }
+  const handle = decodeURIComponent((await params).handle)
+  return { title: `${handle} | ${brand.name}`, description: `${handle}'s ranks, matches and achievements on ${brand.name}.` }
 }
 
-
 export default async function PlayerProfilePage({ params }: { params: Promise<{ handle: string }> }) {
-  const player = getPlayerByHandle((await params).handle)
-  if (!player) notFound()
-  return <PlayerProfileClient player={player as PlayerData} />
+  return <PlayerProfileClient handle={decodeURIComponent((await params).handle)} />
 }

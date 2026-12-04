@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { AuthFrame, FormError, SubmitButton } from '@/components/auth/AuthFrame'
 import Input from '@/components/ui/Input'
+import Select from '@/components/ui/Select'
+import { FoundingBadge } from '@/components/site/Player'
 import { safeReturnTo } from '@/lib/auth/flags'
 import { useMe, useSession, useUpdateProfile } from '@/lib/auth/session'
 import { brand, type UserType } from '@/lib/brand'
@@ -17,7 +19,7 @@ const types: { value: UserType; title: string; body: string }[] = [
   { value: 'Creator', title: 'Creator', body: 'Stream, get gifted and take brand deals.' },
   { value: 'Brand', title: 'Brand', body: 'Sponsor tournaments and book creators. Needs verification.' },
 ]
-const gameOptions = ['CS2', 'FC 26', 'PUBG Mobile', 'CODM', 'Free Fire', 'Tekken 8']
+const gameOptions = brand.games
 
 export default function OnboardingForm() {
   const router = useRouter()
@@ -25,13 +27,14 @@ export default function OnboardingForm() {
   const { status } = useSession()
   const { data: me } = useMe()
   const update = useUpdateProfile()
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState<number | 'founding'>(1)
   const [userType, setUserType] = useState<UserType>('Gamer')
   const [handle, setHandle] = useState('')
   const [company, setCompany] = useState('')
   const [games, setGames] = useState<string[]>([])
   const [city, setCity] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const founding = !!me?.isFoundingMember
 
   useEffect(() => {
     if (status === 'signed-out') router.replace(`/login?returnTo=${encodeURIComponent('/onboarding')}`)
@@ -51,15 +54,31 @@ export default function OnboardingForm() {
     try {
       await update.mutateAsync(step === 1
         ? { userType }
-        : { handle: handle.trim(), games, city: city.trim(), companyName: userType === 'Brand' ? company.trim() : undefined, completeOnboarding: complete })
+        : { handle: handle.trim(), games, city: city || undefined, mainGame: games[0], companyName: userType === 'Brand' ? company.trim() : undefined, completeOnboarding: complete })
       if (complete) router.replace(returnTo)
-      else setStep(next)
+      else setStep(next === 3 && founding ? 'founding' : next)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'We could not save that. Try again.')
     }
   }
 
-  const stepLabel = <div className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Step {step} of 3</div>
+  const total = founding ? 4 : 3
+  const stepNumber = step === 'founding' ? 3 : step === 3 && founding ? 4 : step
+  const stepLabel = <div className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Step {stepNumber} of {total}</div>
+
+  if (step === 'founding') {
+    return (
+      <AuthFrame title={brand.founding.welcomeTitle(me?.foundingNumber)} subtitle={brand.founding.welcomeBody}>
+        {stepLabel}
+        <div className="flex flex-col items-center gap-4 border border-yellow bg-yellow-tint px-5 py-8 text-center">
+          <svg aria-hidden width="56" height="56" viewBox="0 0 24 24" fill="#FFD800"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z" /></svg>
+          <div className="ink-display text-[40px] leading-none">{handle || 'Player'}</div>
+          <FoundingBadge number={me?.foundingNumber} />
+        </div>
+        <button type="button" onClick={() => setStep(3)} className="ink-focus min-h-14 w-full rounded-ink bg-yellow text-base font-extrabold uppercase tracking-[0.04em] text-ink">Continue</button>
+      </AuthFrame>
+    )
+  }
 
   if (step === 1) {
     return (
@@ -103,7 +122,7 @@ export default function OnboardingForm() {
               </div>
             </fieldset>
           )}
-          <Input label="City" value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Lagos" autoComplete="address-level2" />
+          <Select label="City" value={city} onChange={e => setCity(e.target.value)} placeholder="Choose your city" options={brand.cities.map(c => ({ value: c, label: c }))} hint="Your wins count for your city on the rivalry board." />
           <FormError message={error} />
           <SubmitButton busy={update.isPending}>Continue</SubmitButton>
           <button type="button" onClick={() => setStep(1)} className="ink-focus min-h-touch text-sm font-semibold text-muted">Back</button>

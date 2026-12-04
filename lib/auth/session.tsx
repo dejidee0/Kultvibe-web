@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi, onSessionChange, refreshSession, setSession, type AuthResponse, type UserDto } from '@/lib/api/client'
 import { accountsOpen } from './flags'
+import { captureAttribution } from '@/lib/referral'
 
 // Session state for the whole app. The API is the authority: this only mirrors who the
 // API says is signed in. A non-secret marker cookie (kv_session=1) on this site lets the
@@ -64,6 +65,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  useEffect(() => { captureAttribution(window.location.search) }, [])
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } } }))
   return (
     <QueryClientProvider client={client}>

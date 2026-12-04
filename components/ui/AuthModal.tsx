@@ -8,6 +8,9 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { brand, type Interest, type UserType } from '@/lib/brand'
 import { cn } from '@/lib/cn'
 import { joinWaitlist, WaitlistApiError, type WaitlistSignup } from '@/lib/waitlist'
+import { attribution } from '@/lib/referral'
+import { FoundingBadge } from '@/components/site/Player'
+import ShareLink from '@/components/site/ShareLink'
 
 // Reference: Waitlist board (form, success, error). Restyle only: the fields, validation
 // and the POST to the waitlist API behave exactly as before.
@@ -49,6 +52,7 @@ export default function AuthModal() {
   const [interests, setInterests] = useState<Interest[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [ownCode, setOwnCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
 
@@ -108,7 +112,9 @@ export default function AuthModal() {
         fullName: fullName.trim(), email: email.trim(), gamerTag: gamerTag.trim() || undefined,
         userType, primaryGame: userType === 'Gamer' ? primaryGame.trim() || undefined : undefined,
         companyName: userType === 'Brand' ? companyName.trim() : undefined, interests,
+        ...attribution(),
       })
+      setOwnCode(result.referralCode ?? null)
       setSuccessMessage(result.message || '')
     } catch (failure) {
       if (failure instanceof WaitlistApiError) {
@@ -140,6 +146,14 @@ export default function AuthModal() {
                 </div>
                 <h2 id="auth-heading" className="ink-display text-[44px]">{brand.waitlist.successTitle}</h2>
                 <div role="status" id="auth-description" className="text-[15px] leading-relaxed text-chalk-muted">{successMessage}</div>
+                <p className="flex flex-col items-start gap-2 border border-yellow/60 bg-yellow-tint px-3.5 py-3 text-sm leading-normal text-chalk"><FoundingBadge />{brand.founding.waitlistNote}</p>
+                {ownCode && (
+                  <div className="mt-1 flex flex-col gap-2">
+                    <h3 className="ink-display text-[26px]">{brand.referral.title}</h3>
+                    <p className="text-sm text-chalk-muted">{brand.referral.body}</p>
+                    <ShareLink code={ownCode} />
+                  </div>
+                )}
                 <button type="button" onClick={closeModal} className="ink-focus mt-2 min-h-12 rounded-ink border-2 border-chalk text-sm font-bold uppercase tracking-[0.04em] hover:bg-chalk/10">Done</button>
               </div>
             ) : (

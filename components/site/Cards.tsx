@@ -1,10 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { TournamentData } from '@/lib/tournamentsData'
+import type { TournamentItem } from '@/lib/api/client'
 import type { StreamData } from '@/lib/streamsData'
 import { avatar, indexFor, scene } from '@/lib/media'
 import { cn } from '@/lib/cn'
 import { SceneTile, TileChip } from './Kit'
+import { formatDate } from './Player'
 
 // Tiles shared by Discover, Compete, Streams and the dashboard (board card patterns).
 
@@ -12,21 +13,33 @@ export function handleOf(name: string) {
   return name.replace(/^@/, '')
 }
 
-/** Dark tournament card (DiscoverDesktop / CompeteDesktop). */
-export function TournamentCard({ t, index, className, status = 'Open' }: { t: TournamentData; index: number; className?: string; status?: string }) {
-  const taken = t.totalSpots - t.spotsLeft
+/** Human status for a tournament: what a player can do right now. */
+export function tournamentState(t: Pick<TournamentItem, 'status' | 'registrationOpen' | 'registeredCount' | 'capacity' | 'registrationDeadline'>) {
+  if (t.status === 'Cancelled') return { label: 'Cancelled', tone: 'dark' as const }
+  if (t.status === 'Completed') return { label: 'Finished', tone: 'dark' as const }
+  if (t.status === 'InProgress') return { label: 'In progress', tone: 'brand' as const }
+  if (t.registrationOpen) return { label: 'Registration open', tone: 'brand' as const }
+  if (t.registeredCount >= t.capacity) return { label: 'Full', tone: 'dark' as const }
+  return { label: 'Registration closed', tone: 'dark' as const }
+}
+
+export const formatLabel = (format: string | null | undefined) => (format ?? '').replace(/([a-z])([A-Z])/g, '$1 $2')
+
+/** Dark tournament card (DiscoverDesktop / CompeteDesktop) for a real tournament. */
+export function TournamentCard({ t, index, className }: { t: TournamentItem; index: number; className?: string }) {
+  const state = tournamentState(t)
   return (
     <Link href={`/compete/${t.id}`} className={cn('ink-focus group flex flex-col border border-line bg-graphite', className)}>
       <SceneTile src={scene(index)} cut="none" className="h-[150px] lg:h-[180px]" sizes="(min-width: 1024px) 30vw, 85vw">
-        <TileChip tone="money" className="absolute left-3 top-3">{status}</TileChip>
-        <TileChip tone="dark" className="absolute right-3 top-3">Preview</TileChip>
+        <TileChip tone={state.tone} className="absolute left-3 top-3">{state.label}</TileChip>
+        <TileChip tone="dark" className="absolute right-3 top-3">Free entry</TileChip>
       </SceneTile>
       <div className="flex flex-1 flex-col gap-1.5 px-4 py-3.5">
-        <div className="ink-display text-2xl">{t.name}</div>
-        <div className="tabular text-[13px] text-muted">{t.game} · Prize <b className="text-chalk">{t.prize}</b></div>
-        <div className="tabular mt-auto flex justify-between pt-2 text-xs text-muted">
-          <span>{t.entryFee === 'Free' ? 'Free entry' : `Entry ${t.entryFee}`}</span>
-          <span>{taken} / {t.totalSpots} slots</span>
+        <div className="ink-display text-2xl">{t.title}</div>
+        <div className="tabular text-[13px] text-muted">{t.game} · {formatLabel(t.format)}{t.prizeDescription ? <> · <b className="text-chalk">{t.prizeDescription}</b></> : null}</div>
+        <div className="tabular mt-auto flex justify-between gap-2 pt-2 text-xs text-muted">
+          <span>Starts {formatDate(t.startsAt, true)}</span>
+          <span>{t.registeredCount} / {t.capacity} players</span>
         </div>
       </div>
     </Link>

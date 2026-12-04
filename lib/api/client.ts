@@ -11,6 +11,36 @@ export type UserDto = Schemas['UserDto']
 export type AuthResponse = Schemas['AuthResponse']
 export type RegisterRequest = Schemas['RegisterRequest']
 export type UpdateProfileRequest = Schemas['UpdateProfileRequest']
+/** The API always sends every property (nulls included); the generator marks them optional. */
+type Strict<T> = [T] extends [(infer U)[] | null | undefined] ? Strict<U>[] : T extends object ? { [K in keyof T]-?: Strict<T[K]> } : T
+export type PlayerRef = Strict<Schemas['PlayerRefDto']>
+export type LeaderboardRow = Strict<Schemas['LeaderboardRowDto']>
+export type CityRivalry = Strict<Schemas['CityRivalryDto']>
+export type Recruiter = Strict<Schemas['RecruiterDto']>
+export type RankTier = Strict<Schemas['RankTierDto']>
+export type RankSummary = Strict<Schemas['RankSummaryDto']>
+export type GameRating = Strict<Schemas['GameRatingDto']>
+export type MyRanks = Strict<Schemas['MyRanksDto']>
+export type Streak = Strict<Schemas['StreakDto']>
+export type MatchSummary = Strict<Schemas['MatchSummaryDto']>
+export type TournamentItem = Strict<Schemas['TournamentListItemDto']>
+export type TournamentDetail = Strict<Schemas['TournamentDetailDto']>
+export type MyTournament = Strict<Schemas['MyTournamentDto']>
+export type Achievement = Strict<Schemas['AchievementDto']>
+export type ReferralSummary = Strict<Schemas['ReferralSummaryDto']>
+export type TeamSummary = Strict<Schemas['TeamSummaryDto']>
+export type Team = Strict<Schemas['TeamDto']>
+export type TeamInvite = Strict<Schemas['TeamInviteDto']>
+export type NotificationItem = Strict<Schemas['NotificationDto']>
+export type PublicProfile = Strict<Schemas['PublicProfileDto']>
+export type SearchResult = Strict<Schemas['SearchResultDto']>
+export type AvatarSignature = Strict<Schemas['AvatarUploadSignatureDto']>
+export type SaveTournamentRequest = Schemas['SaveTournamentRequest']
+export type RecordMatchRequest = Schemas['RecordMatchRequest']
+export type AdminUser = Strict<Schemas['AdminUserDto']>
+export type SourceRow = Strict<Schemas['SourceBreakdownRowDto']>
+export type FoundingSettings = Strict<Schemas['FoundingSettingsDto']>
+export type Paged<T> = { items: T[]; total: number; page: number; pageSize: number; totalPages: number }
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly errors: string[] = []) {
@@ -113,4 +143,77 @@ export const authApi = {
   oauthProviders: () => send<string[]>('/api/auth/oauth/providers'),
   oauthExchange: (code: string) => send<AuthResponse>('/api/auth/oauth/exchange', { method: 'POST', json: { code } }),
   oauthStartUrl: (provider: string, returnTo: string) => `${apiBaseUrl()}/api/auth/oauth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`,
+}
+
+/** Public read that also sends the token when there is one (e.g. "am I registered?"). */
+function maybeAuthed<T>(path: string): Promise<T> {
+  return accessToken ? authed<T>(path) : send<T>(path)
+}
+
+/** Builds a query string, skipping empty values. */
+export function qs(params: Record<string, string | number | boolean | null | undefined>): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null && value !== '') search.set(key, String(value))
+  const text = search.toString()
+  return text ? `?${text}` : ''
+}
+
+const id = encodeURIComponent
+
+export type LeaderboardQuery = { scope?: 'global' | 'region' | 'city'; region?: string; city?: string; period?: 'weekly' | 'monthly' | 'all'; game?: string; page?: number; pageSize?: number }
+export type TournamentQuery = { game?: string; format?: string; status?: string; city?: string; page?: number; pageSize?: number }
+
+/** Phase 2 endpoints. Public reads work while accounts are closed; the rest need a session. */
+export const api = {
+  leaderboard: (q: LeaderboardQuery) => send<Paged<LeaderboardRow>>(`/api/leaderboards${qs(q)}`),
+  cityRivalry: () => send<CityRivalry>('/api/leaderboards/cities'),
+  recruiters: (page = 1, pageSize = 20) => send<Paged<Recruiter>>(`/api/leaderboards/recruiters${qs({ page, pageSize })}`),
+  tiers: () => send<RankTier[]>('/api/leaderboards/tiers'),
+  tournaments: (q: TournamentQuery) => send<Paged<TournamentItem>>(`/api/tournaments${qs(q)}`),
+  tournament: (tournamentId: string) => maybeAuthed<TournamentDetail>(`/api/tournaments/${id(tournamentId)}`),
+  register: (tournamentId: string) => authed<TournamentDetail>(`/api/tournaments/${id(tournamentId)}/registration`, { method: 'POST' }),
+  withdraw: (tournamentId: string) => authed<unknown>(`/api/tournaments/${id(tournamentId)}/registration`, { method: 'DELETE' }),
+  player: (handle: string) => send<PublicProfile>(`/api/players/${id(handle)}`),
+  search: (q: string, type?: string) => send<SearchResult>(`/api/search${qs({ q, type, pageSize: 5 })}`),
+
+  myRanks: () => authed<MyRanks>('/api/users/me/ranks'),
+  myMatches: () => authed<MatchSummary[]>('/api/users/me/matches'),
+  myTournaments: () => authed<MyTournament[]>('/api/users/me/tournaments'),
+  myAchievements: () => authed<Achievement[]>('/api/users/me/achievements'),
+  myReferrals: () => authed<ReferralSummary>('/api/users/me/referrals'),
+  myTeams: () => authed<TeamSummary[]>('/api/users/me/teams'),
+  myInvites: () => authed<TeamInvite[]>('/api/users/me/team-invites'),
+  avatarSignature: () => authed<AvatarSignature>('/api/users/me/avatar/signature', { method: 'POST' }),
+  confirmAvatar: (publicId: string) => authed<string>('/api/users/me/avatar', { method: 'PUT', json: { publicId } }),
+  removeAvatar: () => authed<unknown>('/api/users/me/avatar', { method: 'DELETE' }),
+  startPhone: (phone: string) => authed<Message>('/api/users/me/phone', { method: 'POST', json: { phone } }),
+  confirmPhone: (code: string) => authed<UserDto>('/api/users/me/phone/verify', { method: 'POST', json: { code } }),
+  exportData: () => authed<unknown>('/api/users/me/export'),
+  deleteAccount: () => authed<unknown>('/api/users/me', { method: 'DELETE' }),
+
+  notifications: (page = 1) => authed<Paged<NotificationItem>>(`/api/notifications${qs({ page, pageSize: 50 })}`),
+  unreadCount: () => authed<{ unread: number }>('/api/notifications/unread-count'),
+  markRead: (notificationId: string) => authed<unknown>(`/api/notifications/${id(notificationId)}/read`, { method: 'POST' }),
+  markAllRead: () => authed<unknown>('/api/notifications/read-all', { method: 'POST' }),
+  clearNotification: (notificationId: string) => authed<unknown>(`/api/notifications/${id(notificationId)}`, { method: 'DELETE' }),
+
+  team: (teamId: string) => authed<Team>(`/api/teams/${id(teamId)}`),
+  createTeam: (body: { name: string; tag?: string; game?: string }) => authed<Team>('/api/teams', { method: 'POST', json: body }),
+  inviteToTeam: (teamId: string, handle: string) => authed<TeamInvite>(`/api/teams/${id(teamId)}/invites`, { method: 'POST', json: { handle } }),
+  leaveTeam: (teamId: string) => authed<unknown>(`/api/teams/${id(teamId)}/leave`, { method: 'POST' }),
+  answerInvite: (inviteId: string, accept: boolean) => authed<Team>(`/api/team-invites/${id(inviteId)}/${accept ? 'accept' : 'decline'}`, { method: 'POST' }),
+
+  admin: {
+    createTournament: (body: SaveTournamentRequest) => authed<TournamentDetail>('/api/admin/tournaments', { method: 'POST', json: body }),
+    updateTournament: (tournamentId: string, body: SaveTournamentRequest) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}`, { method: 'PUT', json: body }),
+    recordMatch: (body: RecordMatchRequest) => authed<MatchSummary>('/api/admin/matches', { method: 'POST', json: body }),
+    reverseMatch: (matchId: string, reason: string) => authed<MatchSummary>(`/api/admin/matches/${id(matchId)}/reverse`, { method: 'POST', json: { reason } }),
+    matches: (tournamentId?: string) => authed<Paged<MatchSummary>>(`/api/admin/matches${qs({ tournamentId, pageSize: 50 })}`),
+    users: (q: string, page = 1) => authed<Paged<AdminUser>>(`/api/admin/users${qs({ q, page, pageSize: 25 })}`),
+    addRole: (userId: string, role: string) => authed<AdminUser>(`/api/admin/users/${id(userId)}/roles`, { method: 'POST', json: { role } }),
+    removeRole: (userId: string, role: string) => authed<AdminUser>(`/api/admin/users/${id(userId)}/roles/${id(role)}`, { method: 'DELETE' }),
+    sources: () => authed<SourceRow[]>('/api/admin/signups/sources'),
+    founding: () => authed<FoundingSettings>('/api/admin/settings/founding-members'),
+    saveFounding: (limit: number) => authed<FoundingSettings>('/api/admin/settings/founding-members', { method: 'PUT', json: { limit } }),
+  },
 }

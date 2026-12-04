@@ -1,114 +1,129 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import SnapCarousel from '@/components/ui/SnapCarousel'
-import { DashTitle, Panel, PreviewLine, useDisplayHandle } from '@/components/dashboard/DashKit'
-import { handleOf } from '@/components/site/Cards'
+import { AccountGate, DashTitle, Panel, useDisplayHandle } from '@/components/dashboard/DashKit'
+import { tournamentState } from '@/components/site/Cards'
 import { RankEmblem, SceneTile, TileChip } from '@/components/site/Kit'
-import { naira, sampleAccount, sampleMyTournaments, sampleNextMatch } from '@/lib/dashboardSample'
-import { avatar, indexFor, scene, tierLabel } from '@/lib/media'
-import { streamsData } from '@/lib/streamsData'
-import { tournamentsData } from '@/lib/tournamentsData'
+import { FoundingBadge, formatDate } from '@/components/site/Player'
+import { Skeleton } from '@/components/ui/States'
+import { CityRivalryBoard, tierProgress } from '@/components/site/CompeteBlocks'
+import { useMyRanks, useMyTournaments, useTournaments } from '@/lib/api/queries'
+import { useMe } from '@/lib/auth/session'
+import { naira, sampleWallet } from '@/lib/dashboardSample'
+import { scene, tierLabel } from '@/lib/media'
 
-// Reference: DashMobile / DashDesktop, L2DashSwipe (live stories + swipe cards).
+// Reference: DashMobile / DashDesktop. Rank, streak, tournaments and the city board are real;
+// the wallet is a labelled preview until payments ship.
 
-export default function DashboardHome() {
-  const router = useRouter()
-  const handle = useDisplayHandle()
-  const live = streamsData.filter(s => s.isLive).slice(0, 6)
-  const recommended = tournamentsData.slice(1, 4)
-  const m = sampleNextMatch
-  const w = sampleAccount.wallet
-
+function StreakPanel() {
+  const { data, isLoading } = useMyRanks()
+  const s = data?.streak
   return (
-    <div className="mx-auto max-w-[1200px]">
-      <div className="text-sm text-muted">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      <DashTitle><span className="lg:hidden">Hey, {handle}</span><span className="hidden lg:inline">Welcome back, {handle}</span></DashTitle>
+    <Panel title="Streak">
+      {isLoading || !s ? <Skeleton className="h-16" label="Loading streak" /> : (
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className="ink-display tabular text-[48px] leading-none">{s.current}<span className="ml-2 text-xl text-muted">{s.current === 1 ? 'day' : 'days'}</span></div>
+            <div className="mt-1 text-sm text-chalk-muted">{s.current === 0 ? 'Play a recorded match to start a streak.' : s.playedToday ? 'You played today. Come back tomorrow.' : 'Play today to keep it going.'}</div>
+          </div>
+          <div className="tabular text-right text-xs text-muted">Best<div className="ink-display text-2xl text-chalk">{s.longest}</div></div>
+        </div>
+      )}
+    </Panel>
+  )
+}
 
-      {/* Live stories (L2) */}
-      <div className="no-scrollbar -mx-4 mb-6 flex gap-3 overflow-x-auto px-4 lg:hidden" aria-label="Streams">
-        {live.map(s => (
-          <Link key={s.id} href={`/streams/${s.id}`} className="ink-focus flex w-16 flex-none flex-col items-center gap-1">
-            <Image src={avatar(indexFor(s.streamer))} alt="" width={64} height={64} className="h-16 w-16 rounded-full object-cover ring-2 ring-line ring-offset-2 ring-offset-ink" />
-            <span className="w-full truncate text-center text-[11px]">{handleOf(s.streamer)}</span>
+function RankPanel() {
+  const { data, isLoading } = useMyRanks()
+  const o = data?.overall
+  return (
+    <Panel title="Rank" action={<Link href="/dashboard/rank" className="ink-focus flex min-h-touch items-center text-xs font-bold uppercase text-yellow">Details</Link>}>
+      {isLoading || !o ? <Skeleton className="h-16" label="Loading rank" /> : (
+        <>
+          <div className="flex items-center gap-4">
+            <RankEmblem tier={o.tier ?? 'Gravel'} size={48} />
+            <div><div className="ink-display text-[28px]">{o.label}</div><div className="tabular text-sm text-muted">{o.elo.toLocaleString('en-NG')} ELO{o.nextTier ? ` · ${((o.nextTierMinElo ?? 0) - o.elo).toLocaleString('en-NG')} to ${tierLabel(o.nextTier)}` : ''}</div></div>
+          </div>
+          {o.nextTier && <div className="mt-3 h-1.5 bg-line"><div className="h-full bg-yellow" style={{ width: `${tierProgress(o.tier, o.elo, o.nextTierMinElo)}%` }} /></div>}
+        </>
+      )}
+    </Panel>
+  )
+}
+
+function MyTournamentsPanel() {
+  const { data, isLoading } = useMyTournaments()
+  const upcoming = (data ?? []).filter(r => r.tournament.status === 'Open' || r.tournament.status === 'InProgress').slice(0, 3)
+  return (
+    <Panel title="My tournaments" action={<Link href="/dashboard/tournaments" className="ink-focus flex min-h-touch items-center text-xs font-bold uppercase text-yellow">All</Link>}>
+      {isLoading ? <Skeleton className="h-24" label="Loading tournaments" /> : upcoming.length === 0 ? (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-sm text-chalk-muted">You are not registered for anything coming up.</p>
+          <Link href="/compete" className="ink-focus flex min-h-12 items-center rounded-ink bg-yellow px-5 text-sm font-bold uppercase text-ink">Find a tournament</Link>
+        </div>
+      ) : (
+        <ul className="flex flex-col">
+          {upcoming.map(({ tournament: t }) => (
+            <li key={t.id}><Link href={`/compete/${t.id}`} className="ink-focus flex min-h-12 items-center justify-between gap-3 border-b border-line last:border-b-0">
+              <span className="min-w-0"><span className="block truncate font-semibold">{t.title}</span><span className="tabular block text-xs text-muted">{t.game} · {formatDate(t.startsAt, true)}</span></span>
+              <span className="flex-none text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{t.status === 'InProgress' ? 'Live' : 'Registered'}</span>
+            </Link></li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+function Recommended() {
+  const { data } = useTournaments({ status: 'open', pageSize: 3 })
+  const items = data?.items ?? []
+  if (!items.length) return null
+  return (
+    <section className="mt-8" aria-labelledby="rec-h">
+      <div className="flex items-baseline justify-between"><h2 id="rec-h" className="ink-display text-[28px]">Open now</h2><Link href="/compete" className="ink-focus flex min-h-touch items-center text-sm font-bold uppercase text-yellow">See all</Link></div>
+      <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        {items.map((t, i) => (
+          <Link key={t.id} href={`/compete/${t.id}`} className="ink-focus flex flex-col border border-line bg-graphite">
+            <SceneTile src={scene(i + 3)} cut="none" className="h-32"><TileChip tone="brand" className="absolute left-2.5 top-2.5">{tournamentState(t).label}</TileChip></SceneTile>
+            <div className="p-3"><div className="font-bold">{t.title}</div><div className="tabular text-xs text-muted">{t.game} · Free · Starts {formatDate(t.startsAt)}</div></div>
           </Link>
         ))}
       </div>
+    </section>
+  )
+}
 
-      {/* Swipe cards (L2): one per tournament, with dots and arrows as the fallback */}
-      <div className="mb-6 lg:hidden">
-        <SnapCarousel label="Your tournaments">
-          {sampleMyTournaments.slice(0, 3).map((t, i) => (
-            <Link key={t.id} href={t.href} className="ink-focus flex flex-col border border-line bg-graphite">
-              <SceneTile src={scene(i)} cut="none" className="h-28"><TileChip tone={i === 0 ? 'brand' : 'money'} className="absolute left-2.5 top-2.5">{t.status}</TileChip></SceneTile>
-              <div className="p-3"><div className="ink-display text-xl">{t.name}</div><div className="text-xs text-muted">{t.detail}</div></div>
-            </Link>
-          ))}
-        </SnapCarousel>
-      </div>
+function Home() {
+  const handle = useDisplayHandle()
+  const { data: me } = useMe()
+  const w = sampleWallet
+  return (
+    <div className="mx-auto max-w-[1200px]">
+      <div className="text-sm text-muted">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' })}</div>
+      <DashTitle><span className="lg:hidden">Hey, {handle}</span><span className="hidden lg:inline">Welcome back, {handle}</span></DashTitle>
+      {me?.isFoundingMember && (
+        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-sm text-chalk-muted lg:-mt-5"><FoundingBadge number={me.foundingNumber} /> Thanks for being here first.</div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-5">
-        <Panel title="Your next match" action={<span className="tabular text-xs font-bold text-yellow">{m.when}</span>}>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-            {[m.you, m.them].map((p, i) => (
-              <div key={p.name} className={i === 1 ? 'order-3' : undefined}>
-                <Image src={avatar(indexFor(p.name))} alt="" width={56} height={56} className="mx-auto h-14 w-14 rounded-full object-cover" />
-                <div className="mt-2 truncate font-bold">{p.name}</div>
-                <div className="tabular text-xs text-muted">{tierLabel(p.tier)} · {p.elo.toLocaleString('en-NG')}</div>
-              </div>
-            ))}
-            <div className="ink-display order-2 text-2xl text-muted">VS</div>
-          </div>
-          <p className="mt-4 text-center text-sm text-chalk-muted">{m.tournament} · {m.round} · Best of {m.bestOf}</p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Link href={`/dashboard/matches/${m.id}`} className="ink-focus ink-arena-cut flex min-h-12 flex-1 items-center justify-center bg-yellow pr-4 text-sm font-bold uppercase tracking-[0.04em] text-ink">Open match room</Link>
-            <Link href="/compete/cs2-africa" className="ink-focus flex min-h-12 flex-1 items-center justify-center rounded-ink border-2 border-chalk text-sm font-bold uppercase tracking-[0.04em]">View bracket</Link>
-          </div>
+        <RankPanel />
+        <StreakPanel />
+        <MyTournamentsPanel />
+        <Panel title="Wallet" action={<TileChip tone="dark">Preview</TileChip>}>
+          <div className="ink-display tabular text-[40px] leading-none text-muted">{naira(w.available)}</div>
+          <p className="mt-2 text-sm text-chalk-muted">Sample balance. Wallets, prizes and withdrawals open in a later phase.</p>
+          <Link href="/dashboard/wallet" className="ink-focus mt-3 flex min-h-12 items-center justify-center rounded-ink border border-line text-sm font-bold uppercase">See the wallet preview</Link>
         </Panel>
-
-        <Panel title="Wallet">
-          <div className="ink-display tabular text-[48px] leading-none">{naira(w.available)}</div>
-          <div className="tabular mt-1 text-sm font-semibold text-money">+{naira(w.weekIn)} this week</div>
-          <dl className="tabular mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-xs text-muted">Credits</dt><dd className="font-bold">{w.credits.toLocaleString('en-NG')} VC</dd></div>
-            <div><dt className="text-xs text-muted">Pending</dt><dd className="font-bold">{naira(w.pending)}</dd></div>
-          </dl>
-          <div className="mt-4 flex gap-2">
-            <button type="button" onClick={() => router.push('/dashboard/wallet')} className="ink-focus min-h-12 flex-1 rounded-ink bg-money text-sm font-bold uppercase text-money-ink">Withdraw</button>
-            <button type="button" onClick={() => router.push('/dashboard/wallet')} className="ink-focus min-h-12 flex-1 rounded-ink border border-line text-sm font-bold uppercase">Buy credits</button>
-          </div>
-        </Panel>
-
-        <Panel title="Rank">
-          <Link href="/dashboard/rank" className="ink-focus flex items-center gap-4">
-            <RankEmblem tier={sampleAccount.tier} size={48} />
-            <div><div className="ink-display text-[28px]">{tierLabel(sampleAccount.tier)}</div><div className="tabular text-sm text-muted">{sampleAccount.elo.toLocaleString('en-NG')} ELO · {sampleAccount.eloToNext} to {sampleAccount.nextTier}</div></div>
-          </Link>
-        </Panel>
-
-        <Panel title="My tournaments">
-          <ul className="flex flex-col">
-            {sampleMyTournaments.slice(0, 3).map(t => (
-              <li key={t.id}><Link href={t.href} className="ink-focus flex min-h-12 items-center justify-between gap-3 border-b border-line last:border-b-0"><span className="truncate font-semibold">{t.name}</span><span className="flex-none text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{t.status}</span></Link></li>
-            ))}
-          </ul>
+        <Panel title="City rivalry · this week" className="lg:col-span-2" action={<Link href="/leaderboards" className="ink-focus flex min-h-touch items-center text-xs font-bold uppercase text-yellow">Leaderboards</Link>}>
+          <CityRivalryBoard compact />
         </Panel>
       </div>
-
-      <section className="mt-8" aria-labelledby="rec-h">
-        <div className="flex items-baseline justify-between"><h2 id="rec-h" className="ink-display text-[28px]">Recommended for you</h2><Link href="/compete" className="ink-focus flex min-h-touch items-center text-sm font-bold uppercase text-yellow">See all</Link></div>
-        <div className="mt-3 grid gap-4 sm:grid-cols-3">
-          {recommended.map((t, i) => (
-            <Link key={t.id} href={`/compete/${t.id}`} className="ink-focus flex flex-col border border-line bg-graphite">
-              <SceneTile src={scene(i + 3)} cut="none" className="h-32"><TileChip tone="money" className="absolute left-2.5 top-2.5">{t.entryFee === 'Free' ? 'Free' : 'Open'}</TileChip></SceneTile>
-              <div className="p-3"><div className="font-bold">{t.name}</div><div className="tabular text-xs text-muted">Prize {t.prize} · Starts {t.startDate}</div></div>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <PreviewLine />
+      <Recommended />
     </div>
   )
+}
+
+export default function DashboardHome() {
+  return <AccountGate title="Dashboard"><Home /></AccountGate>
 }

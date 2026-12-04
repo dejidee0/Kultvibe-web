@@ -140,3 +140,11 @@ Rules for whoever builds from this:
 | `screens/L5ClipDeck.html` | L5 Clip review · swipe deck | see title | 390×844 |
 | `screens/L6GiftCombo.html` | L6 Gift sheet · drag sheet, hold to combo | see title | 390×844 |
 | `screens/L7Gestures.html` | L7 Gesture system | see title | 1440×640 |
+| `screens/M1GoLive.html` | M1 Go live · camera, screen, console or OBS | /dashboard/stream (go-live sheet) | 390×844 |
+| `screens/M2LiveGuests.html` | M2 Live with guests · host + 2 (viewer view) | /streams/[id] | 390×844 |
+| `screens/M3RequestJoin.html` | M3 Request to join · viewer sheet | /streams/[id] (sheet) | 390×844 |
+| `screens/M4HostControls.html` | M4 Host · requests and guest controls | /dashboard/stream (live, sheet) | 390×844 |
+| `screens/M5GuestBattle.html` | M5 Four on screen · team battle, AI-hidden tile | /streams/[id] | 390×844 |
+| `screens/M6Founding.html` | M6 Founding Member welcome | /onboarding (Founding step) | 390×844 |
+| `screens/M7ConsoleMode.html` | M7 Console mode · phone pointed at the TV | /dashboard/stream (console) | 390×844 |
+| `screens/M8WatchGuestsDesktop.html` | M8 Watch with guests · desktop 1440 | /streams/[id] | 1440×780 |

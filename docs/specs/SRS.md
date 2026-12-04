@@ -304,3 +304,27 @@ These are not built in Phases 1 to 6. Waitlist interest votes decide which comes
 | Single environment, no automated tests | Any change risks production | Staging and tests before Phase 3 (NFR-11, NFR-15) |
 
 **Assumptions.** Nigeria first, naira only. Flutterwave, Paystack and Mux approve the business. The owner is the only builder and decision maker. This SRS covers product and engineering; legal, tax and company registration items are outside it.
+
+## 12. Live streaming changes and founding members (added 3 December 2026)
+
+Owner decisions D11 to D13 change how people go live, add guests on screen, and reward the first users. They take effect in Phase 4, except D13, which starts in Phase 2.
+
+| ID | Decision | Ruling | Phase |
+| --- | --- | --- | --- |
+| D11 | Go live from KultVibe | Streamers go live directly on kultvibe.com, with no third-party app: phone or PC camera, PC screen share with camera, and a Console mode (phone camera pointed at the TV, steadied, mic boosted). OBS stays as an advanced option. Phone game-screen streaming needs a native KultVibe app; it is deferred until KultVibe shows traction. | 4 (native app: backlog) |
+| D12 | Co-host and guests on live | Viewers request to join; the host approves. Up to 4 people on screen (host plus 3). The host can mute, turn off a guest's camera, remove or block. Guests receive gifts sent to them at the same 70/30 split. Guest battles: host vs guest, or team vs team. Everyone else watches, chats and gifts. | 4 |
+| D13 | Founding members | Everyone on the waitlist and the first 1,000 verified accounts [CONFIRM number] become Founding Members: a permanent Founding badge, verified status once email and phone are confirmed, and early monetisation with lower creator thresholds (100 followers, 3 streams, no 30-day wait [CONFIRM]). Identity checks before the first withdrawal (D6) still apply. Only verified accounts can join a live as a guest. | Badge in 2; monetisation in 4 |
+
+| ID | Requirement | Phase | Pri |
+| --- | --- | --- | --- |
+| STR-16 | Go Live sheet: choose Camera, Screen (PC), Console mode or OBS; preview, title, category; go live in one tap | 4 | M |
+| STR-17 | Request to join, host approval queue, guest tiles in 2, 3 and 4 person layouts, host controls (mute, camera off, remove, block) | 4 | M |
+| STR-18 | Guest battles: host vs guest or team vs team, 60 seconds, gift race bar | 4 | S |
+| STR-19 | Data and battery: phone hosts default to 480p to 720p; viewers get automatic data saver and an audio-only mode; guests can join voice-only; low-battery warning under 20% | 4 | M |
+| AI-09 | Live video moderation: sampled frames from every on-screen tile are checked for nudity, violence and likely minors; risky tiles are blurred and flagged at once; bans and takedowns need a human | 4 | M |
+| AI-10 | Off-platform payment and fraud detection: chat, titles and on-screen text are scanned for bank account numbers, phone numbers, payment handles and external payment links; messages are hidden with a warning, repeat offenders flagged. Gift laundering (alt accounts gifting each other, unusual velocity) is flagged for review. The Terms forbid taking payment outside KultVibe. | 4 | M |
+| ENG-07 | Founding Member badge on profile, chat and live tiles; founding welcome on first login | 2 | M |
+
+**Why guests need verified accounts.** Live video from strangers is the hardest content to moderate. Verification ties each guest to a real email and phone, and the Founding Member offer turns that requirement into a reward for early users rather than a barrier.
+
+**Native mobile app.** Moved forward from the general backlog but still parked: it is built when KultVibe shows real traction, starting with Android, mainly for phone game-screen streaming and push notifications.

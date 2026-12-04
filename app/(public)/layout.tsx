@@ -1,9 +1,9 @@
 import React from 'react';
 import PublicHeader from '@/components/layout/PublicHeader';
 import PublicFooter from '@/components/layout/PublicFooter';
-import AuthModal from '@/components/ui/AuthModal';
+import { LazyAuthModal as AuthModal } from '@/components/ui/LazyOverlays'
 import MobileTabBar from '@/components/layout/MobileTabBar';
-import { Toaster } from '@/components/ui/Toast';
+import { LazyToaster as Toaster } from '@/components/ui/LazyOverlays'
 
 // Full-width pages as on the boards: header, page, footer. The mobile tab bar stays for navigation.
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
