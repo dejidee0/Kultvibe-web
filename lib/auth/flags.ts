@@ -12,3 +12,11 @@ export function accountsOpen(): boolean {
 export function safeReturnTo(value: string | null | undefined, fallback = '/dashboard'): string {
   return value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : fallback
 }
+
+/**
+ * NEXT_PUBLIC_PHONE_VERIFICATION shows the phone step. Off unless "true"; it must match the API's
+ * Features:PhoneVerification (the API returns 404 for the phone endpoints while that is off).
+ */
+export function phoneVerificationEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PHONE_VERIFICATION === 'true'
+}

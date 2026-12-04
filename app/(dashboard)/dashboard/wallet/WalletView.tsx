@@ -5,13 +5,13 @@ import SlideToConfirm from '@/components/ui/SlideToConfirm'
 import SnapCarousel from '@/components/ui/SnapCarousel'
 import { toast } from '@/components/ui/Toast'
 import { DashTitle, Panel, PreviewLine } from '@/components/dashboard/DashKit'
-import { naira, sampleAccount, sampleTransactions } from '@/lib/dashboardSample'
+import { naira, sampleTransactions, sampleWallet } from '@/lib/dashboardSample'
 import { cn } from '@/lib/cn'
 
 // Reference: C10Wallet and L3WalletSwipe (swipe cards + slide to withdraw).
 // Withdrawals are not live: confirming explains that and moves no money.
 
-const w = sampleAccount.wallet
+const w = sampleWallet
 
 function BalanceCard({ label, value, note, tone }: { label: string; value: string; note: string; tone: 'money' | 'yellow' | 'ice' }) {
   const rule = { money: 'border-t-money', yellow: 'border-t-yellow', ice: 'border-t-ice' }[tone]
