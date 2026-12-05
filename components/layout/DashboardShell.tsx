@@ -10,6 +10,8 @@ import BrandMark from './shell/BrandMark'
 import { JoinButton, NotificationsButton, SearchField, SearchToggle } from './shell/HeaderActions'
 import { Toaster } from '@/components/ui/Toast'
 import { useMe, useSession } from '@/lib/auth/session'
+import RealtimeBridge from '@/lib/api/realtime'
+import { FoundingBadge } from '@/components/site/Player'
 
 // Reference: DashDesktop / DashMobile. Desktop: sidebar + top bar with a search
 // slot. Mobile: compact header + the existing bottom tab bar
@@ -39,7 +41,10 @@ export default function DashboardShell({ children, search, notice }: Props) {
   }, [status, pathname, router])
 
   const account = status === 'signed-in'
-    ? <Link href="/dashboard/settings" className="ink-focus flex min-h-touch items-center gap-2 rounded-ink border border-line px-3 text-sm font-bold">{me?.handle ?? user?.handle ?? me?.email ?? user?.email}</Link>
+    ? <Link href="/dashboard/settings" className="ink-focus flex min-h-touch min-w-0 max-w-[45vw] items-center gap-2 rounded-ink border border-line px-3 text-sm font-bold lg:max-w-none">
+        <span className="truncate">{me?.handle ?? user?.handle ?? me?.email ?? user?.email}</span>
+        {me?.isFoundingMember && <FoundingBadge number={me.foundingNumber} compact className="hidden xs:inline-flex" />}
+      </Link>
     : null
 
   return (
@@ -74,6 +79,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
         </main>
         <MobileTabBar dashboard />
         <Toaster />
+        <RealtimeBridge />
       </div>
     </div>
   )

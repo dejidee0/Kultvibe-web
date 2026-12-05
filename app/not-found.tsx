@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
-import AuthModal from '@/components/ui/AuthModal'
+import { LazyAuthModal as AuthModal } from '@/components/ui/LazyOverlays'
 import { brand } from '@/lib/brand'
 import { heroImages } from '@/lib/media'
 

@@ -23,21 +23,30 @@ export default function Tabs({ tabs, value, onChange, label, className }: Props)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const index = Math.max(0, tabs.findIndex(t => t.value === value))
   const fromScroll = useRef(false)
+  // Panel we are scrolling to after a tab click; scroll events on the way there are ignored.
+  const target = useRef<number | null>(null)
 
   // Keep the swipe track in step with the selected tab.
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
     if (fromScroll.current) { fromScroll.current = false; return }
+    if (Math.abs(track.scrollLeft - index * track.clientWidth) < 2) return
+    target.current = index
     track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' })
   }, [index])
 
+  // Only a swipe that settles on another panel changes the tab. Positions between panels, and the
+  // smooth scroll a click started, never do (otherwise the first frames snap back to the old tab).
   const onScroll = () => {
     const track = trackRef.current
     if (!track || track.clientWidth === 0) return
     const i = Math.round(track.scrollLeft / track.clientWidth)
+    if (Math.abs(track.scrollLeft - i * track.clientWidth) > 2) return
+    if (target.current !== null) { if (i === target.current) target.current = null; return }
     if (i !== index && tabs[i]) { fromScroll.current = true; onChange(tabs[i].value) }
   }
+  const userScroll = () => { target.current = null }
 
   const onKeyDown = (e: KeyboardEvent) => {
     const move = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -75,7 +84,7 @@ export default function Tabs({ tabs, value, onChange, label, className }: Props)
           )
         })}
       </div>
-      <div ref={trackRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+      <div ref={trackRef} onScroll={onScroll} onTouchStart={userScroll} onWheel={userScroll} className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto">
         {tabs.map((tab, i) => (
           <div
             key={tab.value}

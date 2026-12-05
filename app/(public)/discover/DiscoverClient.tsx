@@ -7,9 +7,10 @@ import { EmptyState } from '@/components/ui/States'
 import { CreatorTile, GameTile, StreamTile, TournamentCard } from '@/components/site/Cards'
 import { Gutter, SectionHead } from '@/components/site/Kit'
 import { creatorsData } from '@/lib/creatorsData'
+import { brand } from '@/lib/brand'
 import { heroImages } from '@/lib/media'
 import { streamsData } from '@/lib/streamsData'
-import { tournamentsData } from '@/lib/tournamentsData'
+import { useTournaments } from '@/lib/api/queries'
 
 // Reference: DiscoverMobile / DiscoverDesktop. Search and chips filter the sample data on this page.
 
@@ -19,12 +20,12 @@ const filters = [
   { value: 'live', label: 'Live' },
   { value: 'creators', label: 'Creators' },
   { value: 'game:CS2', label: 'CS2' },
-  { value: 'game:EA FC', label: 'FC 26' },
+  { value: 'game:FC 26', label: 'FC 26' },
   { value: 'game:PUBG Mobile', label: 'PUBG Mobile' },
 ]
 
 const games = [
-  { name: 'CS2', match: 'CS2' }, { name: 'FC 26', match: 'EA FC' }, { name: 'PUBG Mobile', match: 'PUBG Mobile' },
+  { name: 'CS2', match: 'CS2' }, { name: 'FC 26', match: 'FC 26' }, { name: 'PUBG Mobile', match: 'PUBG Mobile' },
   { name: 'CODM', match: 'COD Mobile' }, { name: 'Free Fire', match: 'Free Fire' }, { name: 'Tekken 8', match: 'Tekken' },
 ]
 
@@ -37,8 +38,10 @@ export default function DiscoverClient() {
   const game = filter.startsWith('game:') ? filter.slice(5) : null
   const show = (section: string) => filter === 'all' || filter === section || game !== null
 
-  const tournaments = useMemo(() => tournamentsData
-    .filter(t => (!game || t.game.includes(game)) && (!q || matches(`${t.name} ${t.game}`, q))).slice(0, 3), [game, q])
+  const tournamentGame = game && (brand.games as readonly string[]).includes(game) ? game : undefined
+  const { data: openTournaments } = useTournaments({ status: 'upcoming', game: tournamentGame, pageSize: 12 })
+  const tournaments = (openTournaments?.items ?? [])
+    .filter(t => (!game || tournamentGame || (t.game ?? '').includes(game)) && (!q || matches(`${t.title} ${t.game}`, q))).slice(0, 3)
   const live = useMemo(() => streamsData
     .filter(s => s.isLive && (!game || s.game.includes(game)) && (!q || matches(`${s.streamer} ${s.title} ${s.game}`, q))).slice(0, 4), [game, q])
   const creators = useMemo(() => creatorsData
@@ -111,7 +114,7 @@ export default function DiscoverClient() {
           </Gutter>
         </section>
       )}
-      <Gutter className="pb-10"><p className="text-xs text-faint">Preview: every name, prize and stream on this page is sample data.</p></Gutter>
+      <Gutter className="pb-10"><p className="text-xs text-faint">Preview: streams and creators on this page are sample data. Tournaments are real.</p></Gutter>
     </>
   )
 }

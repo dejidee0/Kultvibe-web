@@ -350,3 +350,33 @@ There are no automated tests in either repository today. This is the largest qua
 - Mux pricing against expected viewing hours has not been checked.
 - Which identity verification provider supports BVN or NIN checks at an acceptable cost.
 - Settled: TanStack Query is adopted alongside the typed client.
+
+## 13. Live rooms, guests and moderation: technical design (added 3 December 2026)
+
+Implements SRS section 12 (D11 to D13). It changes section 6: going live no longer depends on OBS and Mux alone.
+
+**Streaming stack**
+
+| Part | Design |
+| --- | --- |
+| Hosts and guests | A real-time WebRTC room per live, run by a managed provider (LiveKit is the default choice; Agora, Daily and Fishjam are compared on price before Phase 4). The browser publishes camera, mic and, on PC, screen share. |
+| Viewers | Watch a composite of the room exported as HLS (room composite egress), so thousands of viewers do not each hold a real-time connection. Expect a few seconds of delay for viewers; chat and gifts stay instant over SignalR. |
+| OBS (advanced) | Ingest by WHIP or RTMP into the same room, so OBS streams can also take guests. |
+| Recording and clips | The provider records the composite to MP4 or HLS for VODs; the auto-clipper (AI-01) cuts from that recording. Mux is kept only if it is cheaper for VOD storage and clipping. |
+| Access | The API issues short-lived room tokens with explicit grants: host (publish, admin), guest (publish after approval), viewer (no real-time token; HLS only). Tokens are never sent for guests before approval. |
+
+**Guest flow.** Viewer taps Request to join, which needs a verified account. The request goes to the host over SignalR. On approval the API issues a guest token, and the guest previews camera and mic before joining. The host can mute, disable camera, remove or block; remove revokes the token in the provider at once. A maximum of 4 publishers per room is enforced on the server.
+
+**Gifts to guests.** A gift targets a participant id. The ledger flow from section 5 is unchanged; only the recipient changes. Guest battles reuse the battle service with participant ids instead of stream ids.
+
+**Moderation pipeline (AI-09, AI-10).** A worker samples a frame per tile every few seconds from the provider, plus chat, titles and OCR text. A classifier scores nudity, violence and likely minors; above the threshold the tile is blurred for viewers and a ModerationFlag is created. Payment-detection rules (account numbers, phone numbers, payment handles, external links) run on every message before broadcast. Gift laundering rules run on the ledger: alt-account rings, self-gifting through linked devices or payment cards, unusual velocity. Every automated action is reversible and logged; bans need a human.
+
+**Data and battery.** Simulcast layers so each viewer gets the quality their network can take; phone hosts publish at 480p to 720p; audio-only and voice-only modes; adaptive bitrate on HLS.
+
+**New tables.** LiveRooms, LiveParticipants, GuestRequests, ParticipantBlocks, FoundingMembers (or a flag and number on Users), FrameModerationResults.
+
+**New endpoints (about 14).** `/api/live/rooms` (create, end), `/api/live/rooms/{id}/token`, `/api/live/rooms/{id}/requests` (request, approve, decline), `/api/live/rooms/{id}/participants/{pid}` (mute, camera off, remove, block), `/api/live/battles`, provider webhooks.
+
+**Cost control.** Real-time minutes per publisher and egress minutes are logged per room in AiUsage-style rows; an admin budget and kill switch per feature, as in section 10A.
+
+**Native app (backlog).** An Android app (Capacitor or React Native) using the platform screen-capture API to publish phone game screens into the same room. Built after traction.

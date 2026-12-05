@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { hasHorizontalScroll, mockApi, setSessionMarker } from './helpers'
+import { E2E_TOURNAMENT_ID, hasHorizontalScroll, mockApi, setSessionMarker } from './helpers'
 
 // Every route renders with no horizontal scroll and no console errors at 320/390/768/1440,
 // with all API calls mocked.
 
-const publicRoutes = ['/', '/discover', '/compete', '/compete/cs2-africa', '/streams', '/streams/ghostalpha', '/leaderboards', '/players/Shadow_NG', '/creators', '/community', '/login', '/register', '/verify?email=a%40b.test', '/forgot-password', '/reset-password?email=a%40b.test']
-const dashboardRoutes = ['/dashboard', '/dashboard/tournaments', '/dashboard/matches/cs2-r16', '/dashboard/rank', '/dashboard/wallet', '/dashboard/notifications', '/dashboard/settings', '/dashboard/stream', '/dashboard/creator']
+const publicRoutes = ['/', '/discover', '/compete', `/compete/${E2E_TOURNAMENT_ID}`, '/streams', '/streams/ghostalpha', '/leaderboards', '/players/e2e_player', '/creators', '/community', '/login', '/register', '/verify?email=a%40b.test', '/forgot-password', '/reset-password?email=a%40b.test']
+const dashboardRoutes = ['/dashboard', '/dashboard/tournaments', '/dashboard/matches/cs2-r16', '/dashboard/rank', '/dashboard/wallet', '/dashboard/notifications', '/dashboard/settings', '/dashboard/stream', '/dashboard/creator', '/dashboard/teams', '/dashboard/referrals', '/dashboard/admin']
 
 for (const width of [320, 390, 768, 1440]) {
   test(`public routes at ${width}px: header fits, no horizontal scroll, no console errors`, async ({ page }) => {
@@ -27,7 +27,7 @@ for (const width of [320, 390, 768, 1440]) {
 
   test(`dashboard routes at ${width}px (signed in)`, async ({ page, context }) => {
     test.setTimeout(600_000)
-    await mockApi(page, { signedIn: true })
+    await mockApi(page, { signedIn: true, admin: true, founding: true })
     await setSessionMarker(context)
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 })
     for (const route of dashboardRoutes) {

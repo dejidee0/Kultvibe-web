@@ -22,6 +22,29 @@ export const brand = {
   interestsLabel: 'Vote for what we build next',
   interestsHelper: 'Optional. Pick up to 3.',
   location: 'Lagos, Nigeria',
+  contactEmail: 'hello@kultvibe.com',
+  /** Registered business address. Left empty until the owner supplies it; the footer hides the line while empty. */
+  businessAddress: '' as string,
+  /** Game names as tournaments and ratings store them (admin picks from this list). */
+  games: ['CS2', 'FC 26', 'PUBG Mobile', 'CODM', 'Free Fire', 'Tekken 8'],
+  cities: ['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Other'],
+  regions: ['North Central', 'North East', 'North West', 'South East', 'South South', 'South West'],
+  founding: {
+    badge: 'Founding',
+    title: 'Founding Member',
+    welcomeTitle: (n: number | null | undefined) => n ? `You're Founding Member #${n.toLocaleString('en-GB')}` : "You're a Founding Member",
+    welcomeBody: 'You were here first. Your Founding badge shows next to your handle on every leaderboard, bracket and profile, for good.',
+    waitlistNote: 'The first people in become Founding Members, with a numbered badge that stays on their profile for good.',
+  },
+  referral: {
+    title: 'Bring your squad',
+    body: 'Share your link. Everyone who joins with it counts towards your spot on the recruiters board.',
+    whatsapp: 'Share on WhatsApp',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    shareText: 'Join me on KultVibe: tournaments, ranks and streams for Nigerian gamers.',
+    rewardNote: 'Rewards for recruiters are announced at launch.',
+  },
   searchPlaceholder: 'Search streams, tournaments, creators...',
 
   // ---- Copy for the rebuilt pages (from the approved boards in docs/design) ----
