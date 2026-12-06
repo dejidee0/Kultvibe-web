@@ -6,6 +6,7 @@ import { PlayerName, formatDate } from './Player'
 import type { Achievement, MatchSummary } from '@/lib/api/client'
 import { useCityRivalry } from '@/lib/api/queries'
 import { rankTiers } from '@/lib/media'
+import { brand } from '@/lib/brand'
 import { cn } from '@/lib/cn'
 
 // Compete blocks shared by the public profile, leaderboards and the dashboard.
@@ -75,7 +76,10 @@ export function CityRivalryBoard({ compact = false }: { compact?: boolean }) {
   const { data, isLoading, isError, refetch } = useCityRivalry()
   if (isLoading) return <Loading />
   if (isError) return <ErrorState body="We could not load the city board." action={{ label: 'Try again', onClick: () => void refetch() }} />
-  const cities = data?.cities ?? []
+  // Every city shows, with zeros, even before anyone from it has played.
+  const fromApi = data?.cities ?? []
+  const missing = brand.cities.filter(name => name !== 'Other' && !fromApi.some(c => c.city === name))
+  const cities = [...fromApi, ...missing.map((city, i) => ({ position: fromApi.length + i + 1, city, eloGained: 0, players: 0 }))]
   const top = Math.max(1, ...cities.map(c => c.eloGained))
   const quiet = cities.every(c => c.eloGained === 0)
   return (

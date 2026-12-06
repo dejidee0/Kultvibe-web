@@ -58,3 +58,8 @@ export function timeAgo(iso: string, now = Date.now()) {
   if (s < 86400) return `${Math.floor(s / 3600)}h`
   return `${Math.floor(s / 86400)}d`
 }
+
+/** 1 → "1st", 2 → "2nd", 3 → "3rd". */
+export function placeLabel(place: number) {
+  return place === 1 ? '1st' : place === 2 ? '2nd' : place === 3 ? '3rd' : `${place}th`
+}
