@@ -41,9 +41,17 @@ export default function GetInEarly({ countCopy }: { countCopy: string }) {
 
 /** Opens the waitlist modal (hero and brands buttons on the home boards). */
 export function WaitlistButton({ children, variant = 'primary', size = 'lg', className = '', userHint }: {
-  children: React.ReactNode; variant?: 'primary' | 'dark'; size?: 'md' | 'lg'; className?: string; userHint?: string
+  children: React.ReactNode; variant?: 'primary' | 'dark' | 'link'; size?: 'md' | 'lg'; className?: string; userHint?: string
 }) {
   const openModal = useAuthStore(state => state.openModal)
+  if (variant === 'link') {
+    return (
+      <button type="button" data-intent={userHint} onClick={() => openModal('register')}
+        className={`ink-focus inline-flex min-h-touch items-center font-bold text-yellow underline ${className}`}>
+        {children}
+      </button>
+    )
+  }
   const styles = variant === 'primary'
     ? 'ink-arena-cut bg-yellow text-ink hover:brightness-110 pl-7 pr-10'
     : 'rounded-ink bg-ink text-yellow px-7'
