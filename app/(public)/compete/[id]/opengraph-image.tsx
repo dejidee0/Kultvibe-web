@@ -1,0 +1,23 @@
+import { ogCard, ogContentType, ogFetch, ogSize } from '@/lib/og'
+import { brand } from '@/lib/brand'
+import type { TournamentDetail } from '@/lib/api/client'
+
+export const size = ogSize
+export const contentType = ogContentType
+export const revalidate = 300
+export const alt = `Tournament on ${brand.name}`
+
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' })
+
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const t = /^[0-9a-f-]{36}$/i.test(id) ? await ogFetch<TournamentDetail>(`/api/tournaments/${id}`) : null
+  if (!t) return ogCard({ eyebrow: 'Compete', title: 'Tournaments', stat: 'Free entry', detail: brand.oneLiner })
+  const prize = t.prizeBreakdown?.[0] ?? t.prizeDescription
+  return ogCard({
+    eyebrow: [t.game, t.platform].filter(Boolean).join(' · '),
+    title: t.title ?? 'Tournament',
+    stat: t.status === 'Completed' && t.placements?.[0] ? `Champion: ${t.placements[0].player.handle}` : `${when(t.startsAt)} · ${t.spotsLeft > 0 ? brand.foundersCup.spotsLeft(t.spotsLeft) : brand.foundersCup.full}`,
+    detail: prize ? `Prize: ${prize}` : 'Free entry',
+  })
+}
