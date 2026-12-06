@@ -2,8 +2,8 @@
 
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { authApi, onSessionChange, refreshSession, setSession, type AuthResponse, type UserDto } from '@/lib/api/client'
-import { accountsOpen } from './flags'
+import { api, authApi, onSessionChange, refreshSession, setSession, type AuthResponse, type UserDto } from '@/lib/api/client'
+import { envAccountsMode, parseAccountsMode, phoneVerificationEnabled, type AccountsMode } from './flags'
 import { captureAttribution } from '@/lib/referral'
 
 // Session state for the whole app. The API is the authority: this only mirrors who the
@@ -25,14 +25,36 @@ function setMarker(on: boolean) {
     : `${SESSION_MARKER}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
 }
 
+/** Runtime switches from the API (accounts mode, phone step). Cached 30 seconds, like the API response. */
+export function usePublicConfig() {
+  return useQuery({ queryKey: ['public-config'], queryFn: api.publicConfig, staleTime: 30_000, retry: 1, refetchOnWindowFocus: true })
+}
+
+/** Closed, Preview or Open. Falls back to NEXT_PUBLIC_ACCOUNTS_OPEN only if the API cannot be reached. */
+export function useAccountsMode(): { mode: AccountsMode; ready: boolean } {
+  const config = usePublicConfig()
+  const mode = parseAccountsMode(config.data?.accountsMode)
+  if (mode) return { mode, ready: true }
+  return { mode: envAccountsMode(), ready: config.isError }
+}
+
+/** The phone step shows when the API says phone verification is on (env var as fallback). */
+export function usePhoneVerification(): boolean {
+  const config = usePublicConfig()
+  return config.data ? config.data.phoneVerification : phoneVerificationEnabled()
+}
+
 function SessionProvider({ children }: { children: ReactNode }) {
-  const enabled = accountsOpen()
+  const { mode, ready } = useAccountsMode()
+  const enabled = ready && mode !== 'Closed'
   const queryClient = useQueryClient()
-  const [status, setStatus] = useState<Status>(enabled ? 'loading' : 'disabled')
+  const [status, setStatus] = useState<Status>('loading')
   const [user, setUser] = useState<UserDto | null>(null)
 
   useEffect(() => {
-    if (!enabled) return
+    if (!ready) return
+    if (!enabled) { setStatus('disabled'); return }
+    setStatus(current => (current === 'disabled' ? 'loading' : current))
     const off = onSessionChange(session => {
       setUser(session?.user ?? null)
       setStatus(session ? 'signed-in' : 'signed-out')
@@ -42,7 +64,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
     // Silent refresh on load restores the session from the HttpOnly cookie.
     refreshSession().then(session => { if (!session) { setStatus('signed-out'); setMarker(false) } })
     return off
-  }, [enabled, queryClient])
+  }, [enabled, ready, queryClient])
 
   // Refresh a minute before the 15-minute access token expires.
   useEffect(() => {
@@ -93,5 +115,6 @@ export function useUpdateProfile() {
 }
 
 export function useOAuthProviders() {
-  return useQuery({ queryKey: ['oauth-providers'], queryFn: authApi.oauthProviders, enabled: accountsOpen(), staleTime: 5 * 60_000, retry: 0 })
+  const { mode, ready } = useAccountsMode()
+  return useQuery({ queryKey: ['oauth-providers'], queryFn: authApi.oauthProviders, enabled: ready && mode === 'Open', staleTime: 5 * 60_000, retry: 0 })
 }

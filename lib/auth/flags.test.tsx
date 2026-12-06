@@ -1,6 +1,8 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AccountsGate } from '@/components/auth/AuthFrame'
+import { api } from '@/lib/api/client'
 import { accountsOpen, safeReturnTo } from './flags'
 
 describe('safeReturnTo', () => {
@@ -26,17 +28,38 @@ describe('NEXT_PUBLIC_ACCOUNTS_OPEN', () => {
     expect(accountsOpen()).toBe(true)
   })
 
-  it('shows "accounts open soon" with the waitlist instead of the form while off', () => {
-    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', '')
-    render(<AccountsGate><form aria-label="login form" /></AccountsGate>)
-    expect(screen.getByRole('heading', { name: 'Accounts open soon' })).toBeInTheDocument()
+
+})
+
+describe('AccountsGate (runtime mode from GET /api/public/config)', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
+  const renderGate = () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    return render(<QueryClientProvider client={client}><AccountsGate><form aria-label="login form" /></AccountsGate></QueryClientProvider>)
+  }
+  const config = (accountsMode: string) => ({ accountsMode, phoneVerification: false, oAuthGoogle: false, oAuthDiscord: false })
+
+  it('shows "accounts open soon" with the waitlist instead of the form while Closed', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', 'true')
+    vi.spyOn(api, 'publicConfig').mockResolvedValue(config('Closed'))
+    renderGate()
+    expect(await screen.findByRole('heading', { name: 'Accounts open soon' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /join the waitlist/i })).toBeInTheDocument()
     expect(screen.queryByRole('form', { name: 'login form' })).toBeNull()
   })
 
-  it('renders the real screen when on', () => {
-    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', 'true')
-    render(<AccountsGate><form aria-label="login form" /></AccountsGate>)
-    expect(screen.getByRole('form', { name: 'login form' })).toBeInTheDocument()
+  it('renders the real screen in Preview and Open, whatever the env var says', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', '')
+    vi.spyOn(api, 'publicConfig').mockResolvedValue(config('Preview'))
+    renderGate()
+    expect(await screen.findByRole('form', { name: 'login form' })).toBeInTheDocument()
+  })
+
+  it('falls back to NEXT_PUBLIC_ACCOUNTS_OPEN only when the API cannot be reached', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', '')
+    vi.spyOn(api, 'publicConfig').mockRejectedValue(new Error('offline'))
+    renderGate()
+    // usePublicConfig retries once before giving up, so allow longer than the default 1s.
+    expect(await screen.findByRole('heading', { name: 'Accounts open soon' }, { timeout: 5000 })).toBeInTheDocument()
   })
 })
