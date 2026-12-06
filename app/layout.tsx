@@ -29,6 +29,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  // Resolves generated share images (/og/home, /compete/[id]/opengraph-image…) to absolute URLs.
+  metadataBase: new URL("https://www.kultvibe.com"),
   title: brand.siteTitle,
   description: brand.siteDescription,
   openGraph: {

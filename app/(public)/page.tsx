@@ -6,11 +6,17 @@ import { heroImages, scene } from '@/lib/media'
 import { getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
 import { streamsData } from '@/lib/streamsData'
 import { Eyebrow, GiftGrid, Gutter, SceneTile, SectionHead, TileChip } from '@/components/site/Kit'
-import { FeaturedTournament, TopPlayers } from '@/components/site/HomeLive'
+import { FeaturedTournament, FoundersCupBanner, TopPlayers } from '@/components/site/HomeLive'
 import GetInEarly, { WaitlistButton } from '@/components/site/GetInEarly'
 
 // Reference: HomeMobile (390, primary) and HomeDesktop (1440).
-export const metadata: Metadata = { title: brand.siteTitle, description: brand.siteDescription }
+// Share card: K mark, tagline and one live stat (app/og/home). Other pages keep the layout's image.
+export const metadata: Metadata = {
+  title: brand.siteTitle,
+  description: brand.siteDescription,
+  openGraph: { title: brand.siteTitle, description: brand.siteDescription, url: 'https://www.kultvibe.com', siteName: brand.name, type: 'website', images: [{ url: '/og/home', width: 1200, height: 630, alt: brand.name }] },
+  twitter: { card: 'summary_large_image', title: brand.siteTitle, description: brand.siteDescription, images: ['/og/home'] },
+}
 
 export default async function Homepage() {
   const count = await getWaitlistCount()
@@ -40,6 +46,9 @@ export default async function Homepage() {
           <FeaturedTournament />
         </Gutter>
       </section>
+
+      {/* Founders Cup banner: only while an admin has featured a tournament */}
+      <FoundersCupBanner />
 
       {/* Pillars */}
       <section aria-label="Compete, Stream, Earn" className="lg:bg-graphite">

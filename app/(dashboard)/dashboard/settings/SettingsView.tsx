@@ -10,9 +10,9 @@ import { toast } from '@/components/ui/Toast'
 import { AccountGate, DashTitle, Panel } from '@/components/dashboard/DashKit'
 import { FoundingBadge, PlayerAvatar } from '@/components/site/Player'
 import { FormError } from '@/components/auth/AuthFrame'
-import { api, ApiError } from '@/lib/api/client'
-import { phoneVerificationEnabled } from '@/lib/auth/flags'
-import { useMe, useSession, useUpdateProfile } from '@/lib/auth/session'
+import { api, ApiError, uploadSigned } from '@/lib/api/client'
+
+import { useMe, usePhoneVerification, useSession, useUpdateProfile } from '@/lib/auth/session'
 import { brand } from '@/lib/brand'
 
 // C7 Settings: profile edit (handle, avatar, bio, city, region, main game), security
@@ -31,23 +31,8 @@ function AvatarField() {
   async function upload(file: File) {
     setBusy(true)
     try {
-      const sig = await api.avatarSignature()
-      const formats = (sig.allowedFormats ?? 'jpg,jpeg,png,webp').split(',')
-      const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') ?? ''
-      if (!formats.includes(ext) && !(ext === 'jpg' && formats.includes('jpeg'))) throw new Error('Use a JPG, PNG or WebP image.')
-      if (file.size > sig.maxBytes) throw new Error(`That image is too big. The limit is ${Math.round(sig.maxBytes / 1024 / 1024)} MB.`)
-      const form = new FormData()
-      form.set('file', file)
-      form.set('api_key', sig.apiKey ?? '')
-      form.set('timestamp', String(sig.timestamp))
-      form.set('signature', sig.signature ?? '')
-      form.set('folder', sig.folder ?? '')
-      form.set('public_id', sig.publicId ?? '')
-      form.set('allowed_formats', sig.allowedFormats ?? '')
-      const uploaded = await fetch(sig.uploadUrl ?? '', { method: 'POST', body: form })
-      if (!uploaded.ok) throw new Error('The upload did not go through. Try another image.')
-      const result = await uploaded.json() as { public_id?: string }
-      await api.confirmAvatar(result.public_id ?? `${sig.folder}/${sig.publicId}`)
+      const publicId = await uploadSigned(file, await api.avatarSignature())
+      await api.confirmAvatar(publicId)
       await refresh()
       toast({ title: 'Profile photo updated' })
     } catch (e) {
@@ -198,6 +183,8 @@ function DataSection() {
 function Settings() {
   const { signOut } = useSession()
   const { data: me } = useMe()
+  const phone = usePhoneVerification()
+  const update = useUpdateProfile()
   const [tab, setTab] = useState('profile')
   const row = (label: string, value: React.ReactNode, action?: React.ReactNode) => (
     <li className="flex min-h-14 items-center justify-between gap-3 border-b border-line last:border-b-0">
@@ -216,8 +203,14 @@ function Settings() {
               {row('Email', <>{me?.email} {me?.emailVerified && <span className="text-yellow">· Verified</span>}</>)}
               {row('Password', 'Change it with a reset code', <Link href="/forgot-password" className="ink-focus flex min-h-touch items-center text-sm font-bold text-yellow">Change</Link>)}
               {row('Account type', me?.userType ?? '—')}
+              {row('Marketing emails', me?.marketingConsent ? 'On: news, tournaments and offers' : 'Off',
+                <button type="button" disabled={!me || update.isPending} aria-pressed={!!me?.marketingConsent}
+                  onClick={() => update.mutate({ marketingConsent: !me?.marketingConsent })}
+                  className="ink-focus flex min-h-touch items-center text-sm font-bold text-yellow disabled:opacity-60">
+                  {me?.marketingConsent ? 'Turn off' : 'Turn on'}
+                </button>)}
             </ul>
-            {phoneVerificationEnabled() && <Panel title="Phone">{<PhoneSection />}</Panel>}
+            {phone && <Panel title="Phone">{<PhoneSection />}</Panel>}
           </div>
         ) },
         { value: 'data', label: 'Your data', content: <DataSection /> },

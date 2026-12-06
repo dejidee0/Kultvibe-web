@@ -12,6 +12,8 @@ export const useCityRivalry = () => useQuery({ queryKey: ['city-rivalry'], query
 export const useRecruiters = () => useQuery({ queryKey: ['recruiters'], queryFn: () => api.recruiters() })
 export const useTiers = () => useQuery({ queryKey: ['tiers'], queryFn: api.tiers, staleTime: 60 * 60_000 })
 export const useTournaments = (q: TournamentQuery) => useQuery({ queryKey: ['tournaments', q], queryFn: () => api.tournaments(q) })
+/** The admin-featured tournament (homepage banner); null while none is featured. */
+export const useFeaturedTournament = () => useQuery({ queryKey: ['tournaments', 'featured'], queryFn: api.featuredTournament, staleTime: 30_000 })
 export const usePlayer = (handle: string) => useQuery({ queryKey: ['player', handle.toLowerCase()], queryFn: () => api.player(handle), retry: 0 })
 export const useSearch = (q: string) => useQuery({ queryKey: ['search', q], queryFn: () => api.search(q), enabled: q.trim().length >= 2, staleTime: 60_000 })
 

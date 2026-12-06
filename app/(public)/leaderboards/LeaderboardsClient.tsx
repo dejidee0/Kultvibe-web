@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { FilterChips } from '@/components/ui/Chip'
 import Tabs from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { Eyebrow, Gutter, RankEmblem } from '@/components/site/Kit'
 import { PlayerAvatar, PlayerName } from '@/components/site/Player'
 import type { LeaderboardQuery, LeaderboardRow } from '@/lib/api/client'
-import { useLeaderboard, useRecruiters } from '@/lib/api/queries'
+import { useLeaderboard, useRecruiters, useTiers } from '@/lib/api/queries'
 import { CityRivalryBoard } from '@/components/site/CompeteBlocks'
 import { brand } from '@/lib/brand'
 import { tierLabel } from '@/lib/media'
@@ -40,6 +41,31 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
   )
 }
 
+
+/** Empty board: the 8 tiers as a ladder (Arena King at the top), so the climb is visible before anyone is on it. */
+function TierLadder() {
+  const { data } = useTiers()
+  const fallback = ['Gravel', 'CopperShield', 'IronFang', 'Savanna', 'Lion', 'Obsidian', 'DiamondFang', 'ArenaKing']
+  const tiers = data?.length ? data : fallback.map((tier, i) => ({ tier, label: tierLabel(tier), minElo: i === 0 ? 0 : null }))
+  return (
+    <div data-tier-ladder className="flex flex-col gap-5">
+      <div>
+        <h2 className="ink-display text-[32px] leading-none lg:text-[44px]">{brand.boards.firstOnBoard}</h2>
+        <p className="mt-2 max-w-[560px] text-sm text-chalk-muted lg:text-base">{brand.boards.firstOnBoardBody}</p>
+      </div>
+      <ol className="flex flex-col gap-2" aria-label="Rank tiers, highest first">
+        {[...tiers].reverse().map((t, i) => (
+          <li key={t.tier} className="flex min-h-14 items-center gap-3 bg-graphite px-4 py-2" style={{ marginLeft: `${Math.min(i, 7) * 4}%` }}>
+            <RankEmblem tier={t.tier ?? 'Gravel'} size={36} />
+            <span className="flex-1 font-bold">{t.label ?? tierLabel(t.tier ?? 'Gravel')}</span>
+            {typeof t.minElo === 'number' && <span className="tabular text-sm text-muted">{t.minElo.toLocaleString('en-NG')}+ ELO</span>}
+          </li>
+        ))}
+      </ol>
+      <Link href="/compete" className="ink-focus inline-flex min-h-touch w-fit items-center font-bold text-yellow underline">Find a tournament</Link>
+    </div>
+  )
+}
 function PlayersBoard() {
   const [period, setPeriod] = useState<'weekly' | 'monthly' | 'all'>('all')
   const [game, setGame] = useState('all')
@@ -71,6 +97,7 @@ function PlayersBoard() {
       </div>
 
       {isLoading ? <Loading /> : isError ? <ErrorState body="We could not load the leaderboard." action={{ label: 'Try again', onClick: () => void refetch() }} />
+        : rows.length === 0 && page === 1 && game === 'all' && place === 'all' && period === 'all' ? <TierLadder />
         : rows.length === 0 ? <EmptyState title="No ranked players yet" body={period === 'all' ? 'Ranks appear here after the first recorded matches.' : 'Nobody has gained ELO in this period yet.'} action={{ label: 'Find a tournament', href: '/compete' }} />
         : (
           <>

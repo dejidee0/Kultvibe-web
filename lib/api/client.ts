@@ -40,6 +40,11 @@ export type RecordMatchRequest = Schemas['RecordMatchRequest']
 export type AdminUser = Strict<Schemas['AdminUserDto']>
 export type SourceRow = Strict<Schemas['SourceBreakdownRowDto']>
 export type FoundingSettings = Strict<Schemas['FoundingSettingsDto']>
+export type AccountsSettings = Strict<Schemas['AccountsSettingsDto']>
+export type PublicConfig = Strict<Schemas['PublicConfigDto']>
+export type TournamentPlacement = Strict<Schemas['TournamentPlacementDto']>
+export type PlayerPlacement = Strict<Schemas['PlayerPlacementDto']>
+export type AccountsMode = 'Closed' | 'Preview' | 'Open'
 export type Paged<T> = { items: T[]; total: number; page: number; pageSize: number; totalPages: number }
 
 export class ApiError extends Error {
@@ -128,6 +133,22 @@ async function authed<T>(path: string, init: RequestInit & { json?: unknown } = 
   }
 }
 
+/** Authenticated download (CSV): same refresh rules as authed, returns the body as a Blob. */
+async function authedBlob(path: string): Promise<Blob> {
+  const base = apiBaseUrl()
+  if (!accessToken || Date.now() > accessTokenExpiresAt - 30_000) await refreshSession()
+  const get = () => fetch(`${base}${path}`, { headers: { Authorization: `Bearer ${accessToken ?? ''}` }, credentials: 'omit' })
+  let response: Response
+  try {
+    response = await get()
+    if (response.status === 401 && (await refreshSession())) response = await get()
+  } catch {
+    throw new ApiError('We could not reach KultVibe. Check your connection and try again.', 0)
+  }
+  if (!response.ok) throw new ApiError(response.status === 403 ? 'Admins only.' : 'Download failed. Please try again.', response.status)
+  return response.blob()
+}
+
 type Message = { message?: string | null }
 
 export const authApi = {
@@ -169,6 +190,8 @@ export const api = {
   cityRivalry: () => send<CityRivalry>('/api/leaderboards/cities'),
   recruiters: (page = 1, pageSize = 20) => send<Paged<Recruiter>>(`/api/leaderboards/recruiters${qs({ page, pageSize })}`),
   tiers: () => send<RankTier[]>('/api/leaderboards/tiers'),
+  publicConfig: () => send<PublicConfig>('/api/public/config'),
+  featuredTournament: () => send<TournamentItem | null>('/api/tournaments/featured'),
   tournaments: (q: TournamentQuery) => send<Paged<TournamentItem>>(`/api/tournaments${qs(q)}`),
   tournament: (tournamentId: string) => maybeAuthed<TournamentDetail>(`/api/tournaments/${id(tournamentId)}`),
   register: (tournamentId: string) => authed<TournamentDetail>(`/api/tournaments/${id(tournamentId)}/registration`, { method: 'POST' }),
@@ -215,5 +238,38 @@ export const api = {
     sources: () => authed<SourceRow[]>('/api/admin/signups/sources'),
     founding: () => authed<FoundingSettings>('/api/admin/settings/founding-members'),
     saveFounding: (limit: number) => authed<FoundingSettings>('/api/admin/settings/founding-members', { method: 'PUT', json: { limit } }),
+    accounts: () => authed<AccountsSettings>('/api/admin/settings/accounts'),
+    saveAccounts: (body: { mode?: AccountsMode; previewAllowList?: string[] }) => authed<AccountsSettings>('/api/admin/settings/accounts', { method: 'PUT', json: body }),
+    tournament: (tournamentId: string) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}`),
+    markPlaces: (tournamentId: string, body: { firstHandle: string; secondHandle?: string; thirdHandle?: string }) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}/places`, { method: 'POST', json: body }),
+    sponsorLogoSignature: (tournamentId: string) => authed<AvatarSignature>(`/api/admin/tournaments/${id(tournamentId)}/sponsor-logo/signature`, { method: 'POST' }),
+    confirmSponsorLogo: (tournamentId: string, publicId: string) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}/sponsor-logo`, { method: 'PUT', json: { publicId } }),
+    removeSponsorLogo: (tournamentId: string) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}/sponsor-logo`, { method: 'DELETE' }),
+    /** CSV as a Blob (admin only); the caller saves it. */
+    registrationsCsv: (tournamentId: string) => authedBlob(`/api/admin/tournaments/${id(tournamentId)}/registrations.csv`),
   },
+}
+
+/**
+ * Signed upload straight to Cloudinary (the API signs; the file never passes through it).
+ * Checks type and size first so the user gets a clear message. Returns the uploaded public id.
+ */
+export async function uploadSigned(file: File, sig: AvatarSignature): Promise<string> {
+  const formats = (sig.allowedFormats ?? 'jpg,jpeg,png,webp').split(',')
+  const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') ?? ''
+  if (!formats.includes(ext) && !(ext === 'jpg' && formats.includes('jpeg'))) throw new Error('Use a JPG, PNG or WebP image.')
+  if (file.size > sig.maxBytes) throw new Error(`That image is too big. The limit is ${Math.max(1, Math.round(sig.maxBytes / 1024 / 1024))} MB.`)
+  const form = new FormData()
+  form.set('file', file)
+  form.set('api_key', sig.apiKey ?? '')
+  form.set('timestamp', String(sig.timestamp))
+  form.set('signature', sig.signature ?? '')
+  form.set('folder', sig.folder ?? '')
+  form.set('public_id', sig.publicId ?? '')
+  form.set('allowed_formats', sig.allowedFormats ?? '')
+  let uploaded: Response
+  try { uploaded = await fetch(sig.uploadUrl ?? '', { method: 'POST', body: form }) } catch { throw new Error('The upload did not go through. Check your connection.') }
+  if (!uploaded.ok) throw new Error('The upload did not go through. Try another image.')
+  const result = await uploaded.json().catch(() => ({})) as { public_id?: string }
+  return result.public_id ?? `${sig.folder}/${sig.publicId}`
 }

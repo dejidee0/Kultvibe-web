@@ -7,8 +7,9 @@ import BrandMark from '@/components/layout/shell/BrandMark'
 import { WaitlistButton } from '@/components/site/GetInEarly'
 import { brand } from '@/lib/brand'
 import { heroImages } from '@/lib/media'
-import { accountsOpen } from '@/lib/auth/flags'
+import { useAccountsMode } from '@/lib/auth/session'
 import { cn } from '@/lib/cn'
+import LegalLinks from '@/components/layout/LegalLinks'
 
 // Reference: AuthDesktop (split screen) and the B-series mobile boards (form only).
 
@@ -36,13 +37,14 @@ export function AuthFrame({ title, subtitle, back, children }: { title: string; 
           <h1 className="ink-display text-[44px] lg:text-[52px]">{title}</h1>
           {subtitle && <div className="text-[15px] leading-relaxed text-chalk-muted">{subtitle}</div>}
           {children}
+          <LegalLinks className="mt-6 justify-center" />
         </div>
       </main>
     </div>
   )
 }
 
-/** Shown on every account screen while NEXT_PUBLIC_ACCOUNTS_OPEN is off. */
+/** Shown on every account screen while accounts are Closed. */
 export function AccountsClosed() {
   return (
     <AuthFrame title={brand.waitlist.loginTitle} subtitle={brand.waitlist.accountsLater}>
@@ -54,9 +56,20 @@ export function AccountsClosed() {
   )
 }
 
-/** Renders the closed state unless accounts are open. */
+/** Renders the closed state while accounts are Closed (runtime mode from the API). Preview and Open show the screen. */
 export function AccountsGate({ children }: { children: ReactNode }) {
-  return accountsOpen() ? <>{children}</> : <AccountsClosed />
+  const { mode, ready } = useAccountsMode()
+  if (!ready) {
+    return (
+      <AuthFrame title="KultVibe">
+        <div role="status" aria-label="Loading" className="flex flex-col gap-3 pt-2">
+          <div className="h-14 animate-pulse rounded-ink bg-graphite motion-reduce:animate-none" />
+          <div className="h-14 animate-pulse rounded-ink bg-graphite motion-reduce:animate-none" />
+        </div>
+      </AuthFrame>
+    )
+  }
+  return mode === 'Closed' ? <AccountsClosed /> : <>{children}</>
 }
 
 export function SubmitButton({ busy, children, className }: { busy?: boolean; children: ReactNode; className?: string }) {

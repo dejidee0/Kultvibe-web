@@ -90,6 +90,38 @@ export const brand = {
     earlyBody: 'Join the waitlist and be first into the first tournaments.',
     earlyButton: 'Join',
   },
+  legal: {
+    /** "Last updated" on /terms and /privacy. Same value as the API's LegalTerms.Version (what a new account accepts). */
+    publishedAt: '2026-12-06',
+    /** Registered business name and RC/BN number. Empty until CAC registration: the sentence part is hidden. */
+    operator: '' as string,
+    draftLabel: 'Draft: pending legal review',
+    consentLabel: ["I'm 18 or older and I agree to the ", 'Terms', ' and ', 'Privacy Policy'] as const,
+    consentRequired: 'Tick the box to confirm you are 18 or older and accept the Terms and Privacy Policy',
+    marketingLabel: 'Send me news about tournaments, features and offers (optional)',
+    waitlistPrivacy: ['By joining you agree to our ', 'Privacy Policy'] as const,
+    termsTitle: 'Terms of Service',
+    privacyTitle: 'Privacy Policy',
+    contents: 'Contents',
+  },
+  preview: {
+    registerNote: 'Early access is invite-only right now.',
+    registerNoteCta: 'Not on the list? Join the waitlist.',
+    notOnList: 'Accounts are not open to everyone yet. Join the waitlist to hear first.',
+  },
+  foundersCup: {
+    eyebrow: 'Founders Cup',
+    comingTitle: 'Founders Cup coming soon',
+    comingBody: 'Our first tournament is on the way. Join the waitlist and we will tell you the moment registration opens.',
+    register: 'Register',
+    previewCta: 'Join the waitlist to compete',
+    spotsLeft: (n: number) => (n === 1 ? '1 spot left' : `${n} spots left`),
+    full: 'Full',
+  },
+  boards: {
+    firstOnBoard: 'Be the first on the board',
+    firstOnBoardBody: 'Play a recorded match to get ranked. Everyone starts at 1000 ELO in Gravel; here is the climb to Arena King.',
+  },
 } as const
 
 export type UserType = keyof typeof brand.userTypes

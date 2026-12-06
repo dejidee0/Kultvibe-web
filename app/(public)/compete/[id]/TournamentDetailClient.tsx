@@ -11,7 +11,9 @@ import { toast } from '@/components/ui/Toast'
 import { Gutter, Meter, TileChip } from '@/components/site/Kit'
 import { formatLabel, tournamentState } from '@/components/site/Cards'
 import { WaitlistButton } from '@/components/site/GetInEarly'
-import { PlayerAvatar, PlayerName, formatDate } from '@/components/site/Player'
+import { PlayerAvatar, PlayerName, formatDate, placeLabel } from '@/components/site/Player'
+import { RichText } from '@/lib/markdown'
+import { brand } from '@/lib/brand'
 import { ApiError } from '@/lib/api/client'
 import { useRegisterForTournament, useTournament, useWithdrawFromTournament } from '@/lib/api/queries'
 import { useSession } from '@/lib/auth/session'
@@ -79,29 +81,71 @@ export default function TournamentDetailClient({ id }: { id: string }) {
     action = <div className="flex min-h-12 items-center justify-center rounded-ink bg-line text-sm font-bold uppercase text-muted">{state.label}</div>
   }
 
+  const facts: [string, string][] = [
+    ['Format', formatLabel(t.format)],
+    ['Starts', formatDate(t.startsAt, true)],
+    ...(t.checkInAt ? [['Check-in', formatDate(t.checkInAt, true)] as [string, string]] : []),
+    ['Registration closes', formatDate(t.registrationDeadline, true)],
+    ...(t.platform ? [['Platform', t.platform] as [string, string]] : []),
+    ['Minimum ELO', t.minElo ? t.minElo.toLocaleString('en-NG') : 'None'],
+  ]
+  const hasPrize = !!t.prizeDescription || t.prizeBreakdown.length > 0
   const overview = (
     <div className="flex flex-col gap-8">
-      <dl className="tabular grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
-        {[['Format', formatLabel(t.format)], ['Starts', formatDate(t.startsAt, true)], ['Registration closes', formatDate(t.registrationDeadline, true)], ['Minimum ELO', t.minElo ? t.minElo.toLocaleString('en-NG') : 'None']].map(([k, v]) => (
+      {t.placements.length > 0 && (
+        <section aria-labelledby="podium-h" data-podium>
+          <h2 id="podium-h" className="ink-display text-[28px] lg:text-[32px]">Winners</h2>
+          <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+            {t.placements.map(pl => (
+              <li key={pl.place} className={`flex min-h-16 min-w-0 items-center gap-3 bg-graphite px-4 py-3 ${pl.place === 1 ? 'border-2 border-yellow' : 'border border-line'}`}>
+                <span className="ink-display tabular text-[28px] text-yellow">{placeLabel(pl.place)}</span>
+                <PlayerAvatar player={pl.player} /><PlayerName player={pl.player} badge="compact" className="min-w-0" />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <dl className="tabular grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3">
+        {facts.map(([k, v]) => (
           <div key={k} className="bg-graphite p-4"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 text-[15px] font-bold">{v}</dd></div>
         ))}
       </dl>
-      {t.prizeDescription && (
-        <section aria-labelledby="prize-h"><h2 id="prize-h" className="ink-display text-[28px] lg:text-[32px]">Prize</h2><p className="mt-2 text-[15px] text-chalk-muted">{t.prizeDescription}{t.sponsorName ? ` · Sponsored by ${t.sponsorName}` : ''}</p></section>
+      {hasPrize && (
+        <section aria-labelledby="prize-h">
+          <h2 id="prize-h" className="ink-display text-[28px] lg:text-[32px]">Prize</h2>
+          {t.prizeBreakdown.length > 0 && (
+            <ul data-prize-breakdown className="tabular mt-2 flex flex-col gap-1.5">
+              {t.prizeBreakdown.map(line => <li key={line} className="border-l-4 border-yellow bg-graphite px-4 py-2.5 text-[15px] font-bold">{line}</li>)}
+            </ul>
+          )}
+          {t.prizeDescription && <p className="mt-2 text-[15px] text-chalk-muted">{t.prizeDescription}</p>}
+        </section>
+      )}
+      {(t.sponsorName || t.sponsorLogoUrl) && (
+        <section aria-label="Sponsor" className="flex items-center gap-4 border border-line bg-graphite p-4">
+          {t.sponsorLogoUrl && <Image src={t.sponsorLogoUrl} alt={t.sponsorName ? `${t.sponsorName} logo` : 'Sponsor logo'} width={96} height={48} unoptimized className="h-12 w-auto max-w-[120px] object-contain" />}
+          <div className="text-sm text-chalk-muted">Sponsored by <span className="font-bold text-chalk">{t.sponsorName ?? 'our partner'}</span></div>
+        </section>
       )}
       <section aria-labelledby="sched-h"><h2 id="sched-h" className="ink-display text-[28px] lg:text-[32px]">Schedule</h2><div className="mt-2"><Prose text={t.schedule} empty="The schedule is posted before the start." /></div></section>
     </div>
   )
 
+  const spots = (
+    <div data-spots-left className="tabular mb-3 flex items-center justify-between gap-3 text-sm">
+      <span className="text-chalk-muted">{t.registeredCount} of {t.capacity} registered</span>
+      <span className={t.spotsLeft > 0 ? 'font-bold text-yellow' : 'font-bold text-error'}>{t.spotsLeft > 0 ? brand.foundersCup.spotsLeft(t.spotsLeft) : brand.foundersCup.full}</span>
+    </div>
+  )
   const players = t.players.length ? (
-    <ol className="flex flex-col gap-2">
+    <>{spots}<ol className="flex flex-col gap-2">
       {t.players.map((p, i) => (
         <li key={p.handle} className="tabular flex min-h-12 items-center gap-3 bg-graphite px-4">
           <span className="ink-display w-7 text-xl text-yellow">{i + 1}</span><PlayerAvatar player={p} /><PlayerName player={p} badge="compact" />
         </li>
       ))}
-    </ol>
-  ) : <EmptyState title="No players yet" body="Be the first to register." />
+    </ol></>
+  ) : <>{spots}<EmptyState title="No players yet" body="Be the first to register." /></>
 
   const results = t.matches.filter(m => !m.isReversal).length ? (
     <ol className="flex flex-col gap-2">
@@ -136,7 +180,7 @@ export default function TournamentDetailClient({ id }: { id: string }) {
             { value: 'overview', label: 'Overview', content: overview },
             { value: 'players', label: `Players (${t.registeredCount})`, content: players },
             { value: 'results', label: 'Results', content: results },
-            { value: 'rules', label: 'Rules', content: <Prose text={t.rules} empty="Rules are posted before the start." /> },
+            { value: 'rules', label: 'Rules', content: t.rules?.trim() ? <RichText text={t.rules} /> : <p className="text-chalk-muted">Rules are posted before the start.</p> },
           ]} />
         </div>
 
@@ -146,6 +190,9 @@ export default function TournamentDetailClient({ id }: { id: string }) {
           <Meter value={(t.registeredCount / Math.max(1, t.capacity)) * 100} track="bg-line" fill="bg-yellow" label={`${t.registeredCount} of ${t.capacity} places taken`} />
           <div className="tabular text-sm text-chalk-muted">{t.registeredCount} of {t.capacity} places taken{t.registrationOpen ? ` · ${left} left` : ''}</div>
           {action}
+          {t.communityLink
+            ? <a data-community-link href={t.communityLink} target="_blank" rel="noopener noreferrer" className="ink-focus flex min-h-12 items-center justify-center rounded-ink border-2 border-chalk text-sm font-bold uppercase tracking-[0.04em]">{/discord/i.test(t.communityLink) ? 'Join the Discord' : 'Join the WhatsApp group'}</a>
+            : t.hasCommunityLink && <p className="text-xs text-chalk-muted">Registered players get the group chat link here.</p>}
           <p className="text-xs leading-normal text-muted">Registration closes {formatDate(t.registrationDeadline, true)} or when every place is taken.{t.minElo ? ` Needs ${t.minElo.toLocaleString('en-NG')} ELO in ${t.game}.` : ''}</p>
         </aside>
       </Gutter>

@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useLeaderboard, useTournaments } from '@/lib/api/queries'
+import { useFeaturedTournament, useLeaderboard, useTournaments } from '@/lib/api/queries'
+import { useAccountsMode } from '@/lib/auth/session'
 import { brand } from '@/lib/brand'
 import { scene, tierLabel } from '@/lib/media'
 import { Meter, SceneTile, TileChip } from './Kit'
@@ -58,5 +59,39 @@ export function TopPlayers() {
         </li>
       ))}
     </ol>
+  )
+}
+
+/**
+ * Founders Cup banner under the hero: the tournament an admin marked Featured. Hidden while none is.
+ * Registration needs an account, so outside Open mode the button goes to the waitlist instead.
+ */
+export function FoundersCupBanner() {
+  const { data: t } = useFeaturedTournament()
+  const { mode } = useAccountsMode()
+  if (!t) return null
+  const prize = t.prizeBreakdown?.length ? t.prizeBreakdown.join(' · ') : t.prizeDescription
+  const full = t.spotsLeft <= 0
+  return (
+    <section aria-labelledby="featured-cup-heading" data-featured-tournament className="border-y-4 border-yellow bg-graphite">
+      <div className="mx-auto grid max-w-[1440px] gap-5 px-5 py-8 md:px-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:py-10 desk:px-20">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="text-xs font-bold uppercase tracking-[0.14em] text-yellow">{brand.foundersCup.eyebrow}</div>
+          <h2 id="featured-cup-heading" className="ink-display break-words text-[40px] leading-none lg:text-[56px]">{t.title}</h2>
+          <div className="tabular flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-chalk-muted lg:text-[15px]">
+            <span>{t.game}{t.platform ? ` · ${t.platform}` : ''}</span>
+            <span>{formatDate(t.startsAt, true)}</span>
+            <span className={full ? 'text-error' : 'text-chalk'}>{full ? brand.foundersCup.full : brand.foundersCup.spotsLeft(t.spotsLeft)}</span>
+          </div>
+          {prize && <p className="tabular break-words text-base font-bold text-chalk lg:text-lg">{prize}</p>}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+          {mode === 'Open'
+            ? <Link href={`/compete/${t.id}`} className="ink-focus ink-arena-cut inline-flex min-h-[52px] items-center justify-center bg-yellow pl-7 pr-10 text-base font-bold uppercase tracking-[0.04em] text-ink hover:brightness-110">{brand.foundersCup.register}</Link>
+            : <WaitlistButton>{brand.foundersCup.previewCta}</WaitlistButton>}
+          {mode !== 'Open' && <Link href={`/compete/${t.id}`} className="ink-focus inline-flex min-h-touch items-center justify-center text-sm font-bold text-yellow underline">Details</Link>}
+        </div>
+      </div>
+    </section>
   )
 }

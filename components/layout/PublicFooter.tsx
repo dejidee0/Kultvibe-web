@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { brand } from '@/lib/brand'
 import BrandMark from './shell/BrandMark'
+import LegalLinks from './LegalLinks'
 
 // Reference: HomeDesktop / HomeMobile footer. Only routes that exist are linked;
-// Terms and Privacy join when those pages are built.
+// Terms, Privacy and the contact email are in LegalLinks (same line on every page).
 const links = [
   { label: 'Creators', href: '/creators' },
   { label: 'Community', href: '/community' },
@@ -23,7 +24,7 @@ export default function PublicFooter() {
           ))}
         </nav>
         <address className="flex flex-col gap-1 not-italic md:items-end">
-          <a href={`mailto:${brand.contactEmail}`} className="ink-focus flex min-h-touch items-center hover:text-chalk">{brand.contactEmail}</a>
+          <LegalLinks className="text-sm md:justify-end" />
           <span>{brand.location}</span>
           {/* Registered business address: filled in brand.businessAddress when the owner supplies it. */}
           {brand.businessAddress && <span>{brand.businessAddress}</span>}

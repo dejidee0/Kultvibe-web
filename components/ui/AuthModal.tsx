@@ -216,6 +216,12 @@ export default function AuthModal() {
                       {submitting ? 'Joining…' : 'Join the waitlist'}
                     </button>
                   )}
+                  {modalView === 'register' && (
+                    <p data-waitlist-privacy className="mb-3 text-xs text-muted">
+                      {brand.legal.waitlistPrivacy[0]}
+                      <Link href="/privacy" onClick={closeModal} className="ink-focus font-bold text-yellow underline">{brand.legal.waitlistPrivacy[1]}</Link>
+                    </p>
+                  )}
                 </form>
                 <p className="text-xs text-muted">
                   {modalView === 'register' ? brand.waitlist.privacyNote : brand.waitlist.notYet}{' '}

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import DashboardSidebar from './DashboardSidebar'
 import MobileTabBar from './MobileTabBar'
+import LegalLinks from './LegalLinks'
 import BrandMark from './shell/BrandMark'
 import { JoinButton, NotificationsButton, SearchField, SearchToggle } from './shell/HeaderActions'
 import { Toaster } from '@/components/ui/Toast'
@@ -76,6 +77,7 @@ export default function DashboardShell({ children, search, notice }: Props) {
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ink p-4 pb-[calc(65px+env(safe-area-inset-bottom)+1rem)] lg:p-6">
           {notice}
           {children}
+          <LegalLinks className="mt-10 border-t border-line pt-4" />
         </main>
         <MobileTabBar dashboard />
         <Toaster />
