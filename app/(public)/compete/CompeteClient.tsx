@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { TournamentCard, formatLabel, tournamentState } from '@/components/site/Cards'
 import { Eyebrow, Gutter, SceneTile, Stat, TileChip } from '@/components/site/Kit'
 import { formatDate } from '@/components/site/Player'
+import { WaitlistButton } from '@/components/site/GetInEarly'
 import { useTournaments } from '@/lib/api/queries'
 import { brand } from '@/lib/brand'
 import { scene } from '@/lib/media'
@@ -65,8 +66,21 @@ export default function CompeteClient() {
         <Gutter className="pb-16"><ErrorState body="We could not load tournaments." action={{ label: 'Try again', onClick: () => void refetch() }} /></Gutter>
       ) : list.length === 0 ? (
         <Gutter className="pb-16">
-          <EmptyState title={game === 'all' && status === 'open' && city === 'all' ? 'No open tournaments yet' : 'No tournaments match'}
-            body={game === 'all' && status === 'open' && city === 'all' ? 'The first tournaments are being set up. Join the waitlist and we will tell you when they open.' : 'Try another game, city or status.'} />
+          {game === 'all' && status === 'open' && city === 'all' ? (
+            <div data-founders-cup-coming className="ink-cut-md grid overflow-hidden border border-line bg-graphite lg:grid-cols-[1fr_1.1fr]">
+              <SceneTile src={scene(0)} cut="none" className="h-[180px] lg:h-full lg:min-h-[320px]" sizes="(min-width: 1024px) 45vw, 100vw">
+                <TileChip tone="brand" className="absolute left-3 top-3">Coming soon</TileChip>
+              </SceneTile>
+              <div className="flex flex-col gap-3 p-5 lg:gap-4 lg:p-8">
+                <div className="text-xs font-bold uppercase tracking-[0.14em] text-yellow">{brand.foundersCup.eyebrow}</div>
+                <h2 className="ink-display text-[36px] leading-none lg:text-[56px]">{brand.foundersCup.comingTitle}</h2>
+                <p className="text-base leading-normal text-chalk-muted">{brand.foundersCup.comingBody}</p>
+                <div className="mt-auto pt-2"><WaitlistButton>{brand.cta.joinWaitlist}</WaitlistButton></div>
+              </div>
+            </div>
+          ) : (
+            <EmptyState title="No tournaments match" body="Try another game, city or status." />
+          )}
         </Gutter>
       ) : (
         <Gutter className="flex flex-col gap-5 pb-14 lg:gap-6 lg:pb-[88px]">

@@ -24,6 +24,7 @@ const ref = (handle: string, foundingNumber: number | null = null) => ({ handle,
 const tournament = {
   id: E2E_TOURNAMENT_ID, title: 'E2E Lagos Open', game: 'FC 26', format: 'SingleElimination', status: 'Open', capacity: 16, registeredCount: 3,
   registrationDeadline: '2030-01-01T17:00:00Z', startsAt: '2030-01-02T17:00:00Z', minElo: null, prizeDescription: 'Trophy', sponsorName: null, city: 'Lagos', registrationOpen: true,
+  platform: 'Console', checkInAt: '2030-01-02T16:30:00Z', prizeBreakdown: ['1st: ₦50,000', '2nd: ₦20,000'], sponsorLogoUrl: null, isFeatured: true, spotsLeft: 13,
 }
 const rank = { tier: 'Gravel', label: 'Gravel', elo: 1000, nextTier: 'CopperShield', nextTierMinElo: 1100 }
 const streak = { current: 0, longest: 0, playedToday: false }
@@ -34,7 +35,7 @@ const profile = {
   handle: 'e2e_player', userType: 'Gamer', avatarUrl: null, bio: 'Plays FC on weekends.', region: 'South West', city: 'Lagos', mainGame: 'FC 26', games: ['FC 26'],
   isFoundingMember: true, foundingNumber: 1, joinedAt: '2026-12-01T10:00:00Z', overall: { ...rank, elo: 1016 },
   ratings: [{ game: 'FC 26', elo: 1016, tier: 'Gravel', tierLabel: 'Gravel', wins: 1, losses: 0, nextTier: 'CopperShield', nextTierMinElo: 1100 }],
-  streak: { current: 1, longest: 1, playedToday: true }, achievements: [], teams: [],
+  streak: { current: 1, longest: 1, playedToday: true }, achievements: [], teams: [], placements: [],
   recentMatches: [{ id: '22222222-2222-4222-8222-222222222222', tournamentId: E2E_TOURNAMENT_ID, game: 'FC 26', playerA: ref('e2e_player', 1), playerB: ref('rival_one'), winnerHandle: 'e2e_player', scoreA: 3, scoreB: 1, deltaA: 16, deltaB: -16, evidenceUrl: null, isReversal: false, reversesMatchId: null, reversed: false, note: null, playedAt: '2026-12-02T18:00:00Z' }],
 }
 
@@ -42,7 +43,8 @@ const profile = {
  * Mocks every call to the API host and blocks the real API outright, so a test can
  * never submit anything to production. Auth endpoints keep a tiny in-memory account.
  */
-export async function mockApi(page: Page, opts: { count?: number; signedIn?: boolean; admin?: boolean; founding?: boolean } = {}): Promise<MockApi> {
+export type MockOptions = { count?: number; signedIn?: boolean; admin?: boolean; founding?: boolean; mode?: 'Closed' | 'Preview' | 'Open'; featured?: boolean; emptyBoards?: boolean }
+export async function mockApi(page: Page, opts: MockOptions = {}): Promise<MockApi> {
   const state: MockApi = { signups: [], registered: [], profileUpdates: [], signedIn: !!opts.signedIn }
   const user = { id: '00000000-0000-4000-8000-000000000002', email: 'e2e@example.test', handle: null as string | null, userType: 'Gamer', roles: opts.admin ? ['Admin'] : [] as string[], interests: [], games: [] as string[], city: null as string | null, emailVerified: true, onboarded: false, createdAt: new Date().toISOString(),
     bio: null, avatarUrl: null, region: null, mainGame: null, phoneMasked: null, phoneVerified: false, isFoundingMember: !!opts.founding, foundingNumber: opts.founding ? 42 : null, referralCode: 'E2ECODE1' }
@@ -58,8 +60,11 @@ export async function mockApi(page: Page, opts: { count?: number; signedIn?: boo
     const reply = (status: number, body: unknown) => route.fulfill({ status, headers: corsHeaders, json: body })
 
     const path = url.pathname
+    const detail = () => ({ ...tournament, rules: '## Format\n- Best of three\n- **No** substitutes', schedule: 'Kick-off 6pm.', isRegistered: state.signedIn ? false : null, players: [ref('e2e_player', 1)], matches: [], communityLink: null, hasCommunityLink: true, placements: [] })
+    if (method === 'GET' && path === '/api/tournaments/featured') return reply(200, envelope(opts.featured ? tournament : null))
+    if (method === 'GET' && path === `/api/admin/tournaments/${E2E_TOURNAMENT_ID}`) return reply(200, envelope({ ...detail(), communityLink: 'https://chat.whatsapp.com/e2e' }))
     if (method === 'GET' && path.startsWith('/api/tournaments/')) {
-      return path.endsWith(E2E_TOURNAMENT_ID) ? reply(200, envelope({ ...tournament, rules: 'Best of three.', schedule: 'Kick-off 6pm.', isRegistered: state.signedIn ? false : null, players: [ref('e2e_player', 1)], matches: [] })) : reply(404, { success: false, data: null, message: 'Tournament not found', errors: null })
+      return path.endsWith(E2E_TOURNAMENT_ID) ? reply(200, envelope(detail())) : reply(404, { success: false, data: null, message: 'Tournament not found', errors: null })
     }
     if (method === 'GET' && path.startsWith('/api/players/')) {
       return decodeURIComponent(path.split('/').pop() ?? '').toLowerCase() === 'e2e_player' ? reply(200, envelope(profile)) : reply(404, { success: false, data: null, message: 'Player not found', errors: null })
@@ -67,12 +72,16 @@ export async function mockApi(page: Page, opts: { count?: number; signedIn?: boo
     if (path.startsWith('/hubs/')) return reply(404, { success: false, data: null, message: 'No realtime in tests', errors: null })
 
     switch (`${method} ${path}`) {
+      case 'GET /api/public/config':
+        return reply(200, envelope({ accountsMode: opts.mode ?? 'Open', phoneVerification: false, oAuthGoogle: false, oAuthDiscord: false }))
       case 'GET /api/tournaments':
-        return reply(200, envelope(paged([tournament])))
+        return reply(200, envelope(paged(opts.emptyBoards ? [] : [tournament])))
       case 'GET /api/leaderboards':
-        return reply(200, envelope(paged([leaderRow(1, 'e2e_player', 1), leaderRow(2, 'rival_one', null), leaderRow(3, 'rival_two', 3), leaderRow(4, 'a_very_long_handle_20', null)])))
+        return reply(200, envelope(paged(opts.emptyBoards ? [] : [leaderRow(1, 'e2e_player', 1), leaderRow(2, 'rival_one', null), leaderRow(3, 'rival_two', 3), leaderRow(4, 'a_very_long_handle_20', null)])))
       case 'GET /api/leaderboards/cities':
-        return reply(200, envelope({ weekStartsAt: '2026-11-30T23:00:00Z', cities }))
+        return reply(200, envelope({ weekStartsAt: '2026-11-30T23:00:00Z', cities: opts.emptyBoards ? [] : cities }))
+      case 'GET /api/admin/settings/accounts':
+        return reply(200, envelope({ mode: opts.mode ?? 'Open', modeSource: 'config', previewAllowList: ['owner@example.test'] }))
       case 'GET /api/leaderboards/recruiters':
         return reply(200, envelope(paged([])))
       case 'GET /api/leaderboards/tiers':

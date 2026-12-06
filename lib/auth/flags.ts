@@ -1,11 +1,21 @@
 /**
- * NEXT_PUBLIC_ACCOUNTS_OPEN gates every account screen. Off (unset) in production: /login and
- * /register show "accounts open soon" and the site keeps collecting waitlist signups. It is
- * baked in at build time, like every NEXT_PUBLIC_ variable. The API has its own switch
- * (Features:AccountsOpen) and stays the authority.
+ * The accounts mode (Closed, Preview, Open) comes from the API at runtime: GET /api/public/config
+ * (see useAccountsMode in lib/auth/session.tsx), so the owner switches it in admin settings with no
+ * redeploy. NEXT_PUBLIC_ACCOUNTS_OPEN is only the fallback when that call fails.
  */
 export function accountsOpen(): boolean {
   return process.env.NEXT_PUBLIC_ACCOUNTS_OPEN === 'true'
+}
+
+export type AccountsMode = 'Closed' | 'Preview' | 'Open'
+
+/** Fallback mode when the API cannot be reached. */
+export function envAccountsMode(): AccountsMode {
+  return accountsOpen() ? 'Open' : 'Closed'
+}
+
+export function parseAccountsMode(value: string | null | undefined): AccountsMode | null {
+  return value === 'Closed' || value === 'Preview' || value === 'Open' ? value : null
 }
 
 /** Only same-site relative paths, so ?returnTo= can never become an open redirect. */

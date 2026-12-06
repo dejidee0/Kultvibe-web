@@ -5,10 +5,11 @@ import { useState } from 'react'
 import Tabs from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { Gutter, RankEmblem } from '@/components/site/Kit'
-import { FoundingBadge, PlayerAvatar } from '@/components/site/Player'
+import { FoundingBadge, PlayerAvatar, placeLabel } from '@/components/site/Player'
 import { AchievementGrid, MatchList, tierProgress } from '@/components/site/CompeteBlocks'
 import { ApiError } from '@/lib/api/client'
 import { usePlayer } from '@/lib/api/queries'
+import NotFoundBoard from '@/components/site/NotFoundBoard'
 import { tierLabel } from '@/lib/media'
 
 // Reference: ProfileMobile / ProfileDesktop. Real public profile from /api/players/{handle}.
@@ -22,6 +23,9 @@ export default function PlayerProfileClient({ handle }: { handle: string }) {
   }
   if (isError || !p) {
     const missing = error instanceof ApiError && error.status === 404
+    if (missing) {
+      return <NotFoundBoard as="section" title="Player not found." body={`Nobody on KultVibe uses the handle “${handle}”. They may have changed it.`} secondary={{ label: 'See the leaderboards', href: '/leaderboards' }} />
+    }
     return (
       <Gutter className="py-16">
         {missing
@@ -58,6 +62,18 @@ export default function PlayerProfileClient({ handle }: { handle: string }) {
           </div>
           {overall.nextTier && <><div className="mt-4 h-1.5 bg-line"><div className="h-full bg-yellow" style={{ width: `${progress}%` }} /></div><div className="tabular mt-1 text-xs text-muted">{((overall.nextTierMinElo ?? 0) - overall.elo).toLocaleString('en-NG')} to {tierLabel(overall.nextTier)}</div></>}
         </section>
+        {p.placements.length > 0 && (
+          <section aria-labelledby="places-h" data-placements className="border border-yellow bg-graphite p-5">
+            <h2 id="places-h" className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Tournament finishes</h2>
+            <ul className="mt-2">{p.placements.map(pl => (
+              <li key={`${pl.tournamentId}-${pl.place}`} className="flex min-h-12 items-center gap-3 border-b border-line last:border-b-0">
+                <span className="ink-display tabular w-10 text-2xl text-yellow">{placeLabel(pl.place)}</span>
+                <Link href={`/compete/${pl.tournamentId}`} className="ink-focus min-w-0 flex-1 truncate font-bold hover:underline">{pl.tournamentTitle}</Link>
+                <span className="text-xs text-muted">{pl.game}</span>
+              </li>
+            ))}</ul>
+          </section>
+        )}
         {p.ratings.length > 0 && (
           <section aria-labelledby="games-h" className="border border-line bg-graphite p-5">
             <h2 id="games-h" className="text-xs font-bold uppercase tracking-[0.14em] text-muted">By game</h2>

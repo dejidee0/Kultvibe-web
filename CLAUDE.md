@@ -39,7 +39,9 @@ The owner, Codemonk, is the only builder and decision maker. Work in small, revi
 - Specs: `docs/specs/SRS.md`, `docs/specs/TDD.md`. Owner override D3: legal review is not a gate.
 - Product copy lives in `lib/brand.ts`. No marketing strings inside components.
 - Components never call fetch: use `lib/api/client.ts` and the hooks in `lib/auth/session.tsx` (TanStack Query).
-- `NEXT_PUBLIC_ACCOUNTS_OPEN` gates every account screen (off unless "true"). `NEXT_PUBLIC_PHONE_VERIFICATION` shows the phone step (off unless "true"; must match the API flag).
+- The accounts mode (Closed / Preview / Open) comes from the API at runtime (`GET /api/public/config`,
+  `useAccountsMode`); admins switch it in Admin → Accounts with no redeploy. `NEXT_PUBLIC_ACCOUNTS_OPEN`
+  is only the fallback when that call fails (off unless "true"). `NEXT_PUBLIC_PHONE_VERIFICATION` shows the phone step (off unless "true"; must match the API flag).
 - API types in `lib/api/types.ts` come from `npm run api:types`. Never hand-edit them.
 - Sample content stays labelled Preview until its endpoint ships, then it is deleted, not mixed with real data.
 

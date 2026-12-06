@@ -12,9 +12,10 @@ for (const width of [390, 1440]) {
     await page.goto('/register')
     await page.getByLabel('Email').fill(`flow-${width}@example.test`)
     await page.getByLabel('Password').fill('a long passphrase')
+    await page.getByRole('checkbox', { name: /18 or older/ }).check()
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page).toHaveURL(/\/verify\?email=/)
-    expect(api.registered[0]).toMatchObject({ email: `flow-${width}@example.test` })
+    expect(api.registered[0]).toMatchObject({ email: `flow-${width}@example.test`, acceptTerms: true, marketingConsent: false })
 
     // A wrong code shows the API's message; the right one signs in.
     await page.getByLabel('Digit 1 of 6').fill('9')
