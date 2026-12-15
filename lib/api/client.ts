@@ -43,6 +43,9 @@ export type SourceRow = Strict<Schemas['SourceBreakdownRowDto']>
 export type FoundingSettings = Strict<Schemas['FoundingSettingsDto']>
 export type AccountsSettings = Strict<Schemas['AccountsSettingsDto']>
 export type PublicConfig = Strict<Schemas['PublicConfigDto']>
+export type MfaStatus = Strict<Schemas['MfaStatusDto']>
+export type MfaEnrolment = Strict<Schemas['MfaEnrolmentDto']>
+export type MfaSessionResponse = Strict<Schemas['MfaSessionResponse']>
 export type TournamentPlacement = Strict<Schemas['TournamentPlacementDto']>
 export type PlayerPlacement = Strict<Schemas['PlayerPlacementDto']>
 export type AccountsMode = 'Closed' | 'Preview' | 'Open'
@@ -53,6 +56,8 @@ export class ApiError extends Error {
     super(message)
     this.name = 'ApiError'
   }
+  /** Admin and referee screens return 403 with this code until the authenticator code is confirmed (12 hours). */
+  get mfaRequired() { return this.status === 403 && this.errors.includes('MfaRequired') }
   /** Login before verification returns 403 with this code. */
   get emailNotVerified() { return this.status === 403 && this.errors.includes('EmailNotVerified') }
 }
@@ -163,6 +168,16 @@ export const authApi = {
   resendOtp: (email: string) => send<Message>('/api/auth/resend-otp', { method: 'POST', json: { email } }),
   login: (email: string, password: string) => send<AuthResponse>('/api/auth/login', { method: 'POST', json: { email, password } }),
   logout: () => send<unknown>('/api/auth/logout', { method: 'POST' }),
+  /** Every device: all refresh tokens and every access token issued so far stop working. */
+  signOutEverywhere: () => authed<unknown>('/api/auth/sessions/revoke-all', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) => authed<Message>('/api/users/me/password', { method: 'POST', json: { currentPassword, newPassword } }),
+  mfa: {
+    status: () => authed<MfaStatus>('/api/auth/mfa'),
+    enroll: () => authed<MfaEnrolment>('/api/auth/mfa/enroll', { method: 'POST' }),
+    confirm: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/enroll/confirm', { method: 'POST', json: { code } }),
+    verify: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/verify', { method: 'POST', json: { code } }),
+    newRecoveryCodes: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/recovery-codes', { method: 'POST', json: { code } }),
+  },
   forgotPassword: (email: string) => send<Message>('/api/auth/forgot-password', { method: 'POST', json: { email } }),
   resetPassword: (email: string, code: string, newPassword: string) => send<Message>('/api/auth/reset-password', { method: 'POST', json: { email, code, newPassword } }),
   me: () => authed<UserDto>('/api/auth/me'),

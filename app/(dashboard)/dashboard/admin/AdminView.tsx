@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { toast } from '@/components/ui/Toast'
 import { FormError } from '@/components/auth/AuthFrame'
 import { AccountGate, DashTitle, Panel } from '@/components/dashboard/DashKit'
+import MfaGate from '@/components/dashboard/MfaGate'
 import { formatLabel } from '@/components/site/Cards'
 import { FoundingBadge, PlayerName, formatDate } from '@/components/site/Player'
 import { api, uploadSigned, type AccountsMode, type SaveTournamentRequest, type TournamentItem } from '@/lib/api/client'
@@ -458,6 +459,7 @@ function Admin() {
   return (
     <div className="mx-auto max-w-[1000px]">
       <DashTitle back="/dashboard">Admin</DashTitle>
+      <MfaGate>
       <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[
         { value: 'tournaments', label: 'Tournaments', content: <TournamentsTab /> },
         { value: 'results', label: 'Results', content: <ResultsTab /> },
@@ -466,6 +468,7 @@ function Admin() {
         { value: 'founding', label: 'Founding', content: <FoundingTab /> },
         { value: 'accounts', label: 'Accounts', content: <AccountsTab /> },
       ]} />
+      </MfaGate>
     </div>
   )
 }

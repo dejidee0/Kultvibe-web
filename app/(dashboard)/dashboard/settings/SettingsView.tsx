@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/Toast'
 import { AccountGate, DashTitle, Panel } from '@/components/dashboard/DashKit'
 import { FoundingBadge, PlayerAvatar } from '@/components/site/Player'
 import { FormError } from '@/components/auth/AuthFrame'
+import { ChangePasswordForm, SignOutEverywhere } from '@/components/dashboard/SessionControls'
 import { api, ApiError, uploadSigned } from '@/lib/api/client'
 
 import { useMe, usePhoneVerification, useSession, useUpdateProfile } from '@/lib/auth/session'
@@ -201,7 +202,7 @@ function Settings() {
           <div className="flex flex-col gap-4">
             <ul>
               {row('Email', <>{me?.email} {me?.emailVerified && <span className="text-yellow">· Verified</span>}</>)}
-              {row('Password', 'Change it with a reset code', <Link href="/forgot-password" className="ink-focus flex min-h-touch items-center text-sm font-bold text-yellow">Change</Link>)}
+              {row('Password', 'Forgot it? Use a reset code', <Link href="/forgot-password" className="ink-focus flex min-h-touch items-center text-sm font-bold text-yellow">Reset</Link>)}
               {row('Account type', me?.userType ?? '—')}
               {row('Marketing emails', me?.marketingConsent ? 'On: news, tournaments and offers' : 'Off',
                 <button type="button" disabled={!me || update.isPending} aria-pressed={!!me?.marketingConsent}
@@ -211,6 +212,8 @@ function Settings() {
                 </button>)}
             </ul>
             {phone && <Panel title="Phone">{<PhoneSection />}</Panel>}
+            <Panel title="Change password"><ChangePasswordForm /></Panel>
+            <Panel title="Devices"><SignOutEverywhere /></Panel>
           </div>
         ) },
         { value: 'data', label: 'Your data', content: <DataSection /> },
