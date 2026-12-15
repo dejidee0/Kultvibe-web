@@ -177,8 +177,10 @@ export async function setSessionMarker(context: BrowserContext) {
 /** For failure messages: the elements that stick out past the viewport. */
 export async function wideElements(page: Page) {
   return page.evaluate(() => {
-    const w = document.documentElement.clientWidth
-    return [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > w + 1 && getComputedStyle(e).position !== 'fixed')
+    const d = document.documentElement, w = d.clientWidth
+    // Skip elements inside a scroller or clipper: they cannot widen the page.
+    const clipped = (e: Element) => { for (let a = e.parentElement; a && a !== document.body && a !== d; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false }
+    return `scrollWidth ${d.scrollWidth} > clientWidth ${w}; ` + [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > w && getComputedStyle(e).position !== 'fixed' && !clipped(e))
       .slice(0, 4).map(e => `${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').slice(0, 80)} (right ${Math.round(e.getBoundingClientRect().right)}px)`).join(' | ')
   })
 }
