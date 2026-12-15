@@ -273,6 +273,8 @@ export async function uploadSigned(file: File, sig: AvatarSignature): Promise<st
   form.set('folder', sig.folder ?? '')
   form.set('public_id', sig.publicId ?? '')
   form.set('allowed_formats', sig.allowedFormats ?? '')
+  // Signed by the API: Cloudinary re-encodes the image on upload, which removes EXIF and GPS data.
+  if (sig.transformation) form.set('transformation', sig.transformation)
   let uploaded: Response
   try { uploaded = await fetch(sig.uploadUrl ?? '', { method: 'POST', body: form }) } catch { throw new Error('The upload did not go through. Check your connection.') }
   if (!uploaded.ok) throw new Error('The upload did not go through. Try another image.')
