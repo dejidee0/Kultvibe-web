@@ -1,7 +1,9 @@
 import { brand } from '@/lib/brand'
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import MotionProvider from "@/components/providers/MotionProvider";
+import SentryInit from "@/components/providers/SentryInit";
 import { AppProviders } from "@/lib/auth/session";
 import "./globals.css";
 
@@ -49,16 +51,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading the request makes every page render per request, so each one carries the nonce from
+  // middleware.ts in its Content-Security-Policy (Prompt 5, C2).
+  await headers();
   return (
     <html lang="en" className="dark">
       <body
         className={`${inter.variable} ${barlowCondensed.variable} bg-ink text-chalk antialiased`}
       >
+        <SentryInit />
         <MotionProvider><AppProviders>{children}</AppProviders></MotionProvider>
       </body>
     </html>
