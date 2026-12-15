@@ -28,10 +28,11 @@ export default function CommunityClient() {
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-12">
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <form onSubmit={e => { e.preventDefault(); soon('Posting')() }} className="flex gap-3 border border-line bg-graphite p-4">
-            <Image src={avatar(0)} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
-            <label className="flex-1"><span className="sr-only">Post</span>
+            <Image src={avatar(0)} alt="" width={44} height={44} className="h-11 w-11 flex-none rounded-full object-cover" />
+            {/* min-w-0: an input has an intrinsic minimum width that pushed the page 2px wide at 320px. */}
+            <label className="min-w-0 flex-1"><span className="sr-only">Post</span>
               <input placeholder="Share a clip, find a team, start a thread" className="min-h-11 w-full rounded-ink border border-line bg-ink px-3.5 text-base text-chalk placeholder:text-faint focus:border-yellow focus:outline-none" />
             </label>
             <button type="submit" className="ink-focus min-h-11 rounded-ink bg-yellow px-4 text-sm font-bold uppercase text-ink">Post</button>
