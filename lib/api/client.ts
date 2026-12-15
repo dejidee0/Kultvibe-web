@@ -1,3 +1,4 @@
+import { getTurnstileToken, needsTurnstile, TURNSTILE_HEADER } from '@/lib/security/turnstile'
 import type { components } from './types'
 
 // Typed API client (TDD section 8). Components never call fetch directly; they use the
@@ -90,6 +91,11 @@ async function send<T>(path: string, init: RequestInit & { json?: unknown; auth?
   if (init.auth && accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   // Cookie-authenticated endpoints need this header (it forces a CORS preflight).
   if (path.startsWith('/api/auth/')) headers.set('X-KV-Client', 'web')
+  // Bot check on signup, sign-in and code requests (only when Turnstile is switched on).
+  if (needsTurnstile(init.method ?? 'GET', path)) {
+    const token = await getTurnstileToken()
+    if (token) headers.set(TURNSTILE_HEADER, token)
+  }
 
   let response: Response
   try {
@@ -97,7 +103,7 @@ async function send<T>(path: string, init: RequestInit & { json?: unknown; auth?
       ...init,
       headers,
       body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
-      // The refresh cookie is scoped to /api/auth on the API host.
+      // The refresh cookie (__Host-kv_refresh, SameSite=Strict) is only needed by the /api/auth endpoints.
       credentials: path.startsWith('/api/auth/') ? 'include' : 'omit',
     })
   } catch {
