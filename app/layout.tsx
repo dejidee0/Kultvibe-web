@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import MotionProvider from "@/components/providers/MotionProvider";
+import SentryInit from "@/components/providers/SentryInit";
 import { AppProviders } from "@/lib/auth/session";
 import "./globals.css";
 
@@ -63,6 +64,7 @@ export default async function RootLayout({
       <body
         className={`${inter.variable} ${barlowCondensed.variable} bg-ink text-chalk antialiased`}
       >
+        <SentryInit />
         <MotionProvider><AppProviders>{children}</AppProviders></MotionProvider>
       </body>
     </html>

@@ -13,6 +13,10 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // F1: Sentry release tracking. The commit SHA is public information (it is in the GitHub repo).
+  env: {
+    NEXT_PUBLIC_SENTRY_RELEASE: process.env.NEXT_PUBLIC_SENTRY_RELEASE || `kultvibe-web@${(process.env.VERCEL_GIT_COMMIT_SHA || 'local').slice(0, 12)}`,
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
