@@ -1,3 +1,4 @@
+import { getTurnstileToken, needsTurnstile, TURNSTILE_HEADER } from '@/lib/security/turnstile'
 import type { components, paths } from '@/lib/api/types'
 
 export type WaitlistSignup = components['schemas']['WaitlistSignupRequest']
@@ -28,10 +29,16 @@ export async function joinWaitlist(signup: WaitlistSignup): Promise<WaitlistSign
     (process.env.NODE_ENV === 'development' ? 'http://localhost:5080' : '')).replace(/\/+$/, '')
   if (!baseUrl) throw new WaitlistApiError('Waitlist signups are temporarily unavailable. Please try again later.')
 
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (needsTurnstile('POST', '/api/waitlist')) {
+    const token = await getTurnstileToken()
+    if (token) headers[TURNSTILE_HEADER] = token
+  }
+
   let response: Response
   try {
     response = await fetch(`${baseUrl}/api/waitlist`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
+      method: 'POST', headers, credentials: 'omit',
       body: JSON.stringify(signup), signal: AbortSignal.timeout(30000),
     })
   } catch {

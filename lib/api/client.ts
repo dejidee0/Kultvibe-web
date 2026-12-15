@@ -1,3 +1,4 @@
+import { getTurnstileToken, needsTurnstile, TURNSTILE_HEADER } from '@/lib/security/turnstile'
 import type { components } from './types'
 
 // Typed API client (TDD section 8). Components never call fetch directly; they use the
@@ -42,6 +43,10 @@ export type SourceRow = Strict<Schemas['SourceBreakdownRowDto']>
 export type FoundingSettings = Strict<Schemas['FoundingSettingsDto']>
 export type AccountsSettings = Strict<Schemas['AccountsSettingsDto']>
 export type PublicConfig = Strict<Schemas['PublicConfigDto']>
+export type MfaStatus = Strict<Schemas['MfaStatusDto']>
+export type MfaEnrolment = Strict<Schemas['MfaEnrolmentDto']>
+export type MfaSessionResponse = Strict<Schemas['MfaSessionResponse']>
+export type SecuritySettings = Strict<Schemas['SecuritySettingsDto']>
 export type TournamentPlacement = Strict<Schemas['TournamentPlacementDto']>
 export type PlayerPlacement = Strict<Schemas['PlayerPlacementDto']>
 export type AccountsMode = 'Closed' | 'Preview' | 'Open'
@@ -52,6 +57,8 @@ export class ApiError extends Error {
     super(message)
     this.name = 'ApiError'
   }
+  /** Admin and referee screens return 403 with this code until the authenticator code is confirmed (12 hours). */
+  get mfaRequired() { return this.status === 403 && this.errors.includes('MfaRequired') }
   /** Login before verification returns 403 with this code. */
   get emailNotVerified() { return this.status === 403 && this.errors.includes('EmailNotVerified') }
 }
@@ -90,6 +97,11 @@ async function send<T>(path: string, init: RequestInit & { json?: unknown; auth?
   if (init.auth && accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   // Cookie-authenticated endpoints need this header (it forces a CORS preflight).
   if (path.startsWith('/api/auth/')) headers.set('X-KV-Client', 'web')
+  // Bot check on signup, sign-in and code requests (only when Turnstile is switched on).
+  if (needsTurnstile(init.method ?? 'GET', path)) {
+    const token = await getTurnstileToken()
+    if (token) headers.set(TURNSTILE_HEADER, token)
+  }
 
   let response: Response
   try {
@@ -97,7 +109,7 @@ async function send<T>(path: string, init: RequestInit & { json?: unknown; auth?
       ...init,
       headers,
       body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
-      // The refresh cookie is scoped to /api/auth on the API host.
+      // The refresh cookie (__Host-kv_refresh, SameSite=Strict) is only needed by the /api/auth endpoints.
       credentials: path.startsWith('/api/auth/') ? 'include' : 'omit',
     })
   } catch {
@@ -157,6 +169,16 @@ export const authApi = {
   resendOtp: (email: string) => send<Message>('/api/auth/resend-otp', { method: 'POST', json: { email } }),
   login: (email: string, password: string) => send<AuthResponse>('/api/auth/login', { method: 'POST', json: { email, password } }),
   logout: () => send<unknown>('/api/auth/logout', { method: 'POST' }),
+  /** Every device: all refresh tokens and every access token issued so far stop working. */
+  signOutEverywhere: () => authed<unknown>('/api/auth/sessions/revoke-all', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) => authed<Message>('/api/users/me/password', { method: 'POST', json: { currentPassword, newPassword } }),
+  mfa: {
+    status: () => authed<MfaStatus>('/api/auth/mfa'),
+    enroll: () => authed<MfaEnrolment>('/api/auth/mfa/enroll', { method: 'POST' }),
+    confirm: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/enroll/confirm', { method: 'POST', json: { code } }),
+    verify: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/verify', { method: 'POST', json: { code } }),
+    newRecoveryCodes: (code: string) => authed<MfaSessionResponse>('/api/auth/mfa/recovery-codes', { method: 'POST', json: { code } }),
+  },
   forgotPassword: (email: string) => send<Message>('/api/auth/forgot-password', { method: 'POST', json: { email } }),
   resetPassword: (email: string, code: string, newPassword: string) => send<Message>('/api/auth/reset-password', { method: 'POST', json: { email, code, newPassword } }),
   me: () => authed<UserDto>('/api/auth/me'),
@@ -239,6 +261,8 @@ export const api = {
     founding: () => authed<FoundingSettings>('/api/admin/settings/founding-members'),
     saveFounding: (limit: number) => authed<FoundingSettings>('/api/admin/settings/founding-members', { method: 'PUT', json: { limit } }),
     accounts: () => authed<AccountsSettings>('/api/admin/settings/accounts'),
+    security: () => authed<SecuritySettings>('/api/admin/settings/security'),
+    saveSecurity: (body: Partial<Omit<SecuritySettings, 'smsSentToday'>>) => authed<SecuritySettings>('/api/admin/settings/security', { method: 'PUT', json: body }),
     saveAccounts: (body: { mode?: AccountsMode; previewAllowList?: string[] }) => authed<AccountsSettings>('/api/admin/settings/accounts', { method: 'PUT', json: body }),
     tournament: (tournamentId: string) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}`),
     markPlaces: (tournamentId: string, body: { firstHandle: string; secondHandle?: string; thirdHandle?: string }) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}/places`, { method: 'POST', json: body }),
@@ -267,6 +291,8 @@ export async function uploadSigned(file: File, sig: AvatarSignature): Promise<st
   form.set('folder', sig.folder ?? '')
   form.set('public_id', sig.publicId ?? '')
   form.set('allowed_formats', sig.allowedFormats ?? '')
+  // Signed by the API: Cloudinary re-encodes the image on upload, which removes EXIF and GPS data.
+  if (sig.transformation) form.set('transformation', sig.transformation)
   let uploaded: Response
   try { uploaded = await fetch(sig.uploadUrl ?? '', { method: 'POST', body: form }) } catch { throw new Error('The upload did not go through. Check your connection.') }
   if (!uploaded.ok) throw new Error('The upload did not go through. Try another image.')

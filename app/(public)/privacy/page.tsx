@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import LegalPage from '@/components/site/LegalPage'
 import { brand } from '@/lib/brand'
 
-export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: `${brand.legal.privacyTitle} | ${brand.name}`,

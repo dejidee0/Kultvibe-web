@@ -966,6 +966,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/settings/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                        "application/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                        "text/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSecuritySettingsRequest"];
+                    "text/json": components["schemas"]["UpdateSecuritySettingsRequest"];
+                    "application/*+json": components["schemas"]["UpdateSecuritySettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                        "application/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                        "text/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit": {
         parameters: {
             query?: never;
@@ -1444,6 +1519,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/sessions/revoke-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -1640,6 +1752,54 @@ export interface paths {
                 };
             };
         };
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReadinessDtoApiResponse"];
+                        "application/json": components["schemas"]["ReadinessDtoApiResponse"];
+                        "text/json": components["schemas"]["ReadinessDtoApiResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReadinessDtoApiResponse"];
+                        "application/json": components["schemas"]["ReadinessDtoApiResponse"];
+                        "text/json": components["schemas"]["ReadinessDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -2468,6 +2628,253 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MfaStatusDtoApiResponse"];
+                        "application/json": components["schemas"]["MfaStatusDtoApiResponse"];
+                        "text/json": components["schemas"]["MfaStatusDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/mfa/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MfaEnrolmentDtoApiResponse"];
+                        "application/json": components["schemas"]["MfaEnrolmentDtoApiResponse"];
+                        "text/json": components["schemas"]["MfaEnrolmentDtoApiResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/mfa/enroll/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MfaCodeRequest"];
+                    "text/json": components["schemas"]["MfaCodeRequest"];
+                    "application/*+json": components["schemas"]["MfaCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "application/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "text/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MfaCodeRequest"];
+                    "text/json": components["schemas"]["MfaCodeRequest"];
+                    "application/*+json": components["schemas"]["MfaCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "application/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "text/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MfaCodeRequest"];
+                    "text/json": components["schemas"]["MfaCodeRequest"];
+                    "application/*+json": components["schemas"]["MfaCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "application/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                        "text/json": components["schemas"]["MfaSessionResponseApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/notifications": {
@@ -3516,6 +3923,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                    "text/json": components["schemas"]["ChangePasswordRequest"];
+                    "application/*+json": components["schemas"]["ChangePasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GenericAuthMessageApiResponse"];
+                        "application/json": components["schemas"]["GenericAuthMessageApiResponse"];
+                        "text/json": components["schemas"]["GenericAuthMessageApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/waitlist": {
         parameters: {
             query?: never;
@@ -3866,6 +4327,7 @@ export interface components {
             allowedFormats?: string | null;
             /** Format: int64 */
             maxBytes?: number;
+            transformation?: string | null;
         };
         AvatarUploadSignatureDtoApiResponse: {
             success?: boolean;
@@ -3875,6 +4337,10 @@ export interface components {
         };
         BootstrapAdminRequest: {
             email?: string | null;
+        };
+        ChangePasswordRequest: {
+            currentPassword?: string | null;
+            newPassword?: string | null;
         };
         CityRivalryDto: {
             /** Format: date-time */
@@ -4062,6 +4528,44 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        MfaCodeRequest: {
+            code?: string | null;
+        };
+        MfaEnrolmentDto: {
+            secret?: string | null;
+            otpauthUri?: string | null;
+            qrSvg?: string | null;
+        };
+        MfaEnrolmentDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["MfaEnrolmentDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        MfaSessionResponse: {
+            session?: components["schemas"]["AuthResponse"];
+            recoveryCodes?: string[] | null;
+        };
+        MfaSessionResponseApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["MfaSessionResponse"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        MfaStatusDto: {
+            required?: boolean;
+            enabled?: boolean;
+            /** Format: int32 */
+            recoveryCodesLeft?: number;
+            /** Format: date-time */
+            verifiedUntil?: string | null;
+        };
+        MfaStatusDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["MfaStatusDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
         MyRanksDto: {
             overall?: components["schemas"]["RankSummaryDto"];
             ratings?: components["schemas"]["GameRatingDto"][] | null;
@@ -4155,6 +4659,7 @@ export interface components {
             phoneVerification?: boolean;
             oAuthGoogle?: boolean;
             oAuthDiscord?: boolean;
+            turnstile?: boolean;
         };
         PublicConfigDtoApiResponse: {
             success?: boolean;
@@ -4208,6 +4713,26 @@ export interface components {
         RankTierDtoArrayApiResponse: {
             success?: boolean;
             data?: components["schemas"]["RankTierDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        ReadinessDto: {
+            status?: string | null;
+            database?: string | null;
+            /** Format: int32 */
+            databaseMs?: number;
+            /** Format: int32 */
+            pendingMigrations?: number;
+            cloudflareOnly?: boolean;
+            turnstile?: boolean;
+            sentry?: boolean;
+            release?: string | null;
+            /** Format: date-time */
+            timestamp?: string;
+        };
+        ReadinessDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["ReadinessDto"];
             message?: string | null;
             errors?: string[] | null;
         };
@@ -4339,6 +4864,28 @@ export interface components {
         SearchResultDtoApiResponse: {
             success?: boolean;
             data?: components["schemas"]["SearchResultDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        SecuritySettingsDto: {
+            /** Format: int32 */
+            smsDailyCap?: number;
+            /** Format: int32 */
+            smsSentToday?: number;
+            /** Format: int32 */
+            failedLoginThreshold?: number;
+            /** Format: int32 */
+            unauthorized401Threshold?: number;
+            /** Format: int32 */
+            forbidden403Threshold?: number;
+            /** Format: int32 */
+            tooMany429Threshold?: number;
+            /** Format: int32 */
+            windowMinutes?: number;
+        };
+        SecuritySettingsDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["SecuritySettingsDto"];
             message?: string | null;
             errors?: string[] | null;
         };
@@ -4584,6 +5131,20 @@ export interface components {
             completeOnboarding?: boolean | null;
             marketingConsent?: boolean | null;
         };
+        UpdateSecuritySettingsRequest: {
+            /** Format: int32 */
+            smsDailyCap?: number | null;
+            /** Format: int32 */
+            failedLoginThreshold?: number | null;
+            /** Format: int32 */
+            unauthorized401Threshold?: number | null;
+            /** Format: int32 */
+            forbidden403Threshold?: number | null;
+            /** Format: int32 */
+            tooMany429Threshold?: number | null;
+            /** Format: int32 */
+            windowMinutes?: number | null;
+        };
         UserDto: {
             /** Format: uuid */
             id?: string;
@@ -4611,6 +5172,7 @@ export interface components {
             referralCode?: string | null;
             marketingConsent?: boolean;
             termsVersion?: string | null;
+            mfaRequired?: boolean;
         };
         UserDtoApiResponse: {
             success?: boolean;

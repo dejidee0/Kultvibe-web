@@ -4,6 +4,8 @@ import { MOCK_API } from '../playwright.config'
 export type MockApi = {
   signups: unknown[]
   registered: unknown[]
+  /** Set once the mocked MFA enrolment is confirmed. */
+  mfaEnrolled?: boolean
   profileUpdates: unknown[]
   signedIn: boolean
 }
@@ -43,7 +45,7 @@ const profile = {
  * Mocks every call to the API host and blocks the real API outright, so a test can
  * never submit anything to production. Auth endpoints keep a tiny in-memory account.
  */
-export type MockOptions = { count?: number; signedIn?: boolean; admin?: boolean; founding?: boolean; mode?: 'Closed' | 'Preview' | 'Open'; featured?: boolean; emptyBoards?: boolean }
+export type MockOptions = { mfa?: 'verified' | 'not-enrolled'; count?: number; signedIn?: boolean; admin?: boolean; founding?: boolean; mode?: 'Closed' | 'Preview' | 'Open'; featured?: boolean; emptyBoards?: boolean }
 export async function mockApi(page: Page, opts: MockOptions = {}): Promise<MockApi> {
   const state: MockApi = { signups: [], registered: [], profileUpdates: [], signedIn: !!opts.signedIn }
   const user = { id: '00000000-0000-4000-8000-000000000002', email: 'e2e@example.test', handle: null as string | null, userType: 'Gamer', roles: opts.admin ? ['Admin'] : [] as string[], interests: [], games: [] as string[], city: null as string | null, emailVerified: true, onboarded: false, createdAt: new Date().toISOString(),
@@ -134,6 +136,19 @@ export async function mockApi(page: Page, opts: MockOptions = {}): Promise<MockA
       }
       case 'GET /api/auth/me':
         return reply(200, envelope(user))
+      // Prompt 5 (A4): admin screens sit behind the MFA gate. Default: enrolled and verified in the last 12 hours.
+      case 'GET /api/auth/mfa':
+        return reply(200, envelope(opts.mfa === 'not-enrolled' && !state.mfaEnrolled
+          ? { required: true, enabled: false, recoveryCodesLeft: 0, verifiedUntil: null }
+          : { required: !!opts.admin, enabled: !!opts.admin, recoveryCodesLeft: 10, verifiedUntil: new Date(Date.now() + 12 * 3_600_000).toISOString() }))
+      case 'POST /api/auth/mfa/enroll':
+        return reply(200, envelope({ secret: 'JBSW Y3DP EHPK 3PXP', otpauthUri: 'otpauth://totp/KultVibe:e2e?secret=JBSWY3DPEHPK3PXP', qrSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' }))
+      case 'POST /api/auth/mfa/enroll/confirm': {
+        const body = request.postDataJSON() as { code: string }
+        if (body.code !== '123456') return reply(400, { success: false, data: null, message: 'That code did not work.', errors: ['That code did not work.'] })
+        state.mfaEnrolled = true
+        return reply(200, envelope({ session: session(), recoveryCodes: Array.from({ length: 10 }, (_, i) => `E2EREC-${String(i).padStart(4, '0')}`) }))
+      }
       case 'PATCH /api/users/me': {
         const body = request.postDataJSON() as Record<string, unknown>
         state.profileUpdates.push(body)
@@ -157,6 +172,17 @@ export async function mockApi(page: Page, opts: MockOptions = {}): Promise<MockA
 /** The non-secret marker the middleware checks before rendering /dashboard. */
 export async function setSessionMarker(context: BrowserContext) {
   await context.addCookies([{ name: 'kv_session', value: '1', url: 'http://localhost:3200' }])
+}
+
+/** For failure messages: the elements that stick out past the viewport. */
+export async function wideElements(page: Page) {
+  return page.evaluate(() => {
+    const d = document.documentElement, w = d.clientWidth
+    // Skip elements inside a scroller or clipper: they cannot widen the page.
+    const clipped = (e: Element) => { for (let a = e.parentElement; a && a !== document.body && a !== d; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false }
+    return `scrollWidth ${d.scrollWidth} > clientWidth ${w}; ` + [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > w && getComputedStyle(e).position !== 'fixed' && !clipped(e))
+      .slice(0, 4).map(e => `${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').slice(0, 80)} (right ${Math.round(e.getBoundingClientRect().right)}px)`).join(' | ')
+  })
 }
 
 export async function hasHorizontalScroll(page: Page) {

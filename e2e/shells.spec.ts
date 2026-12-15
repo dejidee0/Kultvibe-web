@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { E2E_TOURNAMENT_ID, hasHorizontalScroll, mockApi, setSessionMarker } from './helpers'
+import { E2E_TOURNAMENT_ID, hasHorizontalScroll, mockApi, setSessionMarker, wideElements } from './helpers'
 
 // Every route renders with no horizontal scroll and no console errors at 320/390/768/1440,
 // with all API calls mocked.
@@ -18,7 +18,7 @@ for (const width of [320, 390, 768, 1440]) {
       page.on('console', onConsole)
       const response = await page.goto(route)
       expect(response?.status(), route).toBe(200)
-      expect(await hasHorizontalScroll(page), `${route} scrolls sideways`).toBe(false)
+      expect(await hasHorizontalScroll(page), `${route} scrolls sideways: ${await wideElements(page)}`).toBe(false)
       // 401 from the mocked refresh is expected for a signed-out visitor.
       expect(errors.filter(e => !/401|Failed to load resource/.test(e)), `${route} console errors`).toEqual([])
       page.off('console', onConsole)
