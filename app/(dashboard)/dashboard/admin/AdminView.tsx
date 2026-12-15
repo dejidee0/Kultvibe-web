@@ -451,6 +451,53 @@ function AccountsTab() {
   )
 }
 
+/** SMS daily cap and alert thresholds (Prompt 5, B3 and F2). Takes effect within 30 seconds. */
+function SecurityTab() {
+  const q = useQuery({ queryKey: ['admin', 'security'], queryFn: api.admin.security })
+  const [form, setForm] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (q.data) setForm({
+      smsDailyCap: String(q.data.smsDailyCap), failedLoginThreshold: String(q.data.failedLoginThreshold),
+      unauthorized401Threshold: String(q.data.unauthorized401Threshold), forbidden403Threshold: String(q.data.forbidden403Threshold),
+      tooMany429Threshold: String(q.data.tooMany429Threshold), windowMinutes: String(q.data.windowMinutes),
+    })
+  }, [q.data])
+  const save = useApiMutation((body: Record<string, number>) => api.admin.saveSecurity(body), [['admin', 'security']])
+  if (q.isLoading) return <Skeleton className="h-40" label="Loading" />
+  if (q.isError || !q.data) return <ErrorState body="Could not load the security settings." action={{ label: 'Try again', onClick: () => void q.refetch() }} />
+  const fields: [string, string, string][] = [
+    ['smsDailyCap', 'SMS codes per day (whole platform)', 'When reached, SMS stops until midnight UTC and admins are emailed.'],
+    ['failedLoginThreshold', 'Failed sign-ins before an alert', ''],
+    ['unauthorized401Threshold', '401 responses before an alert', ''],
+    ['forbidden403Threshold', '403 responses before an alert', ''],
+    ['tooMany429Threshold', '429 responses before an alert', ''],
+    ['windowMinutes', 'Alert window (minutes)', 'Spikes are counted over this window.'],
+  ]
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="tabular grid grid-cols-2 gap-4">
+        <Panel title="SMS sent today"><div className="ink-display text-[32px] leading-none">{q.data.smsSentToday}</div></Panel>
+        <Panel title="Daily cap"><div className="ink-display text-[32px] leading-none">{q.data.smsDailyCap}</div></Panel>
+      </div>
+      <Panel title="Limits and alerts">
+        <form className="flex flex-col gap-3" onSubmit={e => {
+          e.preventDefault()
+          const body = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, Number(v)]))
+          save.mutate(body, { onSuccess: () => toast({ title: 'Security settings saved' }), onError: err => toast({ title: errorText(err), variant: 'error' }) })
+        }}>
+          {fields.map(([key, label, hint]) => (
+            <div key={key}>
+              <Input label={label} type="number" min={0} value={form[key] ?? ''} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} required />
+              {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+            </div>
+          ))}
+          <button type="submit" disabled={save.isPending} className={`${btn} bg-yellow text-ink sm:w-fit`}>Save</button>
+        </form>
+      </Panel>
+    </div>
+  )
+}
+
 function Admin() {
   const { data: me, isLoading } = useMe()
   const [tab, setTab] = useState('tournaments')
@@ -467,6 +514,7 @@ function Admin() {
         { value: 'sources', label: 'Signups', content: <SourcesTab /> },
         { value: 'founding', label: 'Founding', content: <FoundingTab /> },
         { value: 'accounts', label: 'Accounts', content: <AccountsTab /> },
+        { value: 'security', label: 'Security', content: <SecurityTab /> },
       ]} />
       </MfaGate>
     </div>
