@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error -- plain ESM script without type declarations
 import { scanText } from '../../scripts/check-bundle.mjs'
 
 type Finding = { rule: string; name?: string }
