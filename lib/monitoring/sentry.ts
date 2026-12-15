@@ -37,7 +37,8 @@ export async function initSentry(): Promise<boolean> {
     dsn,
     release: sentryRelease(),
     environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.NODE_ENV,
-    sendDefaultPii: false,
+    // SDK v11 replaced sendDefaultPii with dataCollection: collect no user info, cookies, headers, bodies or query strings.
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false },
     tracesSampleRate: 0,
     // No session replay or user feedback widgets: nothing that records what people type.
     integrations: (defaults) => defaults.filter(i => i.name !== 'Replay'),
