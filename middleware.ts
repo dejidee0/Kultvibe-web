@@ -41,7 +41,8 @@ export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV 
     'frame-ancestors': ["'none'"],
   }
   const policy = Object.entries(directives).map(([k, v]) => `${k} ${Array.from(new Set(v)).join(' ')}`)
-  if (!dev) policy.push('upgrade-insecure-requests')
+  // Only for a real HTTPS API: with the e2e suite's http:// mock API it would rewrite every mocked call.
+  if (!dev && api.startsWith('https:')) policy.push('upgrade-insecure-requests')
   return policy.join('; ')
 }
 

@@ -29,6 +29,13 @@ describe('Content-Security-Policy (C2)', () => {
     expect(directive(contentSecurityPolicy('n', false), 'connect-src')).toContain('https://o123.ingest.de.sentry.io')
   })
 
+  it('does not upgrade requests when the API is plain http (the e2e mock API)', () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.kultvibe.test')
+    const csp = contentSecurityPolicy('n', false)
+    expect(csp).not.toContain('upgrade-insecure-requests')
+    expect(directive(csp, 'connect-src')).toContain('http://api.kultvibe.test')
+  })
+
   it('relaxes only what the dev server needs', () => {
     const csp = contentSecurityPolicy('n', true)
     expect(directive(csp, 'script-src')).toContain("'unsafe-eval'")
