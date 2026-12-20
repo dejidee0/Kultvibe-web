@@ -140,9 +140,15 @@ test('public live bracket: status, score and walkover badges, no horizontal scro
     await page.setViewportSize({ width, height: 900 })
     await page.goto(`/compete/${LIVE}`)
     await expect(page.getByRole('tab', { name: 'Bracket' })).toHaveAttribute('aria-selected', 'true')
-    if (width < 1024) await page.getByRole('group', { name: 'Round' }).getByRole('button', { name: 'Semi-final' }).click()
-    await expect(page.getByText('Walkover', { exact: true }).filter({ visible: true }).first()).toBeVisible()
-    await expect(page.getByText('Live', { exact: true }).filter({ visible: true }).first()).toBeAttached()
+    // Phones open on the live round (the final) with round chips for the rest; desktop shows every round.
+    if (width < 1024) {
+      await expect(page.getByRole('group', { name: 'Round' }).getByRole('button', { name: 'Final' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('group', { name: 'Round' }).getByRole('button', { name: 'Semi-final' })).toBeVisible()
+      await expect(page.getByText('Live', { exact: true }).filter({ visible: true }).first()).toBeVisible()
+    } else {
+      await expect(page.getByText('Walkover', { exact: true }).filter({ visible: true }).first()).toBeVisible()
+      await expect(page.getByText('Live', { exact: true }).filter({ visible: true }).first()).toBeVisible()
+    }
     expect(await hasHorizontalScroll(page), `${width}px: ${await wideElements(page)}`).toBe(false)
   }
 })

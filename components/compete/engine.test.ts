@@ -38,7 +38,7 @@ describe('countdown', () => {
 
 describe('next match', () => {
   const my = (status: string, actionNeeded: boolean): MyMatch => ({
-    matchId: status, tournamentId: 't', tournamentTitle: 'Cup', game: 'FC 26', roundLabel: 'Final', status, opponent: null,
+    matchId: status, tournamentId: 't', tournamentTitle: 'Cup', game: 'FC 26', roundLabel: 'Final', status, opponent: entry('opponent'),
     readyAt: null, responseDeadline: null, noShowDeadline: null, actionNeeded,
   })
   it('prefers the match waiting on the player', () => {

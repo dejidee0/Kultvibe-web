@@ -215,6 +215,8 @@ export default function TournamentDetailClient({ id }: { id: string }) {
 
       <Gutter className="grid gap-8 pb-16 lg:grid-cols-[1fr_380px] lg:gap-12 lg:pb-[88px]">
         <div className="min-w-0">
+          {/* Live or finished: wait for the bracket so the first tab (and the tab list) never changes under the reader. */}
+          {(t.stage === 'Live' || t.stage === 'Completed') && bracket.isLoading ? <Skeleton className="h-64" label="Loading bracket" /> : (
           <Tabs label="Tournament sections" value={tab ?? (b?.drawn && (t.stage === 'Live' || t.stage === 'Completed') ? 'bracket' : 'overview')} onChange={setTab} tabs={[
             { value: 'overview', label: 'Overview', content: overview },
             { value: 'bracket', label: 'Bracket', content: bracketTab },
@@ -222,6 +224,7 @@ export default function TournamentDetailClient({ id }: { id: string }) {
             ...(b?.drawn ? [] : [{ value: 'results', label: 'Results', content: results }]),
             { value: 'rules', label: 'Rules', content: t.rules?.trim() ? <RichText text={t.rules} /> : <p className="text-chalk-muted">Rules are posted before the start.</p> },
           ]} />
+          )}
         </div>
 
         <aside aria-label="Registration" className="flex h-fit flex-col gap-4 border border-line bg-graphite p-5 lg:sticky lg:top-28 lg:p-6">
