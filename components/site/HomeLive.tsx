@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useFeaturedTournament, useLeaderboard, useTournaments } from '@/lib/api/queries'
-import { useAccountsMode } from '@/lib/auth/session'
+import { useAccountsMode, useStatThreshold } from '@/lib/auth/session'
+import { entriesCopy } from '@/lib/figures'
 import { brand } from '@/lib/brand'
 import { scene, tierLabel } from '@/lib/media'
 import { Meter, SceneTile, TileChip } from './Kit'
@@ -14,6 +15,7 @@ import { WaitlistButton } from './GetInEarly'
 export function FeaturedTournament() {
   const { data, isLoading } = useTournaments({ status: 'upcoming', pageSize: 1 })
   const t = data?.items[0]
+  const entriesMin = useStatThreshold('TournamentEntries')
   const shell = 'ink-cut-md flex flex-col gap-2.5 bg-chalk p-3.5 pb-5 text-ink lg:ink-cut-lg lg:gap-3.5 lg:p-5'
   if (isLoading) return <div className={shell} aria-busy="true"><div className="h-[170px] animate-pulse bg-cream-line lg:h-[300px]" /><div className="h-10 w-2/3 animate-pulse bg-cream-line" /></div>
   if (!t) {
@@ -28,6 +30,7 @@ export function FeaturedTournament() {
       </div>
     )
   }
+  const entries = entriesCopy(t, entriesMin)
   return (
     <Link href={`/compete/${t.id}`} className={`ink-focus group ${shell}`}>
       <SceneTile src={scene(0)} cut="none" className="h-[170px] lg:h-[300px]" sizes="(min-width: 1024px) 40vw, 100vw">
@@ -37,8 +40,8 @@ export function FeaturedTournament() {
       <div className="tabular flex flex-wrap justify-between gap-x-3 text-sm font-semibold lg:text-[15px]">
         <span>{t.game} · Free entry</span><span>Starts {formatDate(t.startsAt)}</span>
       </div>
-      <Meter value={(t.registeredCount / Math.max(1, t.capacity)) * 100} label={`${t.registeredCount} of ${t.capacity} places taken`} />
-      <div className="tabular text-xs text-faint lg:text-[13px]">{t.registeredCount} of {t.capacity} places taken</div>
+      {entries.shown && <Meter value={(t.registeredCount / Math.max(1, t.capacity)) * 100} label={entries.taken} />}
+      <div className="tabular text-xs text-faint lg:text-[13px]">{entries.taken}</div>
     </Link>
   )
 }
@@ -69,9 +72,11 @@ export function TopPlayers() {
 export function FoundersCupBanner() {
   const { data: t } = useFeaturedTournament()
   const { mode } = useAccountsMode()
+  const entriesMin = useStatThreshold('TournamentEntries')
   if (!t) return null
   const prize = t.prizeBreakdown?.length ? t.prizeBreakdown.join(' · ') : t.prizeDescription
-  const full = t.spotsLeft <= 0
+  const entries = entriesCopy(t, entriesMin)
+  const full = entries.full
   return (
     <section aria-labelledby="featured-cup-heading" data-featured-tournament className="border-y-4 border-yellow bg-graphite">
       <div className="mx-auto grid max-w-[1440px] gap-5 px-5 py-8 md:px-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:py-10 desk:px-20">
@@ -81,7 +86,7 @@ export function FoundersCupBanner() {
           <div className="tabular flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-chalk-muted lg:text-[15px]">
             <span>{t.game}{t.platform ? ` · ${t.platform}` : ''}</span>
             <span>{formatDate(t.startsAt, true)}</span>
-            <span className={full ? 'text-error' : 'text-chalk'}>{full ? brand.foundersCup.full : brand.foundersCup.spotsLeft(t.spotsLeft)}</span>
+            <span className={full ? 'text-error' : 'text-chalk'}>{entries.spots}</span>
           </div>
           {prize && <p className="tabular break-words text-base font-bold text-chalk lg:text-lg">{prize}</p>}
         </div>

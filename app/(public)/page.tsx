@@ -3,7 +3,8 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { brand } from '@/lib/brand'
 import { heroImages, scene } from '@/lib/media'
-import { getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
+import { getStatThresholds, getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
+import { threshold } from '@/lib/figures'
 import { streamsData } from '@/lib/streamsData'
 import { Eyebrow, GiftGrid, Gutter, SceneTile, SectionHead, TileChip } from '@/components/site/Kit'
 import { FeaturedTournament, FoundersCupBanner, TopPlayers } from '@/components/site/HomeLive'
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function Homepage() {
-  const count = await getWaitlistCount()
+  const [count, thresholds] = await Promise.all([getWaitlistCount(), getStatThresholds()])
   const live = streamsData.filter(s => s.isLive).slice(0, 3)
 
   return (
@@ -114,7 +115,7 @@ export default async function Homepage() {
       </Gutter>
 
       <div className="mt-14 lg:mt-0">
-        <GetInEarly countCopy={waitlistCountCopy(count)} />
+        <GetInEarly countCopy={waitlistCountCopy(count, threshold(thresholds, 'WaitlistCount'))} />
       </div>
     </>
   )

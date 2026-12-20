@@ -96,7 +96,7 @@ export default function DesignSystemClient() {
               <p className="text-lg leading-normal">Enter tournaments, go live, get gifted by your fans and land brand deals.</p>
               <p className="text-[15px] leading-relaxed text-chalk-muted">Body text at 15–16px with a 1.55 line height.</p>
               <div className="tabular flex flex-wrap gap-5 text-xl font-bold">
-                <span>₦1,250,000</span><span className="text-money">+₦17,500</span><span>2,148 ELO</span>
+                <span>₦12,500,000</span><span className="text-money">+₦175,000</span><span>2,148 ELO</span>
               </div>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function DesignSystemClient() {
 
         <Section id="slide" title="Slide to confirm">
           <div className="max-w-md">
-            <SlideToConfirm label="Slide to withdraw ₦30,000" onConfirm={() => { setConfirmed(c => c + 1); toast({ title: 'Withdrawal requested', description: '₦30,000 on its way · sample', variant: 'money' }) }} key={confirmed} />
+            <SlideToConfirm label="Slide to withdraw ₦300,000" onConfirm={() => { setConfirmed(c => c + 1); toast({ title: 'Withdrawal requested', description: '₦300,000 on its way · sample', variant: 'money' }) }} key={confirmed} />
           </div>
           <p className="text-sm text-muted">Slide fully to confirm. Keyboard: focus and hold Enter. Reduced motion: a plain confirm button.</p>
         </Section>
@@ -140,7 +140,7 @@ export default function DesignSystemClient() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <Card title="CS2 Qualifier round 3" subtitle={<><b className="text-chalk">shadow_ng</b> · Lion</>} image="/posters/featured-stream.webp" live viewers={1284} preview />
             <Card title="FC 26 Lagos Cup" subtitle="queenpixel · Savanna" image="/posters/stream-eafc.webp" live viewers={642} preview />
-            <Card title="Beat Battle" subtitle="Starts 8 Dec" image="/posters/stream-beatbattle.webp" preview overlay={<span className="tabular text-sm font-semibold">Prize ₦250,000</span>} />
+            <Card title="Beat Battle" subtitle="Starts 8 Dec" image="/posters/stream-beatbattle.webp" preview overlay={<span className="tabular text-sm font-semibold">Prize ₦2.5M</span>} />
           </div>
         </Section>
 
@@ -182,9 +182,9 @@ export default function DesignSystemClient() {
         <Section id="carousel" title="Snap carousel">
           <div className="max-w-md">
             <SnapCarousel label="Wallet cards">
-              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Wallet</Label><div className="ink-display tabular text-[44px]">₦48,500</div></div>
-              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Credits</Label><div className="ink-display tabular text-[44px]">12,400 VC</div></div>
-              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Pending</Label><div className="ink-display tabular text-[44px]">₦5,000</div></div>
+              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Wallet</Label><div className="ink-display tabular text-[44px]">₦485,000</div></div>
+              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Credits</Label><div className="ink-display tabular text-[44px]">124,000 VC</div></div>
+              <div className="flex h-40 flex-col justify-between bg-graphite p-5"><Label>Pending</Label><div className="ink-display tabular text-[44px]">₦50,000</div></div>
             </SnapCarousel>
           </div>
         </Section>
@@ -234,7 +234,7 @@ export default function DesignSystemClient() {
 
         <Section id="toasts" title="Toasts">
           <div className="flex flex-col gap-3">
-            <Toast variant="money" title="Prize received" description="₦17,500 added to your wallet" />
+            <Toast variant="money" title="Prize received" description="₦175,000 added to your wallet" />
             <Toast variant="success" title="Check-in closes in 5 min" description="CODM Campus Clash" />
             <Toast variant="error" title="Payment failed" description="Your bank declined it. Try another card." />
             <Toast variant="info" title="Clip saved" description="Ready in your Videos tab" />

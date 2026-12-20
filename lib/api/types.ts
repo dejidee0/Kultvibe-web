@@ -196,6 +196,320 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/organisations/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/organisations/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReviewOrganisationRequest"];
+                    "text/json": components["schemas"]["ReviewOrganisationRequest"];
+                    "application/*+json": components["schemas"]["ReviewOrganisationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/referees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RefereeDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["RefereeDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["RefereeDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SetRefereeRequest"];
+                    "text/json": components["schemas"]["SetRefereeRequest"];
+                    "application/*+json": components["schemas"]["SetRefereeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RefereeDtoApiResponse"];
+                        "application/json": components["schemas"]["RefereeDtoApiResponse"];
+                        "text/json": components["schemas"]["RefereeDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/referees/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/disputes/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AssignDisputeRequest"];
+                    "text/json": components["schemas"]["AssignDisputeRequest"];
+                    "application/*+json": components["schemas"]["AssignDisputeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeRowDtoApiResponse"];
+                        "application/json": components["schemas"]["DisputeRowDtoApiResponse"];
+                        "text/json": components["schemas"]["DisputeRowDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/tournaments": {
         parameters: {
             query?: never;
@@ -1019,6 +1333,81 @@ export interface paths {
                         "text/plain": components["schemas"]["SecuritySettingsDtoApiResponse"];
                         "application/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
                         "text/json": components["schemas"]["SecuritySettingsDtoApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/display": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveDisplayThresholdsRequest"];
+                    "text/json": components["schemas"]["SaveDisplayThresholdsRequest"];
+                    "application/*+json": components["schemas"]["SaveDisplayThresholdsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["DisplayThresholdDtoIReadOnlyListApiResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1962,6 +2351,285 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "application/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "text/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "application/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "text/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/evidence/signature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["EvidenceUploadSignatureDtoApiResponse"];
+                        "application/json": components["schemas"]["EvidenceUploadSignatureDtoApiResponse"];
+                        "text/json": components["schemas"]["EvidenceUploadSignatureDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitResultRequest"];
+                    "text/json": components["schemas"]["SubmitResultRequest"];
+                    "application/*+json": components["schemas"]["SubmitResultRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "application/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "text/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OpenDisputeRequest"];
+                    "text/json": components["schemas"]["OpenDisputeRequest"];
+                    "application/*+json": components["schemas"]["OpenDisputeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "application/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                        "text/json": components["schemas"]["MatchRoomDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["EvidenceDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["EvidenceDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["EvidenceDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me/ranks": {
         parameters: {
             query?: never;
@@ -2877,6 +3545,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/me/tournament-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MyMatchDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["MyMatchDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["MyMatchDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -3291,6 +3996,990 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orgs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveOrganisationRequest"];
+                    "text/json": components["schemas"]["SaveOrganisationRequest"];
+                    "application/*+json": components["schemas"]["SaveOrganisationRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgHomeDtoApiResponse"];
+                        "application/json": components["schemas"]["OrgHomeDtoApiResponse"];
+                        "text/json": components["schemas"]["OrgHomeDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveOrganisationRequest"];
+                    "text/json": components["schemas"]["SaveOrganisationRequest"];
+                    "application/*+json": components["schemas"]["SaveOrganisationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/logo/signature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AvatarUploadSignatureDtoApiResponse"];
+                        "application/json": components["schemas"]["AvatarUploadSignatureDtoApiResponse"];
+                        "text/json": components["schemas"]["AvatarUploadSignatureDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmAvatarRequest"];
+                    "text/json": components["schemas"]["ConfirmAvatarRequest"];
+                    "application/*+json": components["schemas"]["ConfirmAvatarRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrganisationDtoApiResponse"];
+                        "application/json": components["schemas"]["OrganisationDtoApiResponse"];
+                        "text/json": components["schemas"]["OrganisationDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OrgMemberRequest"];
+                    "text/json": components["schemas"]["OrgMemberRequest"];
+                    "application/*+json": components["schemas"]["OrgMemberRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["OrgMemberDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgTournamentRowDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["OrgTournamentRowDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["OrgTournamentRowDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveOrgTournamentRequest"];
+                    "text/json": components["schemas"]["SaveOrgTournamentRequest"];
+                    "application/*+json": components["schemas"]["SaveOrgTournamentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveOrgTournamentRequest"];
+                    "text/json": components["schemas"]["SaveOrgTournamentRequest"];
+                    "application/*+json": components["schemas"]["SaveOrgTournamentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/close-registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/check-in/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/go-live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CancelTournamentRequest"];
+                    "text/json": components["schemas"]["CancelTournamentRequest"];
+                    "application/*+json": components["schemas"]["CancelTournamentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/prize-paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/entries/{entryId}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                    entryId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/matches/{matchId}/walkover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                    matchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WalkoverRequest"];
+                    "text/json": components["schemas"]["WalkoverRequest"];
+                    "application/*+json": components["schemas"]["WalkoverRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/tournaments/{id}/matches/{matchId}/double-disqualify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    id: string;
+                    matchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "application/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                        "text/json": components["schemas"]["ManageTournamentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{slug}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OrgAnalyticsDtoApiResponse"];
+                        "application/json": components["schemas"]["OrgAnalyticsDtoApiResponse"];
+                        "text/json": components["schemas"]["OrgAnalyticsDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{handle}": {
         parameters: {
             query?: never;
@@ -3372,6 +5061,267 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    game?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RefereeQueueDtoApiResponse"];
+                        "application/json": components["schemas"]["RefereeQueueDtoApiResponse"];
+                        "text/json": components["schemas"]["RefereeQueueDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeRowDtoArrayApiResponse"];
+                        "application/json": components["schemas"]["DisputeRowDtoArrayApiResponse"];
+                        "text/json": components["schemas"]["DisputeRowDtoArrayApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["DisputeRowDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/disputes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/disputes/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/referee/disputes/{id}/ruling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RuleDisputeRequest"];
+                    "text/json": components["schemas"]["RuleDisputeRequest"];
+                    "application/*+json": components["schemas"]["RuleDisputeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["DisputeDetailDtoApiResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3698,6 +5648,162 @@ export interface paths {
                         "text/plain": components["schemas"]["TeamDtoApiResponse"];
                         "application/json": components["schemas"]["TeamDtoApiResponse"];
                         "text/json": components["schemas"]["TeamDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BracketDtoApiResponse"];
+                        "application/json": components["schemas"]["BracketDtoApiResponse"];
+                        "text/json": components["schemas"]["BracketDtoApiResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TournamentDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["TournamentDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["TournamentDetailDtoApiResponse"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RegisterEntryRequest"];
+                    "text/json": components["schemas"]["RegisterEntryRequest"];
+                    "application/*+json": components["schemas"]["RegisterEntryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TournamentDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["TournamentDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["TournamentDetailDtoApiResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectApiResponse"];
+                        "application/json": components["schemas"]["ObjectApiResponse"];
+                        "text/json": components["schemas"]["ObjectApiResponse"];
                     };
                 };
             };
@@ -4274,6 +6380,17 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        AssignDisputeRequest: {
+            refereeHandle?: string | null;
+        };
+        AttentionItemDto: {
+            kind?: string | null;
+            title?: string | null;
+            detail?: string | null;
+            link?: string | null;
+            /** Format: date-time */
+            at?: string;
+        };
         AuditLogDto: {
             /** Format: int64 */
             id?: number;
@@ -4338,6 +6455,58 @@ export interface components {
         BootstrapAdminRequest: {
             email?: string | null;
         };
+        BracketDto: {
+            /** Format: uuid */
+            tournamentId?: string;
+            format?: string | null;
+            stage?: string | null;
+            entryType?: string | null;
+            drawn?: boolean;
+            matches?: components["schemas"]["BracketMatchDto"][] | null;
+            standings?: components["schemas"]["StandingDto"][] | null;
+            champion?: components["schemas"]["EntryRefDto"];
+            /** Format: uuid */
+            myEntryId?: string | null;
+        };
+        BracketDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["BracketDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        BracketMatchDto: {
+            /** Format: uuid */
+            id?: string;
+            section?: string | null;
+            /** Format: int32 */
+            round?: number;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int32 */
+            group?: number | null;
+            roundLabel?: string | null;
+            a?: components["schemas"]["EntryRefDto"];
+            b?: components["schemas"]["EntryRefDto"];
+            slotA?: string | null;
+            slotB?: string | null;
+            status?: string | null;
+            /** Format: uuid */
+            winnerEntryId?: string | null;
+            /** Format: int32 */
+            scoreA?: number | null;
+            /** Format: int32 */
+            scoreB?: number | null;
+            uncontested?: boolean;
+            /** Format: uuid */
+            nextMatchId?: string | null;
+            /** Format: date-time */
+            readyAt?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+        };
+        CancelTournamentRequest: {
+            reason?: string | null;
+        };
         ChangePasswordRequest: {
             currentPassword?: string | null;
             newPassword?: string | null;
@@ -4373,6 +6542,125 @@ export interface components {
             tag?: string | null;
             game?: string | null;
         };
+        DisplayThresholdDto: {
+            block?: string | null;
+            label?: string | null;
+            /** Format: int32 */
+            value?: number;
+            /** Format: int32 */
+            default?: number;
+            /** Format: int32 */
+            min?: number;
+            /** Format: int32 */
+            max?: number;
+        };
+        DisplayThresholdDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["DisplayThresholdDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        DisputeDetailDto: {
+            dispute?: components["schemas"]["DisputeRowDto"];
+            a?: components["schemas"]["EntryRefDto"];
+            b?: components["schemas"]["EntryRefDto"];
+            submissions?: components["schemas"]["SubmissionDto"][] | null;
+            evidence?: components["schemas"]["EvidenceDto"][] | null;
+            flags?: components["schemas"]["MatchFlagDto"][] | null;
+            /** Format: uuid */
+            winnerEntryId?: string | null;
+            /** Format: int32 */
+            scoreA?: number | null;
+            /** Format: int32 */
+            scoreB?: number | null;
+            ruleApplied?: string | null;
+            rulingReason?: string | null;
+            canRule?: boolean;
+        };
+        DisputeDetailDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["DisputeDetailDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        DisputeRowDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            matchId?: string;
+            /** Format: uuid */
+            tournamentId?: string;
+            tournamentTitle?: string | null;
+            game?: string | null;
+            organisationName?: string | null;
+            organisationSlug?: string | null;
+            matchLabel?: string | null;
+            roundLabel?: string | null;
+            reason?: string | null;
+            automatic?: boolean;
+            status?: string | null;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: date-time */
+            slaDeadline?: string;
+            overdue?: boolean;
+            escalated?: boolean;
+            missedSla?: boolean;
+            referee?: components["schemas"]["PlayerRefDto"];
+            ruling?: string | null;
+            /** Format: date-time */
+            ruledAt?: string | null;
+            /** Format: int32 */
+            minutesToRule?: number | null;
+            /** Format: int32 */
+            flagCount?: number;
+        };
+        DisputeRowDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["DisputeRowDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        DisputeRowDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["DisputeRowDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        DisputeRowDtoPagedResult: {
+            items?: components["schemas"]["DisputeRowDto"][] | null;
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            readonly totalPages?: number;
+        };
+        DisputeRowDtoPagedResultApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["DisputeRowDtoPagedResult"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        DisputeSummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            status?: string | null;
+            reason?: string | null;
+            automatic?: boolean;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: date-time */
+            slaDeadline?: string;
+            ruling?: string | null;
+            rulingReason?: string | null;
+            ruleApplied?: string | null;
+            /** Format: date-time */
+            ruledAt?: string | null;
+            referee?: components["schemas"]["PlayerRefDto"];
+        };
         EloHistoryDto: {
             game?: string | null;
             /** Format: uuid */
@@ -4385,6 +6673,61 @@ export interface components {
             delta?: number;
             /** Format: date-time */
             createdAt?: string;
+        };
+        EntryRefDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            avatarUrl?: string | null;
+            /** Format: uuid */
+            teamId?: string | null;
+            /** Format: int32 */
+            seed?: number | null;
+            /** Format: int32 */
+            seedElo?: number;
+            status?: string | null;
+            checkedIn?: boolean;
+            members?: components["schemas"]["PlayerRefDto"][] | null;
+        };
+        EvidenceDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            submissionId?: string;
+            /** Format: uuid */
+            entryId?: string;
+            url?: string | null;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        EvidenceDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["EvidenceDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        EvidenceUploadSignatureDto: {
+            uploadUrl?: string | null;
+            apiKey?: string | null;
+            /** Format: int64 */
+            timestamp?: number;
+            signature?: string | null;
+            folder?: string | null;
+            publicId?: string | null;
+            allowedFormats?: string | null;
+            /** Format: int64 */
+            maxBytes?: number;
+            transformation?: string | null;
+            type?: string | null;
+            phash?: string | null;
+        };
+        EvidenceUploadSignatureDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["EvidenceUploadSignatureDto"];
+            message?: string | null;
+            errors?: string[] | null;
         };
         ForgotPasswordRequest: {
             email?: string | null;
@@ -4418,6 +6761,13 @@ export interface components {
             nextTier?: string | null;
             /** Format: int32 */
             nextTierMinElo?: number | null;
+        };
+        GameShareDto: {
+            game?: string | null;
+            /** Format: int32 */
+            entries?: number;
+            /** Format: int32 */
+            percent?: number;
         };
         GenericAuthMessage: {
             message?: string | null;
@@ -4468,10 +6818,96 @@ export interface components {
             email?: string | null;
             password?: string | null;
         };
+        ManageEntryDto: {
+            entry?: components["schemas"]["EntryRefDto"];
+            /** Format: date-time */
+            registeredAt?: string;
+            /** Format: date-time */
+            checkedInAt?: string | null;
+            forcedCheckIn?: boolean;
+        };
+        ManageTournamentDto: {
+            tournament?: components["schemas"]["TournamentDetailDto"];
+            stage?: string | null;
+            actions?: string[] | null;
+            entries?: components["schemas"]["ManageEntryDto"][] | null;
+            noShows?: components["schemas"]["NoShowDto"][] | null;
+            bracket?: components["schemas"]["BracketDto"];
+            disputes?: components["schemas"]["DisputeRowDto"][] | null;
+            /** Format: int32 */
+            checkedIn?: number;
+            /** Format: date-time */
+            checkInOpensAt?: string | null;
+            /** Format: date-time */
+            prizePaidAt?: string | null;
+            cancelReason?: string | null;
+            formatEnabled?: boolean;
+        };
+        ManageTournamentDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["ManageTournamentDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
         MarkPlacesRequest: {
             firstHandle?: string | null;
             secondHandle?: string | null;
             thirdHandle?: string | null;
+        };
+        MatchFlagDto: {
+            kind?: string | null;
+            detail?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MatchRoomDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            tournamentId?: string;
+            tournamentTitle?: string | null;
+            game?: string | null;
+            format?: string | null;
+            section?: string | null;
+            roundLabel?: string | null;
+            status?: string | null;
+            a?: components["schemas"]["EntryRefDto"];
+            b?: components["schemas"]["EntryRefDto"];
+            /** Format: int32 */
+            mySlot?: number | null;
+            isCaptain?: boolean;
+            canReady?: boolean;
+            canSubmit?: boolean;
+            canDispute?: boolean;
+            /** Format: date-time */
+            readyAt?: string | null;
+            /** Format: date-time */
+            readyAAt?: string | null;
+            /** Format: date-time */
+            readyBAt?: string | null;
+            /** Format: date-time */
+            noShowDeadline?: string | null;
+            /** Format: date-time */
+            responseDeadline?: string | null;
+            /** Format: int32 */
+            scoreA?: number | null;
+            /** Format: int32 */
+            scoreB?: number | null;
+            /** Format: uuid */
+            winnerEntryId?: string | null;
+            uncontested?: boolean;
+            submissions?: components["schemas"]["SubmissionDto"][] | null;
+            dispute?: components["schemas"]["DisputeSummaryDto"];
+            canViewEvidence?: boolean;
+            flags?: components["schemas"]["MatchFlagDto"][] | null;
+            /** Format: int32 */
+            responseWindowMinutes?: number;
+        };
+        MatchRoomDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["MatchRoomDto"];
+            message?: string | null;
+            errors?: string[] | null;
         };
         MatchSummaryDto: {
             /** Format: uuid */
@@ -4566,6 +7002,35 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        MonthCountDto: {
+            month?: string | null;
+            /** Format: int32 */
+            count?: number;
+        };
+        MyMatchDto: {
+            /** Format: uuid */
+            matchId?: string;
+            /** Format: uuid */
+            tournamentId?: string;
+            tournamentTitle?: string | null;
+            game?: string | null;
+            roundLabel?: string | null;
+            status?: string | null;
+            opponent?: components["schemas"]["EntryRefDto"];
+            /** Format: date-time */
+            readyAt?: string | null;
+            /** Format: date-time */
+            responseDeadline?: string | null;
+            /** Format: date-time */
+            noShowDeadline?: string | null;
+            actionNeeded?: boolean;
+        };
+        MyMatchDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["MyMatchDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
         MyRanksDto: {
             overall?: components["schemas"]["RankSummaryDto"];
             ratings?: components["schemas"]["GameRatingDto"][] | null;
@@ -4583,12 +7048,32 @@ export interface components {
             tournament?: components["schemas"]["TournamentListItemDto"];
             /** Format: date-time */
             registeredAt?: string;
+            /** Format: uuid */
+            entryId?: string | null;
+            entryStatus?: string | null;
+            checkedIn?: boolean;
+            canCheckIn?: boolean;
+            nextMatch?: components["schemas"]["MyMatchDto"];
         };
         MyTournamentDtoArrayApiResponse: {
             success?: boolean;
             data?: components["schemas"]["MyTournamentDto"][] | null;
             message?: string | null;
             errors?: string[] | null;
+        };
+        NoShowDto: {
+            /** Format: uuid */
+            matchId?: string;
+            roundLabel?: string | null;
+            a?: components["schemas"]["EntryRefDto"];
+            b?: components["schemas"]["EntryRefDto"];
+            /** Format: date-time */
+            readyAt?: string;
+            /** Format: date-time */
+            deadline?: string;
+            aReady?: boolean;
+            bReady?: boolean;
+            overdue?: boolean;
         };
         NotificationDto: {
             /** Format: uuid */
@@ -4627,6 +7112,164 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        OpenDisputeRequest: {
+            reason?: string | null;
+        };
+        OrgAnalyticsDto: {
+            /** Format: int32 */
+            tournaments?: number;
+            /** Format: int32 */
+            completed?: number;
+            /** Format: int32 */
+            entries?: number;
+            /** Format: int32 */
+            uniquePlayers?: number;
+            /** Format: int32 */
+            repeatPlayerPercent?: number;
+            /** Format: int32 */
+            disputes?: number;
+            /** Format: int32 */
+            averageMinutesToRule?: number | null;
+            entriesPerMonth?: components["schemas"]["MonthCountDto"][] | null;
+            topGames?: components["schemas"]["GameShareDto"][] | null;
+        };
+        OrgAnalyticsDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrgAnalyticsDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrgHomeDto: {
+            organisation?: components["schemas"]["OrganisationDto"];
+            /** Format: int32 */
+            runningNow?: number;
+            /** Format: int32 */
+            liveMatches?: number;
+            /** Format: int32 */
+            playersThisMonth?: number;
+            /** Format: int32 */
+            needsAction?: number;
+            /** Format: int32 */
+            openDisputes?: number;
+            /** Format: int32 */
+            noShows?: number;
+            tournaments?: components["schemas"]["OrgTournamentRowDto"][] | null;
+            attention?: components["schemas"]["AttentionItemDto"][] | null;
+        };
+        OrgHomeDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrgHomeDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrgMemberDto: {
+            /** Format: uuid */
+            userId?: string;
+            player?: components["schemas"]["PlayerRefDto"];
+            role?: string | null;
+            /** Format: date-time */
+            addedAt?: string;
+        };
+        OrgMemberDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrgMemberDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrgMemberRequest: {
+            handle?: string | null;
+            role?: string | null;
+        };
+        OrgRefDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            slug?: string | null;
+        };
+        OrgTournamentRowDto: {
+            /** Format: uuid */
+            id?: string;
+            title?: string | null;
+            game?: string | null;
+            format?: string | null;
+            stage?: string | null;
+            entryType?: string | null;
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: int32 */
+            registeredCount?: number;
+            /** Format: int32 */
+            checkedIn?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            matchesPlayed?: number;
+            /** Format: int32 */
+            matchesTotal?: number;
+            /** Format: int32 */
+            liveMatches?: number;
+            prizeDescription?: string | null;
+            isFeatured?: boolean;
+            prizePaid?: boolean;
+        };
+        OrgTournamentRowDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrgTournamentRowDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrganisationDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            slug?: string | null;
+            bio?: string | null;
+            contactEmail?: string | null;
+            city?: string | null;
+            website?: string | null;
+            xHandle?: string | null;
+            instagram?: string | null;
+            discord?: string | null;
+            logoUrl?: string | null;
+            status?: string | null;
+            isPlatform?: boolean;
+            verificationRequested?: boolean;
+            reviewNote?: string | null;
+            myRole?: string | null;
+            canManage?: boolean;
+            owner?: components["schemas"]["PlayerRefDto"];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        OrganisationDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrganisationDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrganisationDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrganisationDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        OrganisationDtoPagedResult: {
+            items?: components["schemas"]["OrganisationDto"][] | null;
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            readonly totalPages?: number;
+        };
+        OrganisationDtoPagedResultApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["OrganisationDtoPagedResult"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
         PlayerPlacementDto: {
             /** Format: uuid */
             tournamentId?: string;
@@ -4660,6 +7303,10 @@ export interface components {
             oAuthGoogle?: boolean;
             oAuthDiscord?: boolean;
             turnstile?: boolean;
+            enabledFormats?: string[] | null;
+            statThresholds?: {
+                [key: string]: number;
+            } | null;
         };
         PublicConfigDtoApiResponse: {
             success?: boolean;
@@ -4775,6 +7422,45 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        RefereeDto: {
+            /** Format: uuid */
+            userId?: string;
+            player?: components["schemas"]["PlayerRefDto"];
+            allOrganisations?: boolean;
+            organisations?: components["schemas"]["OrgRefDto"][] | null;
+            /** Format: int32 */
+            rulings?: number;
+            mfaEnrolled?: boolean;
+        };
+        RefereeDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["RefereeDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        RefereeDtoArrayApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["RefereeDto"][] | null;
+            message?: string | null;
+            errors?: string[] | null;
+        };
+        RefereeQueueDto: {
+            items?: components["schemas"]["DisputeRowDto"][] | null;
+            /** Format: int32 */
+            open?: number;
+            /** Format: int32 */
+            overdue?: number;
+            /** Format: int32 */
+            ruledToday?: number;
+            /** Format: int32 */
+            averageMinutesToday?: number | null;
+        };
+        RefereeQueueDtoApiResponse: {
+            success?: boolean;
+            data?: components["schemas"]["RefereeQueueDto"];
+            message?: string | null;
+            errors?: string[] | null;
+        };
         ReferralItemDto: {
             handle?: string | null;
             /** Format: date-time */
@@ -4795,6 +7481,12 @@ export interface components {
             data?: components["schemas"]["ReferralSummaryDto"];
             message?: string | null;
             errors?: string[] | null;
+        };
+        RegisterEntryRequest: {
+            /** Format: uuid */
+            teamId?: string | null;
+            memberIds?: string[] | null;
+            memberHandles?: string[] | null;
         };
         RegisterRequest: {
             email?: string | null;
@@ -4819,13 +7511,77 @@ export interface components {
         ReverseMatchRequest: {
             reason?: string | null;
         };
+        ReviewOrganisationRequest: {
+            note?: string | null;
+        };
         RoleRequest: {
             role?: string | null;
+        };
+        RuleDisputeRequest: {
+            ruling?: string | null;
+            /** Format: uuid */
+            winnerEntryId?: string | null;
+            /** Format: int32 */
+            scoreA?: number | null;
+            /** Format: int32 */
+            scoreB?: number | null;
+            ruleApplied?: string | null;
+            reason?: string | null;
         };
         SaveAiBudgetRequest: {
             /** Format: double */
             monthlyLimitUsd?: number;
             enabled?: boolean;
+        };
+        SaveDisplayThresholdsRequest: {
+            values?: {
+                [key: string]: number;
+            } | null;
+        };
+        SaveOrgTournamentRequest: {
+            title?: string | null;
+            game?: string | null;
+            format?: string | null;
+            entryType?: string | null;
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: date-time */
+            registrationDeadline?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            checkInWindowMinutes?: number;
+            /** Format: int32 */
+            responseWindowMinutes?: number;
+            /** Format: int32 */
+            noShowWindowMinutes?: number;
+            bracketReset?: boolean;
+            /** Format: int32 */
+            groupSize?: number;
+            /** Format: int32 */
+            groupAdvance?: number;
+            /** Format: int32 */
+            minElo?: number | null;
+            platform?: string | null;
+            city?: string | null;
+            rules?: string | null;
+            schedule?: string | null;
+            prizeDescription?: string | null;
+            prizeBreakdown?: string[] | null;
+            communityLink?: string | null;
+            isFeatured?: boolean;
+        };
+        SaveOrganisationRequest: {
+            name?: string | null;
+            slug?: string | null;
+            contactEmail?: string | null;
+            city?: string | null;
+            bio?: string | null;
+            website?: string | null;
+            xHandle?: string | null;
+            instagram?: string | null;
+            discord?: string | null;
+            verificationRequested?: boolean;
         };
         SaveTournamentRequest: {
             title?: string | null;
@@ -4889,6 +7645,11 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
+        SetRefereeRequest: {
+            handle?: string | null;
+            allOrganisations?: boolean;
+            organisationIds?: string[] | null;
+        };
         SourceBreakdownRowDto: {
             source?: string | null;
             /** Format: int32 */
@@ -4906,6 +7667,23 @@ export interface components {
         };
         SponsorLogoConfirmRequest: {
             publicId?: string | null;
+        };
+        StandingDto: {
+            /** Format: int32 */
+            group?: number | null;
+            /** Format: int32 */
+            position?: number;
+            entry?: components["schemas"]["EntryRefDto"];
+            /** Format: int32 */
+            played?: number;
+            /** Format: int32 */
+            wins?: number;
+            /** Format: int32 */
+            losses?: number;
+            /** Format: int32 */
+            scoreFor?: number;
+            /** Format: int32 */
+            scoreAgainst?: number;
         };
         StartPhoneVerificationRequest: {
             phone?: string | null;
@@ -4934,6 +7712,31 @@ export interface components {
             data?: string[] | null;
             message?: string | null;
             errors?: string[] | null;
+        };
+        SubmissionDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            entryId?: string;
+            submittedBy?: string | null;
+            /** Format: int32 */
+            scoreA?: number;
+            /** Format: int32 */
+            scoreB?: number;
+            clipUrl?: string | null;
+            /** Format: int32 */
+            evidenceCount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            mine?: boolean;
+        };
+        SubmitResultRequest: {
+            /** Format: int32 */
+            scoreFor?: number;
+            /** Format: int32 */
+            scoreAgainst?: number;
+            evidencePublicIds?: string[] | null;
+            clipUrl?: string | null;
         };
         TeamDto: {
             /** Format: uuid */
@@ -5035,6 +7838,31 @@ export interface components {
             /** Format: int32 */
             spotsLeft?: number;
             placements?: components["schemas"]["TournamentPlacementDto"][] | null;
+            stage?: string | null;
+            organisationName?: string | null;
+            organisationSlug?: string | null;
+            entryType?: string | null;
+            /** Format: int32 */
+            teamSize?: number;
+            /** Format: int32 */
+            checkInWindowMinutes?: number;
+            /** Format: int32 */
+            responseWindowMinutes?: number;
+            /** Format: int32 */
+            noShowWindowMinutes?: number;
+            bracketReset?: boolean;
+            /** Format: int32 */
+            groupSize?: number;
+            /** Format: int32 */
+            groupAdvance?: number;
+            /** Format: date-time */
+            checkInOpensAt?: string;
+            championName?: string | null;
+            prizePaid?: boolean;
+            myEntry?: components["schemas"]["EntryRefDto"];
+            canCheckIn?: boolean;
+            /** Format: int32 */
+            checkedInCount?: number;
         };
         TournamentDetailDtoApiResponse: {
             success?: boolean;
@@ -5071,6 +7899,20 @@ export interface components {
             isFeatured?: boolean;
             /** Format: int32 */
             spotsLeft?: number;
+            stage?: string | null;
+            organisationName?: string | null;
+            organisationSlug?: string | null;
+            entryType?: string | null;
+            /** Format: int32 */
+            teamSize?: number;
+            /** Format: int32 */
+            checkInWindowMinutes?: number;
+            /** Format: int32 */
+            responseWindowMinutes?: number;
+            /** Format: date-time */
+            checkInOpensAt?: string;
+            championName?: string | null;
+            prizePaid?: boolean;
         };
         TournamentListItemDtoApiResponse: {
             success?: boolean;
@@ -5287,6 +8129,10 @@ export interface components {
             data?: components["schemas"]["WaitlistSummaryResponse"];
             message?: string | null;
             errors?: string[] | null;
+        };
+        WalkoverRequest: {
+            /** Format: uuid */
+            winnerEntryId?: string;
         };
     };
     responses: never;

@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { api, authApi, onSessionChange, refreshSession, setSession, type AuthResponse, type UserDto } from '@/lib/api/client'
 import { envAccountsMode, parseAccountsMode, phoneVerificationEnabled, type AccountsMode } from './flags'
 import { captureAttribution } from '@/lib/referral'
+import { threshold, type StatBlock } from '@/lib/figures'
 
 // Session state for the whole app. The API is the authority: this only mirrors who the
 // API says is signed in. A non-secret marker cookie (kv_session=1) on this site lets the
@@ -28,6 +29,18 @@ function setMarker(on: boolean) {
 /** Runtime switches from the API (accounts mode, phone step). Cached 30 seconds, like the API response. */
 export function usePublicConfig() {
   return useQuery({ queryKey: ['public-config'], queryFn: api.publicConfig, staleTime: 30_000, retry: 1, refetchOnWindowFocus: true })
+}
+
+/** The admin-set display threshold for a public stat block (defaults while the config loads or fails). */
+export function useStatThreshold(block: StatBlock): number {
+  const config = usePublicConfig()
+  return threshold(config.data?.statThresholds, block)
+}
+
+/** Tournament formats organisers may pick. Single elimination is always on. */
+export function useEnabledFormats(): string[] {
+  const config = usePublicConfig()
+  return config.data?.enabledFormats?.length ? config.data.enabledFormats : ['SingleElimination']
 }
 
 /** Closed, Preview or Open. Falls back to NEXT_PUBLIC_ACCOUNTS_OPEN only if the API cannot be reached. */

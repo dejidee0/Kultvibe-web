@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { TournamentItem } from '@/lib/api/client'
+import { entriesCopy, statBlocks } from '@/lib/figures'
 import type { StreamData } from '@/lib/streamsData'
 import { avatar, indexFor, scene } from '@/lib/media'
 import { cn } from '@/lib/cn'
@@ -18,6 +19,8 @@ export function tournamentState(t: Pick<TournamentItem, 'status' | 'registration
   if (t.status === 'Cancelled') return { label: 'Cancelled', tone: 'dark' as const }
   if (t.status === 'Completed') return { label: 'Finished', tone: 'dark' as const }
   if (t.status === 'InProgress') return { label: 'In progress', tone: 'brand' as const }
+  if (t.status === 'CheckIn') return { label: 'Check-in open', tone: 'brand' as const }
+  if (t.status === 'Draft') return { label: 'Draft', tone: 'dark' as const }
   if (t.registrationOpen) return { label: 'Registration open', tone: 'brand' as const }
   if (t.registeredCount >= t.capacity) return { label: 'Full', tone: 'dark' as const }
   return { label: 'Registration closed', tone: 'dark' as const }
@@ -26,8 +29,9 @@ export function tournamentState(t: Pick<TournamentItem, 'status' | 'registration
 export const formatLabel = (format: string | null | undefined) => (format ?? '').replace(/([a-z])([A-Z])/g, '$1 $2')
 
 /** Dark tournament card (DiscoverDesktop / CompeteDesktop) for a real tournament. */
-export function TournamentCard({ t, index, className }: { t: TournamentItem; index: number; className?: string }) {
+export function TournamentCard({ t, index, className, entriesMin = statBlocks.TournamentEntries }: { t: TournamentItem; index: number; className?: string; entriesMin?: number }) {
   const state = tournamentState(t)
+  const entries = entriesCopy(t, entriesMin)
   return (
     <Link href={`/compete/${t.id}`} className={cn('ink-focus group flex flex-col border border-line bg-graphite', className)}>
       <SceneTile src={scene(index)} cut="none" className="h-[150px] lg:h-[180px]" sizes="(min-width: 1024px) 30vw, 85vw">
@@ -39,7 +43,7 @@ export function TournamentCard({ t, index, className }: { t: TournamentItem; ind
         <div className="tabular text-[13px] text-muted">{t.game} · {formatLabel(t.format)}{t.prizeDescription ? <> · <b className="text-chalk">{t.prizeDescription}</b></> : null}</div>
         <div className="tabular mt-auto flex justify-between gap-2 pt-2 text-xs text-muted">
           <span>Starts {formatDate(t.startsAt, true)}</span>
-          <span>{t.registeredCount} / {t.capacity} players</span>
+          <span>{entries.short}</span>
         </div>
       </div>
     </Link>

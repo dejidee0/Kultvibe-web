@@ -47,8 +47,35 @@ export type MfaStatus = Strict<Schemas['MfaStatusDto']>
 export type MfaEnrolment = Strict<Schemas['MfaEnrolmentDto']>
 export type MfaSessionResponse = Strict<Schemas['MfaSessionResponse']>
 export type SecuritySettings = Strict<Schemas['SecuritySettingsDto']>
+export type DisplayThreshold = Strict<Schemas['DisplayThresholdDto']>
 export type TournamentPlacement = Strict<Schemas['TournamentPlacementDto']>
 export type PlayerPlacement = Strict<Schemas['PlayerPlacementDto']>
+// Prompt 6: tournament engine (brackets, match rooms, disputes, organisations, referees).
+export type EntryRef = Strict<Schemas['EntryRefDto']>
+export type Bracket = Strict<Schemas['BracketDto']>
+export type BracketMatch = Strict<Schemas['BracketMatchDto']>
+export type Standing = Strict<Schemas['StandingDto']>
+export type MatchRoom = Strict<Schemas['MatchRoomDto']>
+export type Submission = Strict<Schemas['SubmissionDto']>
+export type Evidence = Strict<Schemas['EvidenceDto']>
+export type MatchFlag = Strict<Schemas['MatchFlagDto']>
+export type MyMatch = Strict<Schemas['MyMatchDto']>
+export type EvidenceSignature = Strict<Schemas['EvidenceUploadSignatureDto']>
+export type DisputeRow = Strict<Schemas['DisputeRowDto']>
+export type DisputeDetail = Strict<Schemas['DisputeDetailDto']>
+export type RefereeQueue = Strict<Schemas['RefereeQueueDto']>
+export type Referee = Strict<Schemas['RefereeDto']>
+export type Organisation = Strict<Schemas['OrganisationDto']>
+export type OrgHome = Strict<Schemas['OrgHomeDto']>
+export type OrgMember = Strict<Schemas['OrgMemberDto']>
+export type OrgTournamentRow = Strict<Schemas['OrgTournamentRowDto']>
+export type ManageTournament = Strict<Schemas['ManageTournamentDto']>
+export type OrgAnalytics = Strict<Schemas['OrgAnalyticsDto']>
+export type SaveOrganisationRequest = Schemas['SaveOrganisationRequest']
+export type SaveOrgTournamentRequest = Schemas['SaveOrgTournamentRequest']
+export type RuleDisputeRequest = Schemas['RuleDisputeRequest']
+export type SubmitResultRequest = Schemas['SubmitResultRequest']
+export type SetRefereeRequest = Schemas['SetRefereeRequest']
 export type AccountsMode = 'Closed' | 'Preview' | 'Open'
 export type Paged<T> = { items: T[]; total: number; page: number; pageSize: number; totalPages: number }
 
@@ -263,6 +290,9 @@ export const api = {
     accounts: () => authed<AccountsSettings>('/api/admin/settings/accounts'),
     security: () => authed<SecuritySettings>('/api/admin/settings/security'),
     saveSecurity: (body: Partial<Omit<SecuritySettings, 'smsSentToday'>>) => authed<SecuritySettings>('/api/admin/settings/security', { method: 'PUT', json: body }),
+    /** Public stat block thresholds (Prompt 6, G). */
+    display: () => authed<DisplayThreshold[]>('/api/admin/settings/display'),
+    saveDisplay: (values: Record<string, number>) => authed<DisplayThreshold[]>('/api/admin/settings/display', { method: 'PUT', json: { values } }),
     saveAccounts: (body: { mode?: AccountsMode; previewAllowList?: string[] }) => authed<AccountsSettings>('/api/admin/settings/accounts', { method: 'PUT', json: body }),
     tournament: (tournamentId: string) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}`),
     markPlaces: (tournamentId: string, body: { firstHandle: string; secondHandle?: string; thirdHandle?: string }) => authed<TournamentDetail>(`/api/admin/tournaments/${id(tournamentId)}/places`, { method: 'POST', json: body }),
@@ -274,11 +304,93 @@ export const api = {
   },
 }
 
+/** A per-browser id sent with result submissions (anti-cheat: same-device flags for referees). Not a secret. */
+export function deviceId(): string {
+  const key = 'kv-device'
+  try {
+    const existing = window.localStorage.getItem(key)
+    if (existing && /^[A-Za-z0-9_-]{8,128}$/.test(existing)) return existing
+    const fresh = crypto.randomUUID().replace(/-/g, '')
+    window.localStorage.setItem(key, fresh)
+    return fresh
+  } catch {
+    return 'unavailable'
+  }
+}
+
+const orgPath = (slug: string) => `/api/orgs/${id(slug)}`
+const orgTournament = (slug: string, tournamentId: string) => `${orgPath(slug)}/tournaments/${id(tournamentId)}`
+const post = <T>(path: string, json?: unknown) => authed<T>(path, { method: 'POST', json })
+
+/** Prompt 6 tournament engine endpoints. */
+export const engineApi = {
+  /** Public: anyone can watch a published bracket. Signed-in viewers also get their own entry highlighted. */
+  bracket: (tournamentId: string) => maybeAuthed<Bracket>(`/api/tournaments/${id(tournamentId)}/bracket`),
+  checkIn: (tournamentId: string) => post<TournamentDetail>(`/api/tournaments/${id(tournamentId)}/check-in`),
+  registerSquad: (tournamentId: string, teamId: string, memberHandles?: string[]) => post<TournamentDetail>(`/api/tournaments/${id(tournamentId)}/entries`, { teamId, memberHandles }),
+  myMatches: () => authed<MyMatch[]>('/api/users/me/tournament-matches'),
+
+  room: (matchId: string) => authed<MatchRoom>(`/api/matches/${id(matchId)}`),
+  ready: (matchId: string) => post<MatchRoom>(`/api/matches/${id(matchId)}/ready`),
+  evidenceSignature: (matchId: string) => post<EvidenceSignature>(`/api/matches/${id(matchId)}/evidence/signature`),
+  submit: (matchId: string, body: SubmitResultRequest) =>
+    authed<MatchRoom>(`/api/matches/${id(matchId)}/result`, { method: 'POST', json: body, headers: { 'X-Device-Id': deviceId() } }),
+  dispute: (matchId: string, reason: string) => post<MatchRoom>(`/api/matches/${id(matchId)}/dispute`, { reason }),
+  evidence: (matchId: string) => authed<Evidence[]>(`/api/matches/${id(matchId)}/evidence`),
+
+  orgs: {
+    apply: (body: SaveOrganisationRequest) => post<Organisation>('/api/orgs', body),
+    mine: () => authed<Organisation[]>('/api/orgs/mine'),
+    home: (slug: string) => authed<OrgHome>(orgPath(slug)),
+    update: (slug: string, body: SaveOrganisationRequest) => authed<Organisation>(orgPath(slug), { method: 'PUT', json: body }),
+    archive: (slug: string) => post<Organisation>(`${orgPath(slug)}/archive`),
+    logoSignature: (slug: string) => post<AvatarSignature>(`${orgPath(slug)}/logo/signature`),
+    confirmLogo: (slug: string, publicId: string) => authed<Organisation>(`${orgPath(slug)}/logo`, { method: 'PUT', json: { publicId } }),
+    members: (slug: string) => authed<OrgMember[]>(`${orgPath(slug)}/members`),
+    addMember: (slug: string, handle: string, role: string) => post<OrgMember[]>(`${orgPath(slug)}/members`, { handle, role }),
+    removeMember: (slug: string, userId: string) => authed<OrgMember[]>(`${orgPath(slug)}/members/${id(userId)}`, { method: 'DELETE' }),
+    tournaments: (slug: string) => authed<OrgTournamentRow[]>(`${orgPath(slug)}/tournaments`),
+    createTournament: (slug: string, body: SaveOrgTournamentRequest) => post<ManageTournament>(`${orgPath(slug)}/tournaments`, body),
+    updateTournament: (slug: string, tournamentId: string, body: SaveOrgTournamentRequest) => authed<ManageTournament>(orgTournament(slug, tournamentId), { method: 'PUT', json: body }),
+    manage: (slug: string, tournamentId: string) => authed<ManageTournament>(orgTournament(slug, tournamentId)),
+    /** Run-day actions: publish, close-registration, check-in/open, go-live, prize-paid. */
+    run: (slug: string, tournamentId: string, action: 'publish' | 'close-registration' | 'check-in/open' | 'go-live' | 'prize-paid') =>
+      post<ManageTournament>(`${orgTournament(slug, tournamentId)}/${action}`),
+    cancel: (slug: string, tournamentId: string, reason: string) => post<ManageTournament>(`${orgTournament(slug, tournamentId)}/cancel`, { reason }),
+    forceCheckIn: (slug: string, tournamentId: string, entryId: string) => post<ManageTournament>(`${orgTournament(slug, tournamentId)}/entries/${id(entryId)}/check-in`),
+    walkover: (slug: string, tournamentId: string, matchId: string, winnerEntryId: string) =>
+      post<ManageTournament>(`${orgTournament(slug, tournamentId)}/matches/${id(matchId)}/walkover`, { winnerEntryId }),
+    doubleDisqualify: (slug: string, tournamentId: string, matchId: string) => post<ManageTournament>(`${orgTournament(slug, tournamentId)}/matches/${id(matchId)}/double-disqualify`),
+    disputes: (slug: string, page = 1) => authed<Paged<DisputeRow>>(`${orgPath(slug)}/disputes${qs({ page, pageSize: 50 })}`),
+    analytics: (slug: string) => authed<OrgAnalytics>(`${orgPath(slug)}/analytics`),
+  },
+
+  referee: {
+    queue: (game?: string) => authed<RefereeQueue>(`/api/referee/queue${qs({ game })}`),
+    cases: () => authed<DisputeRow[]>('/api/referee/cases'),
+    history: (page = 1) => authed<Paged<DisputeRow>>(`/api/referee/history${qs({ page, pageSize: 50 })}`),
+    dispute: (disputeId: string) => authed<DisputeDetail>(`/api/referee/disputes/${id(disputeId)}`),
+    claim: (disputeId: string) => post<DisputeDetail>(`/api/referee/disputes/${id(disputeId)}/claim`),
+    rule: (disputeId: string, body: RuleDisputeRequest) => post<DisputeDetail>(`/api/referee/disputes/${id(disputeId)}/ruling`, body),
+  },
+
+  admin: {
+    organisations: (status?: string, page = 1) => authed<Paged<Organisation>>(`/api/admin/organisations${qs({ status, page, pageSize: 50 })}`),
+    approve: (orgId: string) => post<Organisation>(`/api/admin/organisations/${id(orgId)}/approve`),
+    reject: (orgId: string, note?: string) => post<Organisation>(`/api/admin/organisations/${id(orgId)}/reject`, { note }),
+    referees: () => authed<Referee[]>('/api/admin/referees'),
+    setReferee: (body: SetRefereeRequest) => authed<Referee>('/api/admin/referees', { method: 'PUT', json: body }),
+    revokeReferee: (userId: string) => authed<unknown>(`/api/admin/referees/${id(userId)}`, { method: 'DELETE' }),
+    disputes: (status?: string, page = 1) => authed<Paged<DisputeRow>>(`/api/admin/disputes${qs({ status, page, pageSize: 50 })}`),
+    assign: (disputeId: string, refereeHandle: string) => post<DisputeRow>(`/api/admin/disputes/${id(disputeId)}/assign`, { refereeHandle }),
+  },
+}
+
 /**
  * Signed upload straight to Cloudinary (the API signs; the file never passes through it).
  * Checks type and size first so the user gets a clear message. Returns the uploaded public id.
  */
-export async function uploadSigned(file: File, sig: AvatarSignature): Promise<string> {
+export async function uploadSigned(file: File, sig: AvatarSignature & { type?: string | null; phash?: string | null }): Promise<string> {
   const formats = (sig.allowedFormats ?? 'jpg,jpeg,png,webp').split(',')
   const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') ?? ''
   if (!formats.includes(ext) && !(ext === 'jpg' && formats.includes('jpeg'))) throw new Error('Use a JPG, PNG or WebP image.')
@@ -293,6 +405,9 @@ export async function uploadSigned(file: File, sig: AvatarSignature): Promise<st
   form.set('allowed_formats', sig.allowedFormats ?? '')
   // Signed by the API: Cloudinary re-encodes the image on upload, which removes EXIF and GPS data.
   if (sig.transformation) form.set('transformation', sig.transformation)
+  // Match evidence: private (authenticated) delivery and a perceptual hash for duplicate checks; both are signed.
+  if (sig.type) form.set('type', sig.type)
+  if (sig.phash) form.set('phash', sig.phash)
   let uploaded: Response
   try { uploaded = await fetch(sig.uploadUrl ?? '', { method: 'POST', body: form }) } catch { throw new Error('The upload did not go through. Check your connection.') }
   if (!uploaded.ok) throw new Error('The upload did not go through. Try another image.')

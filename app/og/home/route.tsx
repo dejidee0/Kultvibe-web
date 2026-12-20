@@ -1,6 +1,7 @@
 import { ogCard } from '@/lib/og'
 import { brand } from '@/lib/brand'
-import { getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
+import { getStatThresholds, getWaitlistCount, waitlistCountCopy } from '@/lib/waitlistStats'
+import { entriesCopy, threshold } from '@/lib/figures'
 import type { TournamentItem } from '@/lib/api/client'
 import { ogFetch } from '@/lib/og'
 
@@ -9,11 +10,11 @@ import { ogFetch } from '@/lib/og'
 export const revalidate = 300
 
 export async function GET() {
-  const [featured, count] = await Promise.all([ogFetch<TournamentItem | null>('/api/tournaments/featured'), getWaitlistCount()])
+  const [featured, count, thresholds] = await Promise.all([ogFetch<TournamentItem | null>('/api/tournaments/featured'), getWaitlistCount(), getStatThresholds()])
   return ogCard({
     eyebrow: brand.home.eyebrow,
     title: brand.tagline,
-    stat: featured ? `${featured.title}: ${brand.foundersCup.spotsLeft(featured.spotsLeft)}` : waitlistCountCopy(count),
+    stat: featured ? `${featured.title}: ${entriesCopy(featured, threshold(thresholds, 'TournamentEntries')).spots}` : waitlistCountCopy(count, threshold(thresholds, 'WaitlistCount')),
     detail: brand.oneLiner,
   })
 }

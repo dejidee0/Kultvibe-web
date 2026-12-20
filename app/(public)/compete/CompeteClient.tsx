@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { FilterChips } from '@/components/ui/Chip'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { TournamentCard, formatLabel, tournamentState } from '@/components/site/Cards'
+import { useStatThreshold } from '@/lib/auth/session'
+import { entriesCopy } from '@/lib/figures'
 import { Eyebrow, Gutter, SceneTile, Stat, TileChip } from '@/components/site/Kit'
 import { formatDate } from '@/components/site/Player'
 import { WaitlistButton } from '@/components/site/GetInEarly'
@@ -27,6 +29,7 @@ export default function CompeteClient() {
   const { data, isLoading, isError, refetch } = useTournaments({ game: game === 'all' ? undefined : game, status, city: city === 'all' ? undefined : city, page, pageSize: 13 })
   const list = data?.items ?? []
   const featured = page === 1 ? list[0] : undefined
+  const entriesMin = useStatThreshold('TournamentEntries')
   const rest = page === 1 ? list.slice(1) : list
   const openCount = useTournaments({ status: 'open', pageSize: 1 }).data?.total
 
@@ -97,7 +100,7 @@ export default function CompeteClient() {
                   <div><dt className="text-xs text-muted">Entry</dt><dd className="ink-display text-2xl lg:text-[32px]">Free</dd></div>
                   <div><dt className="text-xs text-muted">Starts</dt><dd className="ink-display text-2xl lg:text-[32px]">{formatDate(featured.startsAt)}</dd></div>
                 </dl>
-                <div className="tabular text-sm text-chalk-muted">{featured.registeredCount} of {featured.capacity} places taken · {tournamentState(featured).label}</div>
+                <div className="tabular text-sm text-chalk-muted">{entriesCopy(featured, entriesMin).taken} · {tournamentState(featured).label}</div>
                 <span className="ink-arena-cut mt-auto inline-flex min-h-12 w-fit items-center bg-yellow pl-6 pr-9 text-sm font-bold uppercase tracking-[0.04em] text-ink">View tournament</span>
               </div>
             </Link>
@@ -105,7 +108,7 @@ export default function CompeteClient() {
 
           {rest.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {rest.map((t, i) => <TournamentCard key={t.id} t={t} index={i + 1} />)}
+              {rest.map((t, i) => <TournamentCard key={t.id} t={t} index={i + 1} entriesMin={entriesMin} />)}
             </div>
           )}
           {(data?.totalPages ?? 1) > 1 && (
