@@ -12,15 +12,19 @@ import { Gutter, Meter, TileChip } from '@/components/site/Kit'
 import { formatLabel, tournamentState } from '@/components/site/Cards'
 import { WaitlistButton } from '@/components/site/GetInEarly'
 import { PlayerAvatar, PlayerName, formatDate, placeLabel } from '@/components/site/Player'
+import BracketView from '@/components/compete/Bracket'
+import SquadPicker from '@/components/compete/SquadPicker'
 import { RichText } from '@/lib/markdown'
-import { brand } from '@/lib/brand'
 import { ApiError } from '@/lib/api/client'
-import { useRegisterForTournament, useTournament, useWithdrawFromTournament } from '@/lib/api/queries'
-import { useSession } from '@/lib/auth/session'
+import { useBracket, useCheckIn, useRegisterForTournament, useTournament, useWithdrawFromTournament } from '@/lib/api/queries'
+import { useRealtimeGroup } from '@/lib/api/realtime'
+import { useSession, useStatThreshold } from '@/lib/auth/session'
+import { entriesCopy } from '@/lib/figures'
 import { scene } from '@/lib/media'
 
 // Reference: TourneyMobile / TourneyDesktop. Real tournament from /api/tournaments/{id}.
 // Registration is free and closes at the deadline or when every place is taken.
+// Prompt 6: live bracket tab (pushes for signed-in viewers, polling for visitors), check-in and squads.
 
 function Prose({ text, empty }: { text: string | null | undefined; empty: string }) {
   if (!text?.trim()) return <p className="text-chalk-muted">{empty}</p>
@@ -29,12 +33,17 @@ function Prose({ text, empty }: { text: string | null | undefined; empty: string
 
 export default function TournamentDetailClient({ id }: { id: string }) {
   const pathname = usePathname()
-  const [tab, setTab] = useState('overview')
+  const [tab, setTab] = useState<string | null>(null)
   const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const [squadOpen, setSquadOpen] = useState(false)
   const { status } = useSession()
+  const entriesMin = useStatThreshold('TournamentEntries')
   const { data: t, isLoading, isError, error, refetch } = useTournament(id)
   const register = useRegisterForTournament()
   const withdraw = useWithdrawFromTournament()
+  const checkIn = useCheckIn()
+  const bracket = useBracket(id, t?.stage)
+  useRealtimeGroup('Tournament', id, !!t)
 
   if (isLoading || status === 'loading') return <Gutter className="flex flex-col gap-4 py-16"><Skeleton className="h-16 w-2/3" label="Loading tournament" /><Skeleton className="h-64" /></Gutter>
   if (isError || !t) {
@@ -50,11 +59,14 @@ export default function TournamentDetailClient({ id }: { id: string }) {
 
   const state = tournamentState(t)
   const left = Math.max(0, t.capacity - t.registeredCount)
-  const busy = register.isPending || withdraw.isPending
+  const entries = entriesCopy(t, entriesMin)
+  const busy = register.isPending || withdraw.isPending || checkIn.isPending
+  const squad = t.entryType === 'Squad'
 
-  async function act(kind: 'register' | 'withdraw') {
+  async function act(kind: 'register' | 'withdraw' | 'check-in') {
     try {
       if (kind === 'register') { await register.mutateAsync(id); toast({ title: "You're registered", description: `We'll remind you before ${t!.title} starts.` }) }
+      else if (kind === 'check-in') { await checkIn.mutateAsync(id); toast({ title: "You're checked in", description: 'The bracket is drawn when the tournament goes live.' }) }
       else { await withdraw.mutateAsync(id); toast({ title: 'Registration cancelled', variant: 'info' }) }
     } catch (e) {
       toast({ title: e instanceof Error ? e.message : 'Something went wrong. Please try again.', variant: 'error' })
@@ -66,6 +78,22 @@ export default function TournamentDetailClient({ id }: { id: string }) {
     action = <button type="button" onClick={() => setWaitlistOpen(true)} className="ink-focus ink-arena-cut min-h-14 bg-yellow pr-4 text-base font-extrabold uppercase tracking-[0.04em] text-ink hover:brightness-110">Register</button>
   } else if (status !== 'signed-in') {
     action = <Link href={`/login?returnTo=${encodeURIComponent(pathname)}`} className="ink-focus ink-arena-cut flex min-h-14 items-center justify-center bg-yellow pr-4 text-base font-extrabold uppercase tracking-[0.04em] text-ink">Log in to register</Link>
+  } else if (t.isRegistered && t.canCheckIn) {
+    action = (
+      <>
+        <button type="button" disabled={busy} onClick={() => void act('check-in')} className="ink-focus ink-arena-cut min-h-14 bg-yellow pr-4 text-base font-extrabold uppercase tracking-[0.04em] text-ink hover:brightness-110 disabled:opacity-60">{checkIn.isPending ? 'Checking in…' : squad ? 'Check in squad' : 'Check in'}</button>
+        <p className="text-xs text-chalk-muted">Check-in closes when the tournament starts, {formatDate(t.startsAt, true)}. Anyone not checked in is removed before the draw.</p>
+      </>
+    )
+  } else if (t.isRegistered && t.myEntry && (t.stage === 'CheckIn' || t.stage === 'Live')) {
+    action = (
+      <>
+        <div role="status" className="flex min-h-12 items-center justify-center rounded-ink border-2 border-yellow text-sm font-bold uppercase text-yellow">
+          {t.stage === 'Live' ? (t.myEntry.status === 'Eliminated' ? 'Knocked out' : t.myEntry.status === 'Champion' ? 'Champion' : "You're in the bracket") : t.myEntry.checkedIn ? "You're checked in" : 'Your captain checks you in'}
+        </div>
+        {t.stage === 'Live' && <Link href="/dashboard/tournaments" className="ink-focus flex min-h-12 items-center justify-center rounded-ink border border-line text-sm font-bold uppercase">My matches</Link>}
+      </>
+    )
   } else if (t.isRegistered) {
     action = (
       <>
@@ -75,6 +103,8 @@ export default function TournamentDetailClient({ id }: { id: string }) {
           : null}
       </>
     )
+  } else if (t.registrationOpen && squad) {
+    action = <button type="button" onClick={() => setSquadOpen(true)} className="ink-focus ink-arena-cut min-h-14 bg-yellow pr-4 text-base font-extrabold uppercase tracking-[0.04em] text-ink hover:brightness-110">Register squad</button>
   } else if (t.registrationOpen) {
     action = <button type="button" disabled={busy} onClick={() => void act('register')} className="ink-focus ink-arena-cut min-h-14 bg-yellow pr-4 text-base font-extrabold uppercase tracking-[0.04em] text-ink hover:brightness-110 disabled:opacity-60">{register.isPending ? 'Registering…' : 'Register free'}</button>
   } else {
@@ -83,6 +113,7 @@ export default function TournamentDetailClient({ id }: { id: string }) {
 
   const facts: [string, string][] = [
     ['Format', formatLabel(t.format)],
+    ...(squad ? [['Entry', `Squads of ${t.teamSize}`] as [string, string]] : []),
     ['Starts', formatDate(t.startsAt, true)],
     ...(t.checkInAt ? [['Check-in', formatDate(t.checkInAt, true)] as [string, string]] : []),
     ['Registration closes', formatDate(t.registrationDeadline, true)],
@@ -133,8 +164,8 @@ export default function TournamentDetailClient({ id }: { id: string }) {
 
   const spots = (
     <div data-spots-left className="tabular mb-3 flex items-center justify-between gap-3 text-sm">
-      <span className="text-chalk-muted">{t.registeredCount} of {t.capacity} registered</span>
-      <span className={t.spotsLeft > 0 ? 'font-bold text-yellow' : 'font-bold text-error'}>{t.spotsLeft > 0 ? brand.foundersCup.spotsLeft(t.spotsLeft) : brand.foundersCup.full}</span>
+      <span className="text-chalk-muted">{entries.taken}</span>
+      <span className={entries.full ? 'font-bold text-error' : 'font-bold text-yellow'}>{entries.spots}</span>
     </div>
   )
   const players = t.players.length ? (
@@ -146,6 +177,13 @@ export default function TournamentDetailClient({ id }: { id: string }) {
       ))}
     </ol></>
   ) : <>{spots}<EmptyState title="No players yet" body="Be the first to register." /></>
+
+  const b = bracket.data
+  const bracketTab = bracket.isLoading ? <Skeleton className="h-64" label="Loading bracket" />
+    : bracket.isError ? <ErrorState body="We could not load the bracket." action={{ label: 'Try again', onClick: () => void bracket.refetch() }} />
+    : !b?.drawn ? (
+      <EmptyState title="Bracket not drawn yet" body={t.stage === 'Cancelled' ? 'This tournament was cancelled.' : `Seeded by ELO when the tournament goes live${t.checkInWindowMinutes ? `. Check-in opens ${formatDate(t.checkInOpensAt, true)}` : ''}.`} />
+    ) : <BracketView bracket={b} matchHref={m => `/dashboard/matches/${m.id}`} />
 
   const results = t.matches.filter(m => !m.isReversal).length ? (
     <ol className="flex flex-col gap-2">
@@ -171,15 +209,17 @@ export default function TournamentDetailClient({ id }: { id: string }) {
             <TileChip tone={state.tone}>{state.label}</TileChip><TileChip tone="dark">{t.game}</TileChip>{t.city && <TileChip tone="dark">{t.city}</TileChip>}
           </div>
           <h1 className="ink-display break-words text-[44px] lg:text-[96px]">{t.title}</h1>
+          {t.organisationName && <p className="text-sm text-chalk-muted">Hosted by <b className="text-chalk">{t.organisationName}</b></p>}
         </Gutter>
       </section>
 
       <Gutter className="grid gap-8 pb-16 lg:grid-cols-[1fr_380px] lg:gap-12 lg:pb-[88px]">
         <div className="min-w-0">
-          <Tabs label="Tournament sections" value={tab} onChange={setTab} tabs={[
+          <Tabs label="Tournament sections" value={tab ?? (b?.drawn && (t.stage === 'Live' || t.stage === 'Completed') ? 'bracket' : 'overview')} onChange={setTab} tabs={[
             { value: 'overview', label: 'Overview', content: overview },
-            { value: 'players', label: `Players (${t.registeredCount})`, content: players },
-            { value: 'results', label: 'Results', content: results },
+            { value: 'bracket', label: 'Bracket', content: bracketTab },
+            { value: 'players', label: `${squad ? 'Squads' : 'Players'} (${t.registeredCount})`, content: players },
+            ...(b?.drawn ? [] : [{ value: 'results', label: 'Results', content: results }]),
             { value: 'rules', label: 'Rules', content: t.rules?.trim() ? <RichText text={t.rules} /> : <p className="text-chalk-muted">Rules are posted before the start.</p> },
           ]} />
         </div>
@@ -187,8 +227,8 @@ export default function TournamentDetailClient({ id }: { id: string }) {
         <aside aria-label="Registration" className="flex h-fit flex-col gap-4 border border-line bg-graphite p-5 lg:sticky lg:top-28 lg:p-6">
           <div className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Entry</div>
           <div className="ink-display tabular text-[56px] leading-none">Free</div>
-          <Meter value={(t.registeredCount / Math.max(1, t.capacity)) * 100} track="bg-line" fill="bg-yellow" label={`${t.registeredCount} of ${t.capacity} places taken`} />
-          <div className="tabular text-sm text-chalk-muted">{t.registeredCount} of {t.capacity} places taken{t.registrationOpen ? ` · ${left} left` : ''}</div>
+          {entries.shown && <Meter value={(t.registeredCount / Math.max(1, t.capacity)) * 100} track="bg-line" fill="bg-yellow" label={entries.taken} />}
+          <div className="tabular text-sm text-chalk-muted">{entries.taken}{t.registrationOpen && entries.shown ? ` · ${left} left` : ''}</div>
           {action}
           {t.communityLink
             ? <a data-community-link href={t.communityLink} target="_blank" rel="noopener noreferrer" className="ink-focus flex min-h-12 items-center justify-center rounded-ink border-2 border-chalk text-sm font-bold uppercase tracking-[0.04em]">{/discord/i.test(t.communityLink) ? 'Join the Discord' : 'Join the WhatsApp group'}</a>
@@ -197,6 +237,7 @@ export default function TournamentDetailClient({ id }: { id: string }) {
         </aside>
       </Gutter>
 
+      {squad && status === 'signed-in' && <SquadPicker open={squadOpen} onClose={() => setSquadOpen(false)} tournament={t} />}
       <BottomSheet open={waitlistOpen} onClose={() => setWaitlistOpen(false)} title="Registration opens with accounts">
         <div className="flex flex-col gap-4 pb-2">
           <p className="text-[15px] leading-relaxed text-chalk-muted">Accounts open soon. Join the waitlist and we will email you the moment you can register.</p>

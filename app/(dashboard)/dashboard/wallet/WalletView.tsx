@@ -5,7 +5,9 @@ import SlideToConfirm from '@/components/ui/SlideToConfirm'
 import SnapCarousel from '@/components/ui/SnapCarousel'
 import { toast } from '@/components/ui/Toast'
 import { DashTitle, Panel, PreviewLine } from '@/components/dashboard/DashKit'
-import { naira, sampleTransactions, sampleWallet } from '@/lib/dashboardSample'
+import { EmptyState } from '@/components/ui/States'
+import { naira, sampleTransactions, sampleWallet, sampleWithdrawal } from '@/lib/dashboardSample'
+import { showSamples } from '@/lib/figures'
 import { cn } from '@/lib/cn'
 
 // Reference: C10Wallet and L3WalletSwipe (swipe cards + slide to withdraw).
@@ -30,6 +32,15 @@ function BalanceCard({ label, value, note, tone }: { label: string; value: strin
 const soon = (title: string) => () => toast({ title, description: 'Wallets open at launch. Nothing was charged.', variant: 'info' })
 
 export default function WalletView() {
+  // Production never shows sample balances (Prompt 6, G): only the explanation.
+  if (!showSamples) {
+    return (
+      <div className="mx-auto max-w-[760px]">
+        <DashTitle back="/dashboard">Wallet</DashTitle>
+        <EmptyState title="Wallets open at launch" body="Prizes, gifts and withdrawals land here once the wallet opens. Nothing is charged before then." />
+      </div>
+    )
+  }
   const cards = [
     <BalanceCard key="n" label="Available · naira" value={naira(w.available)} note={`+${naira(w.weekIn)} this week`} tone="money" />,
     <BalanceCard key="c" label="Credits" value={`${w.credits.toLocaleString('en-NG')} VC`} note="For gifts and entries" tone="yellow" />,
@@ -64,7 +75,7 @@ export default function WalletView() {
       </Panel>
 
       <div className="mt-6">
-        <SlideToConfirm label="Slide to withdraw ₦30,000" onConfirm={soon('Withdrawals open at launch')} />
+        <SlideToConfirm label={`Slide to withdraw ${naira(sampleWithdrawal)}`} onConfirm={soon('Withdrawals open at launch')} />
         <p className="mt-2 text-xs text-muted">Money only moves with slide-to-confirm or your PIN. First withdrawal needs a one-time identity check.</p>
       </div>
       <PreviewLine />

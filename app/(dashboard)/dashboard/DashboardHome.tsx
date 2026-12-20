@@ -7,9 +7,11 @@ import { RankEmblem, SceneTile, TileChip } from '@/components/site/Kit'
 import { FoundingBadge, formatDate } from '@/components/site/Player'
 import { Skeleton } from '@/components/ui/States'
 import { CityRivalryBoard, tierProgress } from '@/components/site/CompeteBlocks'
+import { CheckInPrompt, NextMatchCard } from '@/components/compete/NextMatch'
 import { useMyRanks, useMyTournaments, useTournaments } from '@/lib/api/queries'
 import { useMe } from '@/lib/auth/session'
 import { naira, sampleWallet } from '@/lib/dashboardSample'
+import { showSamples } from '@/lib/figures'
 import { scene, tierLabel } from '@/lib/media'
 
 // Reference: DashMobile / DashDesktop. Rank, streak, tournaments and the city board are real;
@@ -53,7 +55,7 @@ function RankPanel() {
 
 function MyTournamentsPanel() {
   const { data, isLoading } = useMyTournaments()
-  const upcoming = (data ?? []).filter(r => r.tournament.status === 'Open' || r.tournament.status === 'InProgress').slice(0, 3)
+  const upcoming = (data ?? []).filter(r => ['Open', 'RegistrationClosed', 'CheckIn', 'InProgress'].includes(r.tournament.status ?? '')).slice(0, 3)
   return (
     <Panel title="My tournaments" action={<Link href="/dashboard/tournaments" className="ink-focus flex min-h-touch items-center text-xs font-bold uppercase text-yellow">All</Link>}>
       {isLoading ? <Skeleton className="h-24" label="Loading tournaments" /> : upcoming.length === 0 ? (
@@ -66,7 +68,7 @@ function MyTournamentsPanel() {
           {upcoming.map(({ tournament: t }) => (
             <li key={t.id}><Link href={`/compete/${t.id}`} className="ink-focus flex min-h-12 items-center justify-between gap-3 border-b border-line last:border-b-0">
               <span className="min-w-0"><span className="block truncate font-semibold">{t.title}</span><span className="tabular block text-xs text-muted">{t.game} · {formatDate(t.startsAt, true)}</span></span>
-              <span className="flex-none text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{t.status === 'InProgress' ? 'Live' : 'Registered'}</span>
+              <span className="flex-none text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{t.status === 'InProgress' ? 'Live' : t.status === 'CheckIn' ? 'Check-in' : 'Registered'}</span>
             </Link></li>
           ))}
         </ul>
@@ -107,12 +109,14 @@ function Home() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-5">
+        <CheckInPrompt />
+        <NextMatchCard />
         <RankPanel />
         <StreakPanel />
         <MyTournamentsPanel />
         <Panel title="Wallet" action={<TileChip tone="dark">Preview</TileChip>}>
-          <div className="ink-display tabular text-[40px] leading-none text-muted">{naira(w.available)}</div>
-          <p className="mt-2 text-sm text-chalk-muted">Sample balance. Wallets, prizes and withdrawals open in a later phase.</p>
+          {showSamples && <div className="ink-display tabular text-[40px] leading-none text-muted">{naira(w.available)}</div>}
+          <p className="mt-2 text-sm text-chalk-muted">{showSamples ? 'Sample balance. ' : ''}Wallets, prizes and withdrawals open in a later phase.</p>
           <Link href="/dashboard/wallet" className="ink-focus mt-3 flex min-h-12 items-center justify-center rounded-ink border border-line text-sm font-bold uppercase">See the wallet preview</Link>
         </Panel>
         <Panel title="City rivalry · this week" className="lg:col-span-2" action={<Link href="/leaderboards" className="ink-focus flex min-h-touch items-center text-xs font-bold uppercase text-yellow">Leaderboards</Link>}>

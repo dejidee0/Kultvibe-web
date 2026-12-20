@@ -2,59 +2,80 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import SlideToConfirm from '@/components/ui/SlideToConfirm'
 import Tabs from '@/components/ui/Tabs'
-import { toast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
+import { CheckInButton } from '@/components/compete/NextMatch'
 import { AccountGate, DashTitle, Panel, PreviewLine } from '@/components/dashboard/DashKit'
 import { tournamentState } from '@/components/site/Cards'
 import { tierProgress } from '@/components/site/CompeteBlocks'
 import { RankEmblem, SceneTile, TileChip } from '@/components/site/Kit'
 import { FoundingBadge, formatDate } from '@/components/site/Player'
+import type { MyTournament } from '@/lib/api/client'
 import { useMyRanks, useMyTournaments } from '@/lib/api/queries'
 import { useMe } from '@/lib/auth/session'
-import { sampleNextMatch } from '@/lib/dashboardSample'
 import { rankTiers, scene, tierLabel } from '@/lib/media'
 import { cn } from '@/lib/cn'
+import { formatNairaCompact, showSamples } from '@/lib/figures'
+import { sampleCreatorEarnings } from '@/lib/dashboardSample'
 
-// Remaining dashboard pages (C2, C3, C4, C7, D1, E1 boards). Tournaments and rank are real;
-// the match room, go-live and creator hub stay labelled Preview until their phases ship.
+// Remaining dashboard pages (C2, C4, C7, D1, E1 boards). Tournaments and rank are real; the match
+// room (C3) is real and lives in matches/[id]. Go-live and the creator hub stay labelled Preview.
 
-/** C2 My tournaments: Upcoming / Past, from /api/users/me/tournaments. */
+/** C2 My tournaments: Active (check-in or live) / Upcoming / Past, from /api/users/me/tournaments. */
 function MyTournamentsList() {
-  const [tab, setTab] = useState('upcoming')
+  const [tab, setTab] = useState<string | null>(null)
   const { data, isLoading, isError, refetch } = useMyTournaments()
   const rows = data ?? []
   const groups = {
-    upcoming: rows.filter(r => r.tournament.status === 'Open' || r.tournament.status === 'InProgress'),
+    active: rows.filter(r => r.tournament.status === 'CheckIn' || r.tournament.status === 'InProgress'),
+    upcoming: rows.filter(r => r.tournament.status === 'Open' || r.tournament.status === 'RegistrationClosed'),
     past: rows.filter(r => r.tournament.status === 'Completed' || r.tournament.status === 'Cancelled'),
+  }
+  const card = (r: MyTournament, i: number) => {
+    const t = r.tournament
+    const next = r.nextMatch
+    return (
+      <li key={t.id} className={cn('border bg-graphite', next?.actionNeeded || r.canCheckIn ? 'border-yellow' : 'border-line')}>
+        <SceneTile src={scene(i)} cut="none" className="h-24"><TileChip tone={t.status === 'InProgress' || t.status === 'CheckIn' ? 'brand' : 'dark'} className="absolute left-3 top-3">{next ? next.roundLabel : tournamentState(t).label}</TileChip></SceneTile>
+        <div className="flex flex-col gap-2 p-4">
+          <div className="ink-display text-2xl">{t.title}</div>
+          {next ? (
+            <div className="tabular text-sm text-chalk-muted">vs <b className="text-chalk">{next.opponent?.name ?? 'TBD'}</b> · {next.actionNeeded ? 'Your move' : next.status === 'Pending' ? 'Waiting for the previous round' : 'In play'}</div>
+          ) : r.canCheckIn ? (
+            <div className="text-sm text-chalk-muted">Check in before {formatDate(t.startsAt, true)} or you are removed before the draw.</div>
+          ) : (
+            <div className="tabular text-sm text-chalk-muted">{t.game} · Starts {formatDate(t.startsAt, true)} · Registered {formatDate(r.registeredAt)}{r.checkedIn ? ' · Checked in' : ''}</div>
+          )}
+          {r.entryStatus === 'Eliminated' && <div className="text-sm text-muted">Knocked out. Watch the rest of the bracket.</div>}
+          {r.entryStatus === 'Champion' && <div className="text-sm font-bold text-yellow">Champion</div>}
+          {next ? (
+            <Link href={`/dashboard/matches/${next.matchId}`} className="ink-focus mt-1 flex min-h-12 items-center justify-center rounded-ink bg-yellow text-sm font-bold uppercase tracking-[0.04em] text-ink">Open match room</Link>
+          ) : r.canCheckIn ? (
+            <CheckInButton row={r} className="mt-1" />
+          ) : (
+            <Link href={`/compete/${t.id}`} className="ink-focus mt-1 flex min-h-12 items-center justify-center rounded-ink border border-line text-sm font-bold uppercase tracking-[0.04em]">{t.status === 'InProgress' || t.status === 'Completed' ? 'View bracket' : 'View tournament'}</Link>
+          )}
+        </div>
+      </li>
+    )
   }
   const list = (group: keyof typeof groups) => {
     if (isLoading) return <div className="flex flex-col gap-3">{[0, 1].map(i => <Skeleton key={i} className="h-40" label="Loading tournaments" />)}</div>
     if (isError) return <ErrorState body="We could not load your tournaments." action={{ label: 'Try again', onClick: () => void refetch() }} />
     const items = groups[group]
-    if (!items.length) return group === 'upcoming'
-      ? <EmptyState title="Nothing coming up" body="Register for a free tournament and it shows here." action={{ label: 'Find a tournament', href: '/compete' }} />
-      : <EmptyState title="No past tournaments" body="Finished tournaments you played in appear here." />
-    return (
-      <ul className="flex flex-col gap-3">
-        {items.map(({ tournament: t, registeredAt }, i) => (
-          <li key={t.id} className="border border-line bg-graphite">
-            <SceneTile src={scene(i)} cut="none" className="h-24"><TileChip tone={t.status === 'InProgress' ? 'brand' : 'dark'} className="absolute left-3 top-3">{tournamentState(t).label}</TileChip></SceneTile>
-            <div className="flex flex-col gap-2 p-4">
-              <div className="ink-display text-2xl">{t.title}</div>
-              <div className="tabular text-sm text-chalk-muted">{t.game} · Starts {formatDate(t.startsAt, true)} · Registered {formatDate(registeredAt)}</div>
-              <Link href={`/compete/${t.id}`} className="ink-focus mt-1 flex min-h-12 items-center justify-center rounded-ink bg-yellow text-sm font-bold uppercase tracking-[0.04em] text-ink">View tournament</Link>
-            </div>
-          </li>
-        ))}
-      </ul>
-    )
+    if (!items.length) return group === 'past'
+      ? <EmptyState title="No past tournaments" body="Finished tournaments you played in appear here." />
+      : group === 'active'
+        ? <EmptyState title="Nothing live right now" body="Tournaments show here once check-in opens." />
+        : <EmptyState title="Nothing coming up" body="Register for a free tournament and it shows here." action={{ label: 'Find a tournament', href: '/compete' }} />
+    return <ul className="flex flex-col gap-3">{items.map(card)}</ul>
   }
+  const current = tab ?? (groups.active.length ? 'active' : 'upcoming')
   return (
     <div className="mx-auto max-w-[760px]">
       <DashTitle back="/dashboard">My tournaments</DashTitle>
-      <Tabs label="Tournament status" value={tab} onChange={setTab} tabs={[
+      <Tabs label="Tournament status" value={current} onChange={setTab} tabs={[
+        { value: 'active', label: `Active${groups.active.length ? ` (${groups.active.length})` : ''}`, content: list('active') },
         { value: 'upcoming', label: `Upcoming${groups.upcoming.length ? ` (${groups.upcoming.length})` : ''}`, content: list('upcoming') },
         { value: 'past', label: 'Past', content: list('past') },
       ]} />
@@ -64,43 +85,6 @@ function MyTournamentsList() {
 
 export function MyTournaments() {
   return <AccountGate title="My tournaments"><MyTournamentsList /></AccountGate>
-}
-
-/** C3 Match room: report the map result with slide-to-confirm. */
-export function MatchRoom() {
-  const m = sampleNextMatch
-  const [outcome, setOutcome] = useState<'won' | 'lost' | null>(null)
-  const [score, setScore] = useState('')
-  return (
-    <div className="mx-auto max-w-[640px]">
-      <DashTitle back="/dashboard/tournaments">Match room</DashTitle>
-      <Panel>
-        <div className="tabular grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-          <div><div className="font-bold">{m.you.name}</div><div className="text-xs text-muted">{m.you.elo.toLocaleString('en-NG')}</div></div>
-          <div className="ink-display text-[44px]">1–0</div>
-          <div><div className="font-bold">{m.them.name}</div><div className="text-xs text-muted">{m.them.elo.toLocaleString('en-NG')}</div></div>
-        </div>
-        <p className="mt-2 text-center text-sm text-chalk-muted">{m.tournament} · {m.round} · Map 2 of 3</p>
-      </Panel>
-      <section className="mt-5 flex flex-col gap-3" aria-labelledby="report-h">
-        <h2 id="report-h" className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Report map 2 result</h2>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Result">
-          {(['won', 'lost'] as const).map(o => (
-            <button key={o} type="button" role="radio" aria-checked={outcome === o} onClick={() => setOutcome(o)}
-              className={cn('ink-focus min-h-12 rounded-ink text-sm font-bold uppercase', outcome === o ? 'bg-chalk text-ink' : 'border border-line')}>I {o}</button>
-          ))}
-        </div>
-        <label className="flex flex-col gap-1.5 text-[13px] font-semibold">Score
-          <input value={score} onChange={e => setScore(e.target.value)} placeholder="16 – 11" inputMode="numeric" className="min-h-12 rounded-ink border-2 border-line bg-ink px-3.5 text-base text-chalk focus:border-yellow focus:outline-none" />
-        </label>
-        <button type="button" onClick={() => toast({ title: 'Evidence uploads open at launch', variant: 'info' })} className="ink-focus min-h-14 border border-dashed border-line-strong text-sm text-chalk-muted">Add screenshot of the final scoreboard</button>
-        <SlideToConfirm label="Slide to submit result" disabled={!outcome} onConfirm={() => toast({ title: 'Results open at launch', description: 'This is a sample match. Nothing was submitted.', variant: 'info' })} />
-        <button type="button" onClick={() => toast({ title: 'Disputes open at launch', variant: 'info' })} className="ink-focus min-h-touch w-fit text-sm font-bold text-yellow">Open a dispute</button>
-        <p className="text-xs leading-normal text-muted">Both captains report. If results match, the next map unlocks. If not, a referee reviews the evidence.</p>
-      </section>
-      <PreviewLine>Preview: players report their own results in a later phase. For now a referee records every result.</PreviewLine>
-    </div>
-  )
 }
 
 /** C4 Rank: overall tier, progress, by game, ELO history, ladder. */
@@ -227,7 +211,7 @@ export function CreatorHubView() {
         <p className="mt-4 text-sm font-semibold text-money">Sample account qualifies for brand deals.</p>
       </Panel>
       <div className="mt-4 grid grid-cols-2 gap-4">
-        <Panel title="Earned this month"><div className="ink-display tabular text-[36px]">₦142,800</div></Panel>
+        <Panel title="Earned this month"><div className="ink-display tabular text-[36px]">{showSamples ? formatNairaCompact(sampleCreatorEarnings) : '—'}</div></Panel>
         <Panel title="Open deals"><div className="ink-display tabular text-[36px]">7</div></Panel>
       </div>
       <PreviewLine>Preview: sample creator numbers. Creator tools open in a later phase.</PreviewLine>
