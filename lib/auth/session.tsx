@@ -1,10 +1,11 @@
 'use client'
 
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, authApi, onSessionChange, refreshSession, setSession, type AuthResponse, type UserDto } from '@/lib/api/client'
 import { envAccountsMode, parseAccountsMode, phoneVerificationEnabled, type AccountsMode } from './flags'
 import { captureAttribution } from '@/lib/referral'
+import { threshold, type StatBlock } from '@/lib/figures'
 
 // Session state for the whole app. The API is the authority: this only mirrors who the
 // API says is signed in. A non-secret marker cookie (kv_session=1) on this site lets the
@@ -30,6 +31,18 @@ export function usePublicConfig() {
   return useQuery({ queryKey: ['public-config'], queryFn: api.publicConfig, staleTime: 30_000, retry: 1, refetchOnWindowFocus: true })
 }
 
+/** The admin-set display threshold for a public stat block (defaults while the config loads or fails). */
+export function useStatThreshold(block: StatBlock): number {
+  const config = usePublicConfig()
+  return threshold(config.data?.statThresholds, block)
+}
+
+/** Tournament formats organisers may pick. Single elimination is always on. */
+export function useEnabledFormats(): string[] {
+  const config = usePublicConfig()
+  return config.data?.enabledFormats?.length ? config.data.enabledFormats : ['SingleElimination']
+}
+
 /** Closed, Preview or Open. Falls back to NEXT_PUBLIC_ACCOUNTS_OPEN only if the API cannot be reached. */
 export function useAccountsMode(): { mode: AccountsMode; ready: boolean } {
   const config = usePublicConfig()
@@ -50,6 +63,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<Status>('loading')
   const [user, setUser] = useState<UserDto | null>(null)
+  const signedIn = useRef(false)
 
   useEffect(() => {
     if (!ready) return
@@ -59,7 +73,10 @@ function SessionProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null)
       setStatus(session ? 'signed-in' : 'signed-out')
       setMarker(!!session)
-      if (!session) queryClient.clear()
+      // Drop cached account data on a real sign-out only. A visitor's silent refresh failing (401) must not
+      // clear the cache: that silently cancels public reads in flight, and a live bracket would stay loading.
+      if (!session && signedIn.current) queryClient.clear()
+      signedIn.current = !!session
     })
     // Silent refresh on load restores the session from the HttpOnly cookie.
     refreshSession().then(session => { if (!session) { setStatus('signed-out'); setMarker(false) } })

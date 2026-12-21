@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { FilterChips } from '@/components/ui/Chip'
 import { EmptyState } from '@/components/ui/States'
 import { CreatorTile, GameTile, StreamTile, TournamentCard } from '@/components/site/Cards'
+import { useStatThreshold } from '@/lib/auth/session'
 import { Gutter, SectionHead } from '@/components/site/Kit'
 import { creatorsData } from '@/lib/creatorsData'
 import { brand } from '@/lib/brand'
@@ -39,6 +40,7 @@ export default function DiscoverClient() {
   const show = (section: string) => filter === 'all' || filter === section || game !== null
 
   const tournamentGame = game && (brand.games as readonly string[]).includes(game) ? game : undefined
+  const entriesMin = useStatThreshold('TournamentEntries')
   const { data: openTournaments } = useTournaments({ status: 'upcoming', game: tournamentGame, pageSize: 12 })
   const tournaments = (openTournaments?.items ?? [])
     .filter(t => (!game || tournamentGame || (t.game ?? '').includes(game)) && (!q || matches(`${t.title} ${t.game}`, q))).slice(0, 3)
@@ -77,7 +79,7 @@ export default function DiscoverClient() {
         <section aria-labelledby="d-tournaments" className="pb-12 lg:pb-14">
           <Gutter><SectionHead size="sm" title={<span id="d-tournaments">Tournaments closing soon</span>} href="/compete" linkLabel="See all" /></Gutter>
           <div className="no-scrollbar mx-auto mt-4 flex max-w-[1440px] snap-x snap-mandatory gap-4 overflow-x-auto px-5 md:px-10 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible desk:px-20">
-            {tournaments.map((t, i) => <TournamentCard key={t.id} t={t} index={i} className="w-[280px] flex-none snap-start lg:w-auto" />)}
+            {tournaments.map((t, i) => <TournamentCard key={t.id} t={t} index={i} entriesMin={entriesMin} className="w-[280px] flex-none snap-start lg:w-auto" />)}
           </div>
         </section>
       )}

@@ -18,7 +18,7 @@ export function slideProgress(dx: number, trackWidth: number, knob = KNOB, inset
 }
 
 type Props = {
-  /** Visible text, e.g. "Slide to withdraw ₦30,000". */
+  /** Visible text, e.g. "Slide to withdraw ₦300,000". */
   label: string
   onConfirm: () => void
   disabled?: boolean
@@ -31,7 +31,7 @@ type Props = {
   className?: string
 }
 
-/** "Slide to withdraw ₦30,000" -> "Tap again to withdraw ₦30,000". */
+/** "Slide to withdraw ₦300,000" -> "Tap again to withdraw ₦300,000". */
 export function tapAgainLabel(label: string) {
   const action = label.replace(/^\s*slide\s+to\s+/i, '').trim()
   return `Tap again to ${action || 'confirm'}`

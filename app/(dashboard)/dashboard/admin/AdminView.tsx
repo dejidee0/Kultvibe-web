@@ -17,7 +17,9 @@ import { FoundingBadge, PlayerName, formatDate } from '@/components/site/Player'
 import { api, uploadSigned, type AccountsMode, type SaveTournamentRequest, type TournamentItem } from '@/lib/api/client'
 import { useApiMutation, useTournaments } from '@/lib/api/queries'
 import { useMe } from '@/lib/auth/session'
+import { isoToLagosInput, lagosInputToIso } from '@/lib/lagos'
 import { brand } from '@/lib/brand'
+import { DisplayTab, DisputesTab, OrganisationsTab, RefereesTab } from '@/components/admin/EngineAdmin'
 
 // Admin screens (Admin role only; the API enforces it too and audits every action):
 // tournaments (with sponsor logo, CSV export and Mark winner), results, users and roles,
@@ -31,8 +33,8 @@ const statuses = ['Open', 'InProgress', 'Completed', 'Cancelled']
 const roles = ['Admin', 'Referee', 'OrgAdmin', 'Streamer']
 
 /** ISO (UTC) ⇄ the value a datetime-local input wants, in Lagos time (UTC+1, no DST). */
-const toLocal = (iso: string) => new Date(Date.parse(iso) + 3600_000).toISOString().slice(0, 16)
-const fromLocal = (local: string) => new Date(Date.parse(`${local}:00Z`) - 3600_000).toISOString()
+const toLocal = isoToLagosInput
+const fromLocal = lagosInputToIso
 
 type Form = {
   title: string; game: string; format: string; capacity: string; registrationDeadline: string; startsAt: string; minElo: string
@@ -101,7 +103,7 @@ function TournamentForm({ editing, onDone }: { editing: TournamentItem | null; o
         {editing && <Select label="Status" value={f.status} onChange={set('status')} options={opts(statuses)} />}
       </div>
       <Input label="Prize (text only, no money moves)" value={f.prizeDescription} onChange={set('prizeDescription')} maxLength={200} placeholder="Trophy and a feature on the home page" />
-      {area('prizeBreakdown', 'Prize breakdown (optional)', 'One line per place, for example “1st: ₦50,000”. Up to 10 lines.', 900)}
+      {area('prizeBreakdown', 'Prize breakdown (optional)', 'One line per place, for example “1st: ₦500,000”. Up to 10 lines.', 900)}
       <Input label="Sponsor (optional)" value={f.sponsorName} onChange={set('sponsorName')} maxLength={120} />
       <Input label="WhatsApp or Discord group link (optional)" type="url" value={f.communityLink} onChange={set('communityLink')} maxLength={300}
         placeholder="https://chat.whatsapp.com/…" hint="Only registered players and admins see it." />
@@ -515,6 +517,10 @@ function Admin() {
         { value: 'founding', label: 'Founding', content: <FoundingTab /> },
         { value: 'accounts', label: 'Accounts', content: <AccountsTab /> },
         { value: 'security', label: 'Security', content: <SecurityTab /> },
+        { value: 'organisations', label: 'Organisations', content: <OrganisationsTab /> },
+        { value: 'referees', label: 'Referees', content: <RefereesTab /> },
+        { value: 'disputes', label: 'Disputes', content: <DisputesTab /> },
+        { value: 'display', label: 'Display', content: <DisplayTab /> },
       ]} />
       </MfaGate>
     </div>

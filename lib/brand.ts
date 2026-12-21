@@ -118,6 +118,12 @@ export const brand = {
     spotsLeft: (n: number) => (n === 1 ? '1 spot left' : `${n} spots left`),
     full: 'Full',
   },
+  stats: {
+    // Public stat blocks below their admin-set display threshold show these instead of the number.
+    earlyEntries: 'Be one of the first to register',
+    registrationOpen: 'Registration open',
+    places: (n: number) => `${n} places`,
+  },
   boards: {
     firstOnBoard: 'Be the first on the board',
     firstOnBoardBody: 'Play a recorded match to get ranked. Everyone starts at 1000 ELO in Gravel; here is the climb to Arena King.',

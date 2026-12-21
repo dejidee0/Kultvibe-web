@@ -24,11 +24,20 @@ export function isDashboardActive(pathname: string, href: string) {
 }
 
 const adminItem = { label: 'Admin', href: '/dashboard/admin', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4' }
+// Prompt 6: anyone can apply to run tournaments; the referee desk is for referees and admins.
+const organiserItem = { label: 'Organiser', href: '/org', icon: 'M4 21V5l8-2 8 2v16M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2' }
+const refereeItem = { label: 'Referee', href: '/referee', icon: 'M4 20l7-7M13 11l3-3M14 4l6 6-3 3-6-6zM3 21h7' }
 
 export default function DashboardSidebar() {
   const pathname = usePathname()
   const { data: me } = useMe()
-  const items = me?.roles?.includes('Admin') ? [...dashboardNav, adminItem] : dashboardNav
+  const roles = me?.roles ?? []
+  const items = [
+    ...dashboardNav,
+    organiserItem,
+    ...(roles.includes('Referee') || roles.includes('Admin') ? [refereeItem] : []),
+    ...(roles.includes('Admin') ? [adminItem] : []),
+  ]
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-ink">
       <div className="flex h-[72px] items-center px-5">

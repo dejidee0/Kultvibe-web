@@ -63,8 +63,8 @@ test('home banner shows the featured tournament; preview sends people to the wai
     await page.goto('/')
     const banner = page.locator('[data-featured-tournament]')
     await expect(banner).toContainText('E2E Lagos Open')
-    await expect(banner).toContainText('13 spots left')
-    await expect(banner).toContainText('1st: ₦50,000')
+    await expect(banner).toContainText('11 spots left')
+    await expect(banner).toContainText('1st: ₦3,500,000')
     await expect(banner.getByRole('button', { name: 'Join the waitlist to compete' })).toBeVisible()
     expect(await hasHorizontalScroll(page), `no horizontal scroll at ${width}`).toBe(false)
   }
@@ -105,10 +105,10 @@ test('empty boards: Founders Cup coming soon, the rank ladder and cities at zero
 test('tournament page: prize lines, spots left, markdown rules, group link note', async ({ page }) => {
   await mockApi(page)
   await page.goto(`/compete/${E2E_TOURNAMENT_ID}`)
-  await expect(page.locator('[data-prize-breakdown]')).toContainText('2nd: ₦20,000')
+  await expect(page.locator('[data-prize-breakdown]')).toContainText('2nd: ₦1,500,000')
   await expect(page.getByText('Registered players get the group chat link here.')).toBeVisible()
   await page.getByRole('tab', { name: /Players/ }).click()
-  await expect(page.locator('[data-spots-left]')).toContainText('13 spots left')
+  await expect(page.locator('[data-spots-left]')).toContainText('11 spots left')
   await page.getByRole('tab', { name: 'Rules' }).click()
   await expect(page.getByRole('tabpanel').getByRole('heading', { name: 'Format' })).toBeVisible()
   await expect(page.getByRole('tabpanel').locator('li')).toHaveCount(2)

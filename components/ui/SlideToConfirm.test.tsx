@@ -10,7 +10,7 @@ vi.mock('framer-motion', async importOriginal => ({
 
 import SlideToConfirm, { slideProgress, tapAgainLabel } from './SlideToConfirm'
 
-const LABEL = 'Slide to withdraw ₦30,000'
+const LABEL = 'Slide to withdraw ₦300,000'
 const TRACK = 358 // track width at a 390px viewport (16px gutters)
 
 function track() {
@@ -95,7 +95,7 @@ describe('SlideToConfirm (reduced motion: two-step confirm)', () => {
   const button = () => screen.getByRole('button')
 
   it('builds the second-tap prompt from the label', () => {
-    expect(tapAgainLabel(LABEL)).toBe('Tap again to withdraw ₦30,000')
+    expect(tapAgainLabel(LABEL)).toBe('Tap again to withdraw ₦300,000')
     expect(tapAgainLabel('Pay entry fee')).toBe('Tap again to Pay entry fee')
   })
 
@@ -104,7 +104,7 @@ describe('SlideToConfirm (reduced motion: two-step confirm)', () => {
     render(<SlideToConfirm label={LABEL} onConfirm={onConfirm} />)
     fireEvent.click(button())
     expect(onConfirm).not.toHaveBeenCalled()
-    expect(button()).toHaveTextContent('Tap again to withdraw ₦30,000')
+    expect(button()).toHaveTextContent('Tap again to withdraw ₦300,000')
   })
 
   it('two taps within 5 seconds confirm once', () => {
@@ -129,6 +129,6 @@ describe('SlideToConfirm (reduced motion: two-step confirm)', () => {
 
     fireEvent.click(button())
     expect(onConfirm).not.toHaveBeenCalled()
-    expect(button()).toHaveTextContent('Tap again to withdraw ₦30,000')
+    expect(button()).toHaveTextContent('Tap again to withdraw ₦300,000')
   })
 })

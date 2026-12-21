@@ -19,6 +19,8 @@ describe('Content-Security-Policy (C2)', () => {
     expect(directive(csp, 'connect-src')).toEqual(expect.arrayContaining(['https://api.kultvibe.com', 'wss://api.kultvibe.com', 'https://api.cloudinary.com', 'https://challenges.cloudflare.com']))
     expect(directive(csp, 'frame-src')).toContain('https://challenges.cloudflare.com')
     expect(directive(csp, 'img-src')).toContain('https://res.cloudinary.com')
+    // Private match evidence is shown through short-lived signed links on the API host.
+    expect(directive(csp, 'img-src')).toContain('https://api.cloudinary.com')
     expect(csp).toContain('upgrade-insecure-requests')
     expect(csp).not.toContain('localhost')
   })

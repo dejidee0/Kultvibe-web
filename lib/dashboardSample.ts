@@ -1,24 +1,22 @@
-// Sample data for the screens whose APIs ship in a later phase (wallet, match room). Shown only
-// with a Preview label (SRS XCT-14). Ranks, tournaments and notifications are real now.
+// Sample data for the screens whose APIs ship in a later phase (wallet). Shown only with a Preview
+// label (SRS XCT-14), and only where samples are allowed (staging, previews, local: see lib/figures).
+// Ranks, tournaments, match rooms and notifications are real now.
+// Prompt 6, G: sample amounts are ×10 the original references. Prices (entry fee, credit packs) are not samples and are unchanged.
 
-export const sampleWallet = { available: 48500, pending: 5000, credits: 12400, weekIn: 17500 }
+export { naira } from '@/lib/figures'
 
-export const sampleNextMatch = {
-  id: 'cs2-r16',
-  tournament: 'CS2 Africa Qualifiers',
-  round: 'Round of 16',
-  bestOf: 3,
-  when: 'Today, 6pm WAT',
-  you: { name: 'you', tier: 'Savanna', elo: 1452 },
-  them: { name: 'lagoswolf', tier: 'Lion', elo: 1640 },
-}
+export const sampleWallet = { available: 485_000, pending: 50_000, credits: 124_000, weekIn: 175_000 }
+
+/** Sample withdrawal shown on the slide-to-confirm (no money moves). */
+export const sampleWithdrawal = 300_000
+
+/** Sample creator earnings this month (creator hub). */
+export const sampleCreatorEarnings = 1_428_000
 
 export const sampleTransactions = [
-  { id: 't1', label: 'Prize · Lagos Night Cup', date: '28 Nov', amount: 17500 },
-  { id: 't2', label: 'Gifts received', date: '27 Nov', amount: 4200 },
-  { id: 't3', label: 'Entry · CS2 Qualifiers', date: '26 Nov', amount: -2000 },
-  { id: 't4', label: 'Withdrawal to GTBank ••4417', date: '20 Nov', amount: -20000 },
-  { id: 't5', label: 'Credits bought · Popular', date: '18 Nov', amount: -5000 },
+  { id: 't1', label: 'Prize · Lagos Night Cup', date: '28 Nov', amount: 175_000 },
+  { id: 't2', label: 'Gifts received', date: '27 Nov', amount: 42_000 },
+  { id: 't3', label: 'Entry · CS2 Qualifiers', date: '26 Nov', amount: -2_000 },
+  { id: 't4', label: 'Withdrawal to GTBank ••4417', date: '20 Nov', amount: -200_000 },
+  { id: 't5', label: 'Credits bought · Popular', date: '18 Nov', amount: -5_000 },
 ]
-
-export const naira = (n: number) => `${n < 0 ? '−' : ''}₦${Math.abs(n).toLocaleString('en-NG')}`

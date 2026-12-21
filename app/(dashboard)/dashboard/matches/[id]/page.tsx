@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { brand } from '@/lib/brand'
-import { MatchRoom } from '../../DashPages'
+import MatchRoomView from './MatchRoomView'
 
 export const metadata: Metadata = { title: `Match room | ${brand.name}`, robots: { index: false } }
 
-export default function Page() {
-  return <MatchRoom />
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <MatchRoomView id={(await params).id} />
 }

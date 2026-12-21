@@ -37,7 +37,7 @@ describe('AccountsGate (runtime mode from GET /api/public/config)', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     return render(<QueryClientProvider client={client}><AccountsGate><form aria-label="login form" /></AccountsGate></QueryClientProvider>)
   }
-  const config = (accountsMode: string) => ({ accountsMode, phoneVerification: false, oAuthGoogle: false, oAuthDiscord: false, turnstile: false })
+  const config = (accountsMode: string) => ({ accountsMode, phoneVerification: false, oAuthGoogle: false, oAuthDiscord: false, turnstile: false, enabledFormats: ['SingleElimination'], statThresholds: null })
 
   it('shows "accounts open soon" with the waitlist instead of the form while Closed', async () => {
     vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_OPEN', 'true')

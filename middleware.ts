@@ -6,12 +6,12 @@ import { NextResponse, type NextRequest } from 'next/server'
 //    request's CSP header and puts it on its own scripts; 'strict-dynamic' lets those scripts load
 //    what they need (Turnstile) while any injected inline script is blocked. Pages render per request
 //    so each response gets its own nonce.
-// 2. Route protection, part one (TDD 8): with accounts open, /dashboard/* and /onboarding need the
+// 2. Route protection, part one (TDD 8): with accounts open, /dashboard/*, /org/*, /referee/* and /onboarding need the
 //    session marker or redirect to /login. This is only a convenience for the redirect; every
 //    protected API call is still checked by the API. With accounts closed the dashboard stays a
 //    public preview, exactly as before.
 
-const PROTECTED = /^\/(dashboard(\/.*)?|onboarding)$/
+const PROTECTED = /^\/(dashboard(\/.*)?|org(\/.*)?|referee(\/.*)?|onboarding)$/
 
 function origin(url: string | undefined): string | null {
   if (!url) return null
@@ -27,7 +27,8 @@ export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV 
     // Hosts after 'strict-dynamic' are ignored by modern browsers and only help older ones.
     'script-src': ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", 'https://challenges.cloudflare.com', 'https://vercel.live', ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://api.dicebear.com', 'https://vercel.live', 'https://vercel.com'],
+    // api.cloudinary.com: short-lived signed links to private match evidence (Prompt 6 A10).
+    'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://api.cloudinary.com', 'https://api.dicebear.com', 'https://vercel.live', 'https://vercel.com'],
     'font-src': ["'self'", 'https://vercel.live'],
     'media-src': ["'self'", 'blob:', 'https://res.cloudinary.com'],
     'connect-src': ["'self'", api, apiWs, 'https://api.cloudinary.com', 'https://challenges.cloudflare.com', 'https://vercel.live', 'wss://ws-us3.pusher.com',

@@ -24,9 +24,9 @@ const paged = (items: unknown[]) => ({ items, total: items.length, page: 1, page
 export const E2E_TOURNAMENT_ID = '11111111-1111-4111-8111-111111111111'
 const ref = (handle: string, foundingNumber: number | null = null) => ({ handle, avatarUrl: null, isFoundingMember: foundingNumber !== null, foundingNumber })
 const tournament = {
-  id: E2E_TOURNAMENT_ID, title: 'E2E Lagos Open', game: 'FC 26', format: 'SingleElimination', status: 'Open', capacity: 16, registeredCount: 3,
+  id: E2E_TOURNAMENT_ID, title: 'E2E Lagos Open', game: 'FC 26', format: 'SingleElimination', status: 'Open', capacity: 16, registeredCount: 5,
   registrationDeadline: '2030-01-01T17:00:00Z', startsAt: '2030-01-02T17:00:00Z', minElo: null, prizeDescription: 'Trophy', sponsorName: null, city: 'Lagos', registrationOpen: true,
-  platform: 'Console', checkInAt: '2030-01-02T16:30:00Z', prizeBreakdown: ['1st: ₦50,000', '2nd: ₦20,000'], sponsorLogoUrl: null, isFeatured: true, spotsLeft: 13,
+  platform: 'Console', checkInAt: '2030-01-02T16:30:00Z', prizeBreakdown: ['1st: ₦3,500,000', '2nd: ₦1,500,000'], sponsorLogoUrl: null, isFeatured: true, spotsLeft: 11,
 }
 const rank = { tier: 'Gravel', label: 'Gravel', elo: 1000, nextTier: 'CopperShield', nextTierMinElo: 1100 }
 const streak = { current: 0, longest: 0, playedToday: false }
